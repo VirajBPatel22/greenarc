@@ -39,7 +39,7 @@ flowchart TB
         D5["sec.py"]:::green
         D6["leaks.py"]:::green
         D7["interventions.py"]:::green
-        D8["macc.py"]:::blue
+        D8["macc.py"]:::green
     end
 
     subgraph A["ADAPTERS — behind interfaces"]
@@ -66,7 +66,7 @@ flowchart TB
     click D5 "../engine/domain/sec.py"
     click D6 "../engine/domain/leaks.py"
     click D7 "../engine/domain/interventions.py"
-    click D8 "../refs/krushna.md"
+    click D8 "../engine/domain/macc.py"
     click A1 "../refs/neel.md"
     click A2 "../refs/neel.md"
     click A3 "../refs/neel.md"
@@ -214,7 +214,7 @@ flowchart LR
     S2["2 Quantify<br/>saving"]:::green
     S3["3 Technical<br/>ceiling"]:::red
     S4["4 Cost and<br/>payback"]:::green
-    S5["5 Rank by<br/>abatement cost"]:::blue
+    S5["5 Rank by<br/>abatement cost"]:::green
     S6["6 Bundle to<br/>threshold"]:::green
     S7["7 Bind<br/>evidence"]:::amber
     S8["8 Compose<br/>text"]:::amber
@@ -222,7 +222,7 @@ flowchart LR
 
     click S1 "../engine/domain/interventions.py"
     click S3 "../engine/domain/interventions.py"
-    click S6 "../refs/krushna.md"
+    click S6 "../engine/domain/macc.py"
     click S7 "../refs/neel.md"
     click S8 "../refs/neel.md"
 

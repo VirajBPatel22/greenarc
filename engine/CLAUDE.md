@@ -54,10 +54,11 @@ domain/   units.py      SI registry, dimension-safe arithmetic
           leaks.py      F5  four-class detection and composite ranking
           physics.py    F6  affinity law, sensible heat, cost scaling, payback
           interventions.py  F6 F7  catalogue, ceilings, costing
+          macc.py       F8 F9  abatement cost, bundling, scheme eligibility
 tests/    fixtures.py + one module per domain module
 ```
 
-174 tests, all offline, in about a tenth of a second.
+202 tests, all offline, in about a tenth of a second. The engine is complete.
 
 ## Two traps already hit here
 
@@ -70,6 +71,21 @@ no substitution is offered, because a route we cannot justify is not a route.
 `FURNACE` and `HOLDING_FURNACE`, so a 30 percent standing-loss saving was
 claimed against the melting furnace. Catalogue entries list only the classes the
 relation genuinely describes.
+
+## Bundling is not purely Equation (9)
+
+Scheme thresholds are written against **energy**. A measure that abates a great
+deal of carbon without saving a kilowatt-hour therefore contributes nothing to
+qualifying, and selecting strictly against the threshold drops the largest
+abatement in the facility on a technicality: in the worked example that is 94
+percent of the available tonnage. Once the threshold is met the bundler adds any
+remaining measure with negative cost of abatement, and `Bundle.threshold_subset`
+records which measures actually established eligibility. Recommending that an
+enterprise leave a self-financing measure on the table would be indefensible.
+
+Two conditions are surfaced rather than hidden: measures acting on the same unit
+may not be additive (leak repair reduces the load a drive would then act on), and
+carbon-only measures are flagged as not counting toward eligibility.
 
 ## Known divergence from the report
 

@@ -13,7 +13,7 @@ HackOut'26 · Circular Carbon Ecosystem · **Team Foxbat**
 
 Virajkumar Patel · Krushna Parmar · Neel Prajapati
 
-[![engine](https://img.shields.io/badge/engine-174%20tests%20passing-2ea44f?style=flat-square)](engine/)
+[![engine](https://img.shields.io/badge/engine-202%20tests%20passing-2ea44f?style=flat-square)](engine/)
 [![report](https://img.shields.io/badge/ideation-39%20pages-132649?style=flat-square)](report/greenarc.pdf)
 [![brand](https://img.shields.io/badge/brand-assets-2D71F7?style=flat-square)](design/brand/)
 
@@ -131,7 +131,7 @@ flowchart TB
     click SEC "engine/domain/sec.py" "Built — SEC and benchmark gap"
     click LEAK "engine/domain/leaks.py" "Built — four-class detection and ranking"
     click INTV "engine/domain/interventions.py" "Built — catalogue, ceilings, costing"
-    click MACC "refs/krushna.md" "Not built yet — Krushna"
+    click MACC "engine/domain/macc.py" "Built — abatement cost, bundling, schemes"
     click UP "refs/neel.md" "Neel"
     click CHAT "refs/neel.md" "Neel"
     click FORM "refs/virajkumar.md" "Virajkumar"
@@ -149,8 +149,7 @@ flowchart TB
     classDef ev   fill:#FDF6E3,stroke:#B8860B,color:#132649
     classDef out  fill:#F6F8FA,stroke:#666D80,color:#132649
 
-    class SCHEMA,UNITS,BAL,FACT,SEC,LEAK,INTV done
-    class MACC eng
+    class SCHEMA,UNITS,BAL,FACT,SEC,LEAK,INTV,MACC done
     class GRAPH,PLANT,ADV,FORM ui
     class RET,VER,UP,CHAT ev
     class REP,SCHEME out
@@ -192,9 +191,9 @@ from all three.
 ├── refs/                  📚 reference material and per-person working notes
 │   ├── MASTER-CONTEXT.md  ⭐ the complete project brief — read this first
 │   ├── virajkumar.md      · krushna.md · neel.md
-├── engine/                Python domain engine  ✅ 174 tests passing
+├── engine/                Python domain engine  ✅ 202 tests passing
 │   ├── domain/            units · schema · balance · factors · sec
-│   │                      routes · leaks · physics · interventions
+│   │                      routes · leaks · physics · interventions · macc
 │   └── tests/
 ├── report/                ideation submission (LaTeX → PDF)
 │   ├── greenarc.tex       · greenarc.pdf  (39 pages)
@@ -237,7 +236,7 @@ restyle without being touched.
 | **F4 SEC and benchmark gap** | ✅ **built** |
 | **F5 Four-class loss taxonomy** | ✅ **built** |
 | **F6 · F7 Circular interventions and ceilings** | ✅ **built** |
-| F8 · F9 MACC and threshold bundling | pending |
+| **F8 · F9 MACC and threshold bundling** | ✅ **built** |
 | F12 Source-bound recommendations | pending |
 | F13 Audit-grade report | pending |
 
