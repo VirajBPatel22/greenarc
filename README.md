@@ -8,7 +8,9 @@
 
 HackOut'26 · Circular Carbon Ecosystem · **Team Foxbat**
 
-[![engine](https://img.shields.io/badge/engine-53%20tests%20passing-2ea44f)](engine/)
+Virajkumar Patel · Krushna Parmar · Neel Prajapati
+
+[![engine](https://img.shields.io/badge/engine-83%20tests%20passing-2ea44f)](engine/)
 [![report](https://img.shields.io/badge/ideation-39%20pages-132649)](report/greenarc.pdf)
 [![licence](https://img.shields.io/badge/status-in%20development-666d80)]()
 
@@ -122,8 +124,8 @@ flowchart TB
     click SCHEMA "engine/domain/schema.py" "The shared contract"
     click UNITS "engine/domain/units.py" "Unit registry"
     click BAL "engine/domain/balance.py" "Closure detection"
-    click FACT "refs/krushna.md" "Not built yet — Krushna"
-    click SEC "refs/krushna.md" "Not built yet — Krushna"
+    click FACT "engine/domain/factors.py" "Built — emission factors"
+    click SEC "engine/domain/sec.py" "Built — SEC and benchmark gap"
     click LEAK "refs/krushna.md" "Not built yet — Krushna"
     click INTV "refs/krushna.md" "Not built yet — Krushna"
     click MACC "refs/krushna.md" "Not built yet — Krushna"
@@ -144,8 +146,8 @@ flowchart TB
     classDef ev   fill:#FDF6E3,stroke:#B8860B,color:#132649
     classDef out  fill:#F6F8FA,stroke:#666D80,color:#132649
 
-    class SCHEMA,UNITS,BAL done
-    class FACT,SEC,LEAK,INTV,MACC eng
+    class SCHEMA,UNITS,BAL,FACT,SEC done
+    class LEAK,INTV,MACC eng
     class GRAPH,PLANT,ADV,FORM ui
     class RET,VER,UP,CHAT ev
     class REP,SCHEME out
@@ -160,11 +162,15 @@ flowchart TB
 
 ## Who owns what
 
-| | Owner | Area | Working notes |
+| | Owner | Current focus | Working notes |
 |---|---|---|---|
-| 🟦 | **Virajkumar Patel** | Interface — graph editor, plant view, advisor, abatement visualisation | [`refs/virajkumar.md`](refs/virajkumar.md) |
-| 🔵 | **Krushna Parmar** | Domain engine — units, factors, closure, scoring, interventions, MACC | [`refs/krushna.md`](refs/krushna.md) |
-| 🟡 | **Neel Prajapati** | Intake, evidence binding, reporting — parsing, retrieval, verification, export | [`refs/neel.md`](refs/neel.md) |
+| 🟦 | **Virajkumar Patel** | Dashboard — information architecture and restructuring, ahead of building the Figma screens out | [`refs/virajkumar.md`](refs/virajkumar.md) |
+| 🔵 | **Krushna Parmar** | Domain engine — factors, SEC and benchmark gap, loss taxonomy, interventions, MACC | [`refs/krushna.md`](refs/krushna.md) |
+| 🟡 | **Neel Prajapati** | Landing page | [`refs/neel.md`](refs/neel.md) |
+
+Once the engine is complete and the dashboard structure is settled, all three
+converge on building the dashboard out from the Figma screens in
+[`design/`](design/).
 
 **The integration contract is [`engine/domain/schema.py`](engine/domain/schema.py).**
 It is frozen. All three work against it, which is what lets the three streams
@@ -183,8 +189,8 @@ from all three.
 ├── refs/                  📚 reference material and per-person working notes
 │   ├── MASTER-CONTEXT.md  ⭐ the complete project brief — read this first
 │   ├── virajkumar.md      · krushna.md · neel.md
-├── engine/                Python domain engine  ✅ 53 tests passing
-│   ├── domain/            units · schema · balance
+├── engine/                Python domain engine  ✅ 83 tests passing
+│   ├── domain/            units · schema · balance · factors · sec
 │   └── tests/
 ├── report/                ideation submission (LaTeX → PDF)
 │   ├── greenarc.tex       · greenarc.pdf  (39 pages)
@@ -223,7 +229,7 @@ restyle without being touched.
 | **F3 Energy balance closure** | ✅ **built, 53 tests** |
 | F10 Provenance tiers | ✅ built |
 | F1 Three-path intake | pending |
-| F4 SEC and benchmark gap | pending |
+| **F4 SEC and benchmark gap** | ✅ **built** |
 | F5 Four-class loss taxonomy | pending |
 | F6 · F7 Circular interventions and ceilings | pending |
 | F8 · F9 MACC and threshold bundling | pending |

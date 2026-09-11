@@ -35,8 +35,8 @@ flowchart TB
         D1["units.py"]:::green
         D2["schema.py"]:::green
         D3["balance.py"]:::green
-        D4["factors.py"]:::blue
-        D5["sec.py"]:::blue
+        D4["factors.py"]:::green
+        D5["sec.py"]:::green
         D6["leaks.py"]:::blue
         D7["interventions.py"]:::blue
         D8["macc.py"]:::blue
@@ -62,8 +62,8 @@ flowchart TB
     click D1 "../engine/domain/units.py"
     click D2 "../engine/domain/schema.py"
     click D3 "../engine/domain/balance.py"
-    click D4 "../refs/krushna.md"
-    click D5 "../refs/krushna.md"
+    click D4 "../engine/domain/factors.py"
+    click D5 "../engine/domain/sec.py"
     click D6 "../refs/krushna.md"
     click D7 "../refs/krushna.md"
     click D8 "../refs/krushna.md"
@@ -177,7 +177,7 @@ flowchart LR
     subgraph L["Loss classification"]
         direction TB
         L1["<b>L1 Direct</b><br/>emission share out of<br/>proportion to output"]:::blue
-        L2["<b>L2 Efficiency</b><br/>SEC above sector<br/>benchmark"]:::blue
+        L2["<b>L2 Efficiency</b><br/>SEC above sector<br/>benchmark"]:::green
         L3["<b>L3 Circularity</b><br/>stream discarded despite<br/>a recovery route"]:::blue
         L4["<b>L4 Closure</b><br/>billed exceeds<br/>attributable demand"]:::red
     end
@@ -186,6 +186,7 @@ flowchart LR
     L3 --> SC
     L4 --> SC
 
+    click L2 "../engine/domain/sec.py" "Built — sec.py"
     click L4 "../engine/domain/balance.py" "Built — balance.py"
     click SC "../refs/krushna.md"
 
@@ -276,32 +277,33 @@ confident-looking citation.
 
 ```mermaid
 flowchart LR
-    subgraph VP["🟦 Virajkumar"]
-        V1["React Flow<br/>graph editor"]
-        V2["Plant view<br/>+ severity colouring"]
-        V3["Advisor, MACC,<br/>what-if"]
+    subgraph VP["🟦 Virajkumar — now"]
+        V1["Dashboard IA<br/>restructuring"]
+        V2["then: Figma screens<br/>→ components"]
     end
-    subgraph KP["🔵 Krushna"]
-        K1["factors · sec<br/>· leaks"]
-        K2["interventions<br/>+ ceilings"]
-        K3["macc<br/>+ bundling"]
+    subgraph KP["🔵 Krushna — now"]
+        K1["factors · sec"]
+        K2["leaks · interventions"]
+        K3["macc · bundling"]
     end
-    subgraph NP["🟡 Neel"]
-        N1["OCR + document<br/>extraction"]
-        N2["Retrieval +<br/>verification"]
-        N3["Report export<br/>+ assumptions"]
+    subgraph NP["🟡 Neel — now"]
+        N1["Landing page"]
+        N2["then: OCR, retrieval,<br/>report export"]
     end
     CONTRACT["<b>schema.py</b><br/>frozen contract"]:::green
     VP --> CONTRACT
     KP --> CONTRACT
     NP --> CONTRACT
+    CONTRACT --> DASH["<b>Dashboard build</b><br/>all three converge"]:::amber
 
     click CONTRACT "../engine/domain/schema.py"
     click VP "../refs/virajkumar.md"
     click KP "../refs/krushna.md"
     click NP "../refs/neel.md"
+    click DASH "../design/INDEX.html"
 
     classDef green fill:#E3F7F2,stroke:#146E3C,stroke-width:2px,color:#132649
+    classDef amber fill:#FDF6E3,stroke:#B8860B,stroke-width:2px,color:#132649
 ```
 
 All three streams read and write the same schema. That is what allows them to run

@@ -1,7 +1,7 @@
 # Krushna Parmar — working notes
 
-**Area:** Domain engine — units, factors, closure, scoring, interventions, MACC
-**Features owned:** F3 ✅ · F4 · F5 · F6 · F7 · F8 · F9 · F10
+**Current focus:** Domain engine — units, factors, closure, SEC, loss scoring, interventions, MACC
+**Features owned:** F3 ✅ · F10 ✅ · F4 · F5 · F6 · F7 · F8 · F9
 
 Append new entries at the top with a date. Do not rewrite history — if you
 changed your mind, say so in a new entry and explain why.
@@ -38,3 +38,9 @@ changed your mind, say so in a new entry and explain why.
 
 Repository set up. Contract frozen at `engine/domain/schema.py`.
 Read `refs/MASTER-CONTEXT.md` before starting.
+
+---
+
+## 2026-09-12 — assignment
+
+Domain engine — units, factors, closure, SEC, loss scoring, interventions, MACC

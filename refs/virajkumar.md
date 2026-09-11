@@ -1,7 +1,7 @@
 # Virajkumar Patel — working notes
 
-**Area:** Interface — graph editor, plant view, advisor, abatement visualisation
-**Features owned:** F1 (direct entry) · F2 · F8 visualisation
+**Current focus:** Dashboard — information architecture and restructuring, then building out the Figma screens
+**Features owned:** F2 process graph editor · F8 abatement visualisation
 
 Append new entries at the top with a date. Do not rewrite history — if you
 changed your mind, say so in a new entry and explain why.
@@ -38,3 +38,9 @@ changed your mind, say so in a new entry and explain why.
 
 Repository set up. Contract frozen at `engine/domain/schema.py`.
 Read `refs/MASTER-CONTEXT.md` before starting.
+
+---
+
+## 2026-09-12 — assignment
+
+Dashboard — information architecture and restructuring, then building out the Figma screens
