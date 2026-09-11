@@ -38,7 +38,7 @@ flowchart TB
         D4["factors.py"]:::green
         D5["sec.py"]:::green
         D6["leaks.py"]:::green
-        D7["interventions.py"]:::blue
+        D7["interventions.py"]:::green
         D8["macc.py"]:::blue
     end
 
@@ -65,7 +65,7 @@ flowchart TB
     click D4 "../engine/domain/factors.py"
     click D5 "../engine/domain/sec.py"
     click D6 "../engine/domain/leaks.py"
-    click D7 "../refs/krushna.md"
+    click D7 "../engine/domain/interventions.py"
     click D8 "../refs/krushna.md"
     click A1 "../refs/neel.md"
     click A2 "../refs/neel.md"
@@ -210,18 +210,18 @@ between advice and a slogan.
 
 ```mermaid
 flowchart LR
-    S1["1 Applicability<br/>filter"]:::blue
-    S2["2 Quantify<br/>saving"]:::blue
+    S1["1 Applicability<br/>filter"]:::green
+    S2["2 Quantify<br/>saving"]:::green
     S3["3 Technical<br/>ceiling"]:::red
-    S4["4 Cost and<br/>payback"]:::blue
+    S4["4 Cost and<br/>payback"]:::green
     S5["5 Rank by<br/>abatement cost"]:::blue
     S6["6 Bundle to<br/>threshold"]:::green
     S7["7 Bind<br/>evidence"]:::amber
     S8["8 Compose<br/>text"]:::amber
     S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
 
-    click S1 "../refs/krushna.md"
-    click S3 "../refs/krushna.md"
+    click S1 "../engine/domain/interventions.py"
+    click S3 "../engine/domain/interventions.py"
     click S6 "../refs/krushna.md"
     click S7 "../refs/neel.md"
     click S8 "../refs/neel.md"

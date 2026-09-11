@@ -52,10 +52,32 @@ domain/   units.py      SI registry, dimension-safe arithmetic
           sec.py        F4  specific energy consumption, benchmark gap
           routes.py     F5  waste hierarchy and property-based routing
           leaks.py      F5  four-class detection and composite ranking
+          physics.py    F6  affinity law, sensible heat, cost scaling, payback
+          interventions.py  F6 F7  catalogue, ceilings, costing
 tests/    fixtures.py + one module per domain module
 ```
 
-125 tests, all offline, under a tenth of a second.
+174 tests, all offline, in about a tenth of a second.
+
+## Two traps already hit here
+
+**Dimension is not identity.** Steel, PET and aluminium are all a mass, so
+matching a substitution route on dimension alone let a steel measure fire on an
+aluminium ingot. `Node.factor_key` names what a material actually is; without it
+no substitution is offered, because a route we cannot justify is not a route.
+
+**Applicability must be narrow.** `holding_insulation` originally listed both
+`FURNACE` and `HOLDING_FURNACE`, so a 30 percent standing-loss saving was
+claimed against the melting furnace. Catalogue entries list only the classes the
+relation genuinely describes.
+
+## Known divergence from the report
+
+The published bundle table lists the material measure at 94 t switched, giving
+1,371 tCO2e. The engine targets a round 50 percent secondary charge share, which
+switches 90 t and gives 1,312 tCO2e. Every other line matches, and total capital
+matches exactly. The report table should be regenerated from the engine rather
+than the parameter bent to fit a hand-computed figure.
 
 ## Run
 

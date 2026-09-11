@@ -25,6 +25,7 @@ def casting_unit() -> Facility:
                  node_class=NodeClass.GRID_SUPPLY, tier=doc),
             Node(id="in-ingot", name="Primary aluminium ingot", role=Role.INPUT,
                  node_class=NodeClass.MATERIAL, tier=doc,
+                 factor_key="aluminium_primary",
                  quantity=Measured(value=480, unit="t", tier=doc,
                                    source="purchase invoices")),
             Node(id="u-melt", name="Melting furnace", role=Role.PROCESS,
@@ -56,3 +57,4 @@ def casting_unit() -> Facility:
 
 
 TARIFF_INR_PER_KWH = 7.50
+MELTED_TOTAL_T = 780.0

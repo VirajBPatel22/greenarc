@@ -166,6 +166,10 @@ class Node(Base):
     # input and output nodes
     quantity: Measured | None = None
     destination: Destination | None = None
+    #: Emission-factor key describing what this node actually is. Required to
+    #: tell an aluminium ingot from a steel billet: both are a mass, and
+    #: dimension alone would let a steel substitution fire on an aluminium node.
+    factor_key: str | None = None
 
     # properties that decide waste routing (Table 13 of the report)
     temperature_c: float | None = None
