@@ -44,6 +44,13 @@ the engine is wrong or the report is — find out which before changing the test
 | SEC vs benchmark | 1,480 vs 1,150 kWh/t → 28.7% |
 | Baseline emissions | 7,894 tCO₂e (8% electricity / 92% material) |
 
+## Brand
+
+The mark is in [`design/brand/`](design/brand/): SVG master plus PNGs at 16 to
+1024 px, light and reversed, and a favicon. Prefer the SVG. Brand blue is
+`#2D71F7`. Do not re-colour it, and do not use the source kit's wordmark — it
+reads "SmartyAir", which is not this project. Rules: `design/brand/README.md`.
+
 ## Conventions
 
 - Small single-purpose files with honest names. `balance.py`, never `utils.py`.

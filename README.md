@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="design/assets-logo.png" height="64" alt="GreenArc" onerror="this.style.display='none'"/>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/brand/greenarc-mark-white-256.png">
+  <img src="design/brand/greenarc-mark-256.png" width="96" alt="GreenArc">
+</picture>
 
 # GreenArc
 
@@ -10,9 +13,9 @@ HackOut'26 · Circular Carbon Ecosystem · **Team Foxbat**
 
 Virajkumar Patel · Krushna Parmar · Neel Prajapati
 
-[![engine](https://img.shields.io/badge/engine-83%20tests%20passing-2ea44f)](engine/)
-[![report](https://img.shields.io/badge/ideation-39%20pages-132649)](report/greenarc.pdf)
-[![licence](https://img.shields.io/badge/status-in%20development-666d80)]()
+[![engine](https://img.shields.io/badge/engine-83%20tests%20passing-2ea44f?style=flat-square)](engine/)
+[![report](https://img.shields.io/badge/ideation-39%20pages-132649?style=flat-square)](report/greenarc.pdf)
+[![brand](https://img.shields.io/badge/brand-assets-2D71F7?style=flat-square)](design/brand/)
 
 </div>
 
@@ -196,6 +199,7 @@ from all three.
 │   ├── greenarc.tex       · greenarc.pdf  (39 pages)
 │   └── figs/
 └── design/                design tokens + 41 screens + 71 assets from Figma
+    ├── brand/             🎨 the mark, 16 → 1024 px, light and dark, + SVG
     ├── tokens.css         shadcn variables, light and dark
     └── INDEX.html         browsable contact sheet
 ```
@@ -240,6 +244,21 @@ Full feature definitions: [`refs/MASTER-CONTEXT.md`](refs/MASTER-CONTEXT.md) §5
 
 ---
 
+## Brand
+
+<img src="design/brand/greenarc-mark-128.png" width="48" align="left" hspace="12" alt="">
+
+The mark lives in [`design/brand/`](design/brand/) as an SVG master plus PNGs at
+**1024 · 512 · 256 · 128 · 64 · 48 · 32 · 16**, each in a light and a reversed
+variant, with a multi-resolution `favicon.ico`. Brand blue is `#2D71F7`.
+
+Prefer the SVG. Do not re-colour it, and do not pair it with the source kit's
+wordmark. [Usage rules →](design/brand/README.md)
+
+<br clear="left"/>
+
+---
+
 <div align="center">
-<sub>Design system adapted from the SmartyAir UI kit by dpopstudio (UI8), under licence.</sub>
+<sub>Mark and design system adapted from the SmartyAir UI kit by dpopstudio (UI8), under licence.</sub>
 </div>
