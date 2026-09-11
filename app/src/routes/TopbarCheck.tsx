@@ -14,7 +14,7 @@ const SPEC: CheckSpec = {
   node: "20165:34892",
   frame: [1140, TOPBAR.height + 16],
   crop: [281, 11],
-  render: "/figma/dashboard.png",
+  render: "/figma/screens/dashboard.png",
   renderSize: [1440, 1024],
   parts: (root) => {
     const header = root.querySelector("header")!;

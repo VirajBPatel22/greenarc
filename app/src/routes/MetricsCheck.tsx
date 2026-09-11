@@ -18,7 +18,7 @@ const SPEC: CheckSpec = {
   node: "20165:34889",
   frame: [1100, METRIC.height],
   crop: [301, 111],
-  render: "/figma/dashboard.png",
+  render: "/figma/screens/dashboard.png",
   renderSize: [1440, 1024],
   parts: (root) => {
     const cards = [...root.querySelectorAll("article")];

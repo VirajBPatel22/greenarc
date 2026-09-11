@@ -190,6 +190,11 @@ partly right-aligned, so both follow from the container and the text inside.
 A check page renders the **source's own** labels, numbers and icons. That way
 `side` and `overlay` measure the component and not our content.
 
+All 41 screen renders are available to a check page at
+`/figma/screens/<name>.png` — `app/public/figma/screens` is a symlink to
+`design/screens`, so they are served without a second 12MB copy in the repo.
+`crop` in a `CheckSpec` is where the component sits inside that render.
+
 ### Three layout bugs this fixed
 
 Worth recording, because each was invisible until the window got small.

@@ -14,7 +14,7 @@ const SPEC: CheckSpec = {
   node: "20165:42879",
   frame: [SIDEBAR.width, 1024],
   crop: [0, 0],
-  render: "/figma/dashboard.png",
+  render: "/figma/screens/dashboard.png",
   renderSize: [1440, 1024],
   parts: (root) => {
     const aside = root.querySelector("aside")!;
