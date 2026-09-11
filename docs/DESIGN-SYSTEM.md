@@ -75,7 +75,54 @@ the standard 4→256 scale.
 
 ---
 
-## 3. The kit page
+## 3. Checking against the source
+
+Two routes exist for this, and **both are mandatory before a screen is called
+done**.
+
+`/compare` wipes between the built screen and the Figma render of the same
+screen, both at 1440. If the two do not line up, the screen is not finished.
+
+`/kit` shows every primitive beside its measurements and beside the Figma render
+of the component.
+
+### The failure this prevents
+
+The first Facility Overview was built from the tokens without ever being placed
+next to the screen it was meant to reproduce. It used the right colours, the
+right type and the right radii, and it was a **different layout** — a new design
+wearing the kit's clothes. Nobody asked for a new design.
+
+The grid is not negotiable. For the Dashboard screen it is:
+
+```
+1440 total
+  sidebar 261
+  content 1140
+    topbar            h 52   at y 19
+    main card  1140 x 916    r 24  padding 20  gap 20
+      metrics   4 x 260 x 120   r 12  padding 16  gap 20
+      row 2                                      gap 20
+        left    351 x 736       r 12  padding 20  gap 25
+          gauge   311 x 325
+          alerts  311 x 346   (rows 311 x 154)
+        right   729
+          upper 729 x 515                        gap 20
+            middle 374 : cycle 374x319 + energy 374x176
+            right  335 x 515
+          table 729 x 201      r 12  padding 12
+```
+
+Take these from the file, do not estimate them:
+
+```bash
+curl -s -H "X-Figma-Token: $FIGMA_TOKEN" \
+  "https://api.figma.com/v1/files/$FIGMA_FILE_KEY/nodes?ids=<NODE>&depth=10"
+```
+
+Screen node ids are listed in `refs/MASTER-CONTEXT.md` §5i.
+
+## 4. The kit page
 
 **`/kit`** renders every primitive beside the measurements it was built from and
 beside the Figma render of the same component.
@@ -86,7 +133,7 @@ own work without asking anyone.
 
 ---
 
-## 4. Components
+## 5. Components
 
 ### `Button`
 
@@ -161,7 +208,13 @@ A headline figure.
 
 ---
 
-## 5. Rules for new screens
+## 6. Rules for new screens
+
+**Reproduce the Figma screen. Do not design a new one.** The layout, the card
+sizes, the radii and the spacing come from the source file. Only the *content*
+is ours: pressure becomes specific energy consumption, compressor health becomes
+the leak score, the alert list becomes ranked losses. Same boxes, our numbers.
+
 
 **Only three units may appear as a headline number: tCO₂e, ₹, or % against
 benchmark.** No bar, no °C, no m³/h at summary level — those are instrument
@@ -186,7 +239,7 @@ and a tool that conceals them is worth less than one that states them.
 
 ---
 
-## 6. Navigation
+## 7. Navigation
 
 The sidebar is the kit's, relabelled. `src/components/layout/nav.ts` keeps a
 `was` field on every item recording what it replaced, so the mapping back to the
@@ -209,7 +262,7 @@ real-time invites the one question the product least wants asked.
 
 ---
 
-## 7. Traps already hit here
+## 8. Traps already hit here
 
 Recorded so nobody pays for them twice.
 

@@ -1,5 +1,5 @@
 import {
-  BarChart3, FileText, Gauge, LayoutGrid, LifeBuoy, ListChecks,
+  BarChart3, Columns2, FileText, Gauge, LayoutGrid, LifeBuoy, ListChecks,
   Settings, Sparkles, Workflow,
 } from "lucide-react";
 
@@ -52,6 +52,7 @@ export const NAV: NavSection[] = [
     items: [
       { to: "/settings", label: "Settings", icon: Settings, was: "Setting" },
       { to: "/kit", label: "Component Kit", icon: LifeBuoy, was: "—", ready: true },
+      { to: "/compare", label: "Compare to Figma", icon: Columns2, was: "—", ready: true },
     ],
   },
 ];

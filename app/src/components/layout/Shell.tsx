@@ -4,7 +4,7 @@ import { Sidebar } from "./Sidebar";
 
 export function Shell() {
   return (
-    <div className="flex h-screen overflow-hidden bg-neutral-50">
+    <div className="flex h-screen overflow-hidden bg-[#FCFCFD]">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         <Outlet />
