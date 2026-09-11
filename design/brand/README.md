@@ -31,6 +31,15 @@ The kit's own wordmark is **not** part of this set and must not be used: it read
 
 ## Regenerating
 
-The PNGs are rasterised from `greenarc-mark.svg`, cropped to the artwork bounding
-box, padded to a square, and downsampled with Lanczos. Re-run only if the SVG
-changes.
+The PNGs are derived from `greenarc-mark.svg`, cropped to the artwork bounding
+box, padded to a square at 14%, and downsampled with Lanczos.
+
+One trap worth recording. macOS QuickLook rasterises SVG onto an **opaque white
+background**, so a naive export produces a white square that is invisible on a
+dark theme. The build instead recovers the alpha channel arithmetically: the
+render is known to be solid brand blue composited on white, so for each pixel
+
+    p = a·BLUE + (1 − a)·255   ⟹   a = (255 − R) / (255 − 45)
+
+That mask is then repainted at full saturation in blue and in white, which keeps
+the antialiased edges and gives genuine transparency in both variants.
