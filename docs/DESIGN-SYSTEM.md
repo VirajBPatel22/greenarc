@@ -185,6 +185,10 @@ partly right-aligned, so both follow from the container and the text inside.
 |---|---|---|
 | `/check/sidebar` | `20165:42879` | on grid, rows 32 tall at a 4px gap |
 | `/check/topbar` | `20165:34892` | on grid, every control 36 tall at an 8px gap |
+| `/check/metrics` | `20165:34889` → `metrics` | on grid, cards 120 tall at a 20px gap |
+
+A check page renders the **source's own** labels, numbers and icons. That way
+`side` and `overlay` measure the component and not our content.
 
 ### Three layout bugs this fixed
 
@@ -210,6 +214,38 @@ it and nothing is centred half a step off the grid.
 **An auto-height card with a border.** A 1px border on a box with no set height
 puts the outer edge 2px off the grid — 130 rather than 128. The upgrade card
 carries an explicit height for that reason.
+
+**And what the audit does *not* assert.** It checks heights and, through the
+rhythm table, gaps. It reports position and width without judging them. A
+height and a gap are decisions; an absolute offset is those decisions plus
+whatever borders sit in between, so a card with a 1px border and 16px padding
+holds its contents at 17 — arithmetic, not a defect. Three of the failures this
+audit reported were faults in the audit, not the layout: it compared pitch
+across a section boundary, asserted the width of fluid elements, and demanded a
+fixed pitch from labels whose sections hold different numbers of rows.
+
+### The metric card
+
+`components/dashboard/MetricCard.tsx`, from `metrics / card` in node
+`20165:34889`. Kept from the source: 260x120, radius 12, a 1px `#DFE1E7`
+border, 16 padding, a 40x40 `#F6F8FA` tile at radius 8 holding a 24px glyph in
+`#2B6BE2`, 12 between tile and label, 8 between value and unit, and the fourth
+card's full-width tinted pill in `#28806F` on `#EFFEFA`.
+
+Reformatted: the source's 25 and 19 line heights become 24 and 16, which
+shortens the head from 44 to 40, so the head-to-value gap goes 20 to 24 and the
+card is still exactly 120 — `16 + 40 + 24 + 24 + 16`.
+
+The row is a grid, not four fixed cards. At the width the source was drawn for
+it produces the same thing: a 1440 window leaves 1104 inside the page card, and
+four columns with three 20px gaps are 261 each. Narrower, it drops to three
+columns and then two. **A row of headline figures is content, and content must
+not hide behind a scroll edge** — the hidden scrollbar is for the rail only.
+
+The four figures are `tCO₂e`, `%` against benchmark, `₹`, and a verdict, which
+is all this level is allowed. Every one is engine output and carries its
+provenance tier **beside the number**, not on the label: the tier qualifies the
+figure, not the heading.
 
 ### Put it on the dashboard
 

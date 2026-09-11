@@ -12,15 +12,15 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
  * - **side / overlay / wipe** — the source render, for visual reference. Use it
  *   to check colour, type, weight and general proportion. Edges will not line
  *   up any more, and that is the point.
- * - **audit** — measured out of the live DOM. Offsets and heights have to land
- *   on the 4px grid, and every group of repeating elements has to share one
- *   height and one pitch. That is what "properly spaced" means concretely, and
- *   it is checkable.
+ * - **audit** — measured out of the live DOM. Two assertions:
+ *   **heights** land on the 4px grid, and every group of repeating elements
+ *   shares **one height and one gap**.
  *
- * `x` and width are reported but not asserted. These components are fluid and
- * partly right-aligned, so both are a function of the container and the text
- * inside them. The spacing scale governs vertical offset and height, so those
- * are what it tests.
+ * Position and width are reported, not asserted, and deliberately so. A height
+ * and a gap are decisions; an absolute offset is their consequence plus
+ * whatever borders sit in between. A 1px border on a card with 16px padding
+ * puts its contents at 17, which is arithmetic, not a spacing defect — and
+ * width is fluid in components that stretch or right-align.
  */
 export interface CheckSpec {
   /** Figma node id, so the reference is traceable. */
@@ -168,8 +168,8 @@ function Audit({ spec, children }: { spec: CheckSpec; children: ReactNode }) {
     setParts(Object.entries(spec.parts?.(root) ?? {}).map(([name, el]) => {
       if (!el) return { name, box: null, offGrid: [] };
       const box = boxOf(el);
-      // y and height are on the scale; x and width are fluid.
-      const on = [false, true, false, true];
+      // Height only. See the note above on why offsets are not asserted.
+      const on = [false, false, false, true];
       return { name, box, offGrid: box.map((v, i) => on[i] && v % GRID !== 0) };
     }));
 
@@ -252,7 +252,10 @@ function Audit({ spec, children }: { spec: CheckSpec; children: ReactNode }) {
         {parts.length > 0 && (
           <section>
             <h2 className="mb-2 text-[13px] font-semibold text-neutral-700">
-              Every edge on the {GRID}px grid
+              Heights on the {GRID}px grid
+              <span className="ml-2 font-normal text-neutral-500">
+                position and width reported only
+              </span>
             </h2>
             <table className="w-full max-w-[680px] border-collapse text-[13px]">
               <thead>

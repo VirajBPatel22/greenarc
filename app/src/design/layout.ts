@@ -82,6 +82,50 @@ export const TOPBAR = {
   avatarSize: 36,
 } as const;
 
+/**
+ * Metric card, Figma node `20165:34889` → `metrics / card`.
+ *
+ * The source is 260x120 on a radius of 12 with a 1px `#DFE1E7` border, 16
+ * padding, a 40x40 `#F6F8FA` icon tile at radius 8 holding a 24px glyph, 12
+ * between the tile and the label, and 8 between a value and its unit.
+ * Everything there is kept.
+ *
+ * Two numbers are reformatted onto the grid. The source's line heights are 25
+ * and 19, which are odd; 24 and 16 replace them. That shortens the head from
+ * 44 to 40, so the gap between the head and the value row goes 20 to 24 and the
+ * card is still exactly 120.
+ *
+ *   16 + 40 + 24 + 24 + 16 = 120
+ */
+export const METRIC = {
+  /** The source's card width, and the column width a 1440 window produces. */
+  width: 260,
+  /**
+   * Below this the row drops a column rather than scrolling. Chosen so four
+   * columns survive down to 1008 of content and three to 756.
+   */
+  minWidth: 232,
+  height: 120,
+  radius: 12,
+  padding: 16,
+  /** Between the head and the value row. Source 20, at a 44 head. */
+  gap: 24,
+  headHeight: 40,
+  tileSize: 40,
+  tileRadius: 8,
+  tileIconSize: 24,
+  /** Between the tile and the label block. */
+  headGap: 12,
+  /** Between a value and its unit. */
+  valueGap: 8,
+  valueHeight: 24,
+  /** The status pill on the fourth card: 228x28, radius 8, full width. */
+  pillHeight: 28,
+  pillRadius: 8,
+  /** Between cards in the row. */
+  rowGap: 20,
+} as const;
+
 export const PAGE = {
   /** Around the content column, on all four sides. */
   padding: 20,
