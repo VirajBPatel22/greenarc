@@ -31,3 +31,5 @@ dist/
 # os
 .DS_Store
 Thumbs.db
+app/dist/
+app/node_modules/
