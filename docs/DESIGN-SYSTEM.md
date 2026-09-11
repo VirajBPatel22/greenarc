@@ -120,7 +120,7 @@ sidebar's row heights run 40, 40, 36, 38, 36, 36, 36, 36 and its icons 20, 18,
 
 ### Prove it
 
-Every component gets a check route. The sidebar's is **`/check/sidebar`**:
+Every component gets a check route, built on `components/check/Check.tsx`:
 
 | view | shows |
 |---|---|
@@ -129,11 +129,40 @@ Every component gets a check route. The sidebar's is **`/check/sidebar`**:
 | wipe | a slider through the same stack |
 | measure | every box measured from the live DOM, differenced against the file |
 
-`measure` is the one that settles arguments. It carries the Figma numbers as a
-table and prints a delta per box. The sidebar is 16/16 at zero deviation.
+`measure` is the one that settles arguments. A `CheckSpec` carries the node id,
+the frame size, where the component sits in the screen render, the named boxes
+read from the file, and a `probe` returning the built elements in the same
+order. It prints a delta per box.
 
-The build renders with the source kit's own labels on the check route, so the
+| route | node | result |
+|---|---|---|
+| `/check/sidebar` | `20165:42879` | 16/16 at zero deviation |
+| `/check/topbar` | `20165:34892` | 9/9 at zero deviation |
+
+The build renders with the source kit's own strings on a check route, so the
 comparison measures geometry and type rather than our renaming.
+
+### Put it on the dashboard
+
+`/` is the real screen, and it starts empty. The frame around it — sidebar,
+topbar, the `#F6F8FA` page, the 1140x916 white card at radius 24 — is
+reproduced and measured. Components move into that card one at a time as each
+passes its check, so what is on screen is always what has been proved rather
+than what has been approximated towards.
+
+Two things in the frame are ours rather than the file's, because the file is a
+single 1440 artboard and this has to survive a real browser window:
+
+- the content column is fluid, so it measures exactly 1140 at 1440 and degrades
+  either side of it;
+- the sidebar collapses to a 72px icon rail, by its own toggle or on its own
+  below 1180px.
+
+Everything drawn in the source is wired to something: the sidebar toggle
+collapses, rows route, the facility control opens a menu, the search field takes
+focus on ⌘K, the bell lists the ranked losses out of the engine, the gear goes
+to Settings. **A control that is drawn but does nothing is worse than no
+control** — it is the fastest way for a demo to fall over in front of a judge.
 
 ### Screen node ids
 

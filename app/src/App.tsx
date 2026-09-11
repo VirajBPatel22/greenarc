@@ -6,6 +6,7 @@ import Overview from "@/routes/Overview";
 import Compare from "@/routes/Compare";
 import Placeholder from "@/routes/Placeholder";
 import SidebarCheck from "@/routes/SidebarCheck";
+import TopbarCheck from "@/routes/TopbarCheck";
 
 const SOON = ["/assets", "/trend", "/plant", "/advisor", "/actions", "/report", "/settings"];
 
@@ -14,6 +15,7 @@ export default function App() {
     <Routes>
       {/* Component acceptance: built sidebar beside the Figma render, 1:1. */}
       <Route path="/check/sidebar" element={<SidebarCheck />} />
+      <Route path="/check/topbar" element={<TopbarCheck />} />
       <Route element={<Shell />}>
         <Route path="/" element={<Overview />} />
         <Route path="/kit" element={<Kit />} />

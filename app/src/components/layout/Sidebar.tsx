@@ -31,78 +31,112 @@ import { KIT_NAV, NAV, type NavItem, type NavSection } from "./nav";
  * Type throughout is Inter: 500 18/25 for the wordmark, 400 16/26 for a section
  * label, 400 14/22 for a row. The active row is 400 too — it is marked by fill
  * and rail, not by weight.
+ *
+ * The collapsed rail is ours, not the file's: the source is a single 1440
+ * artboard with no collapsed state, but the toggle is drawn in it and a control
+ * that does nothing is worse than no control. Expanded is the exact
+ * reproduction; collapsed keeps the same rows at the same heights with the
+ * labels and the card removed.
  */
 export function Sidebar({
   labels = "greenarc",
   activePath,
+  collapsed = false,
+  onToggle,
 }: {
   labels?: "greenarc" | "kit";
   /** Forces a row active regardless of the route, for the comparison page. */
   activePath?: string;
+  collapsed?: boolean;
+  onToggle?: () => void;
 }) {
   const sections = labels === "kit" ? KIT_NAV : NAV;
   const [overview, facility, reports, others] = sections;
+  const pass = { activePath, collapsed };
 
   return (
     <aside
-      className="flex h-[1024px] w-[261px] shrink-0 flex-col gap-5 bg-white pb-5 pl-3 pr-3 pt-4 font-sans"
+      style={{ width: collapsed ? 72 : 261 }}
+      className="flex h-full shrink-0 flex-col gap-5 overflow-y-auto overflow-x-hidden bg-white pb-5 pl-3 pr-3 pt-4 font-sans transition-[width] duration-200"
     >
       {/* Frame 14 — heading and the three upper sections, column gap 32 */}
       <div className="flex flex-col gap-8">
         <header className="flex h-9 items-center justify-between">
-          <div className="flex items-center">
-            {/* Icon box is 42x36 with 6px of vertical padding; mark is 38x24. */}
-            <span className="flex h-9 w-[42px] items-center justify-center">
-              <img src="/mark.svg" alt="" className="h-6 w-[38px] object-contain" />
-            </span>
-            <span className="text-[18px] font-medium leading-[25px] text-black">
-              GreenArc
-            </span>
-          </div>
-          <SidebarSimple size={24} className="text-black" />
+          {!collapsed && (
+            <div className="flex items-center">
+              {/* Icon box is 42x36 with 6px of vertical padding; mark is 38x24. */}
+              <span className="flex h-9 w-[42px] items-center justify-center">
+                <img src="/mark.svg" alt="" className="h-6 w-[38px] object-contain" />
+              </span>
+              <span className="text-[18px] font-medium leading-[25px] text-black">
+                GreenArc
+              </span>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+            aria-expanded={!collapsed}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-black outline-none hover:text-[#2B6BE2] focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
+          >
+            <SidebarSimple size={24} />
+          </button>
         </header>
 
         <nav className="flex flex-col gap-6">
-          <Section section={overview} activePath={activePath} />
-          <Section section={facility} activePath={activePath} />
-          <Section section={reports} activePath={activePath} />
+          <Section section={overview} {...pass} />
+          <Section section={facility} {...pass} />
+          <Section section={reports} {...pass} />
         </nav>
       </div>
 
-      <UpgradeCard />
+      {!collapsed && <UpgradeCard />}
 
-      <Section section={others} activePath={activePath} />
+      <Section section={others} {...pass} />
     </aside>
   );
 }
 
 function Section({
-  section, activePath,
-}: { section: NavSection; activePath?: string }) {
+  section, activePath, collapsed,
+}: { section: NavSection; activePath?: string; collapsed?: boolean }) {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[16px] font-normal leading-[26px] text-[#6F6F6F]">
-        {section.heading}
-      </p>
+      {collapsed ? (
+        <span aria-hidden className="mx-3 h-px bg-[#ECEFF3]" />
+      ) : (
+        <p className="text-[16px] font-normal leading-[26px] text-[#6F6F6F]">
+          {section.heading}
+        </p>
+      )}
       <div className="flex flex-col gap-3">
         {section.items.map((item) => (
-          <Row key={item.to} item={item} forced={activePath === item.to} />
+          <Row
+            key={item.to} item={item}
+            forced={activePath === item.to} collapsed={collapsed}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function Row({ item, forced }: { item: NavItem; forced?: boolean }) {
+function Row({
+  item, forced, collapsed,
+}: { item: NavItem; forced?: boolean; collapsed?: boolean }) {
   const Icon = item.icon;
   return (
     <NavLink
       to={item.to}
       end={item.to === "/"}
+      title={collapsed ? item.label : undefined}
       style={{ height: item.h }}
       className={({ isActive }) =>
         cn(
-          "relative flex items-center gap-2 rounded-r-lg px-3",
+          "relative flex items-center gap-2 rounded-r-lg outline-none",
+          "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2B6BE2]",
+          collapsed ? "justify-center px-0" : "px-3",
           isActive || forced ? "bg-[#F6F8FA]" : "hover:bg-[#F6F8FA]/60",
         )
       }
@@ -113,9 +147,11 @@ function Row({ item, forced }: { item: NavItem; forced?: boolean }) {
             <span className="absolute inset-y-0 left-0 w-[3px] bg-[#2B6BE2]" />
           )}
           <Icon size={item.iconSize} className="shrink-0 text-black" />
-          <span className="truncate text-[14px] font-normal leading-[22px] text-black">
-            {item.label}
-          </span>
+          {!collapsed && (
+            <span className="truncate text-[14px] font-normal leading-[22px] text-black">
+              {item.label}
+            </span>
+          )}
         </>
       )}
     </NavLink>
