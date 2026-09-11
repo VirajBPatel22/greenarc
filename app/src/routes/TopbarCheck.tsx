@@ -6,8 +6,9 @@ import { TOPBAR } from "@/design/layout";
  * The topbar audit. Reference is Figma node `20165:34892`, which sits at
  * 281,19 in the 1440x1024 screen render.
  *
- * Every control is one height here — 40, where the source runs 48 for the
- * buttons and 48 for the field inside a 52px bar.
+ * Every control is one height — 36, shadcn's `Button` default — where the
+ * source runs 48 inside a 52px bar. The bar is 40, the height of the title
+ * block, so it takes no more room than the words in it.
  */
 const SPEC: CheckSpec = {
   node: "20165:34892",
@@ -17,27 +18,27 @@ const SPEC: CheckSpec = {
   renderSize: [1440, 1024],
   parts: (root) => {
     const header = root.querySelector("header")!;
-    const controls = header.querySelector(":scope > div:nth-of-type(2)")!;
+    const actions = header.querySelector(":scope > div:nth-of-type(2)")!;
     return {
       header,
       title: header.querySelector("h1"),
-      controls,
-      facility: controls.children[0],
-      search: controls.children[1],
-      avatar: controls.children[4],
+      actions,
+      facility: actions.children[0],
+      search: actions.children[1],
+      avatar: actions.children[4],
     };
   },
   rhythm: (root) => {
-    const controls = root.querySelector("header > div:nth-of-type(2)")!;
-    // The avatar is a circle and sits on its own scale, so it is not in here.
-    return { "bar controls": [...controls.children].slice(0, 4) };
+    const actions = root.querySelector("header > div:nth-of-type(2)")!;
+    // Four 36px controls; the avatar is a circle on its own scale.
+    return { "action controls": [...actions.children].slice(0, 4) };
   },
 };
 
 export default function TopbarCheck() {
   return (
     <Check spec={SPEC}>
-      <div className="w-[1140px] bg-[#F6F8FA] px-0 py-2">
+      <div className="w-[1140px] bg-[#F6F8FA] py-2">
         <Topbar title="Facility Overview" sub="From a billed 8,88,000 kWh" />
       </div>
     </Check>

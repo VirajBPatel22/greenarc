@@ -16,3 +16,17 @@
     font-feature-settings: normal;
   }
 }
+
+@layer utilities {
+  /* A 248px rail has no width to spare for a scrollbar, and its groups are
+     short enough that the scroll position is never in doubt. */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}

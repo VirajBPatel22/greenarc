@@ -13,15 +13,19 @@ import { TOPBAR } from "@/design/layout";
  * layer names below are its names.
  *
  * ```
- * profile      title block  ·  controls        56 tall
- *   text       title 18/24 600 · sub 13/20     4 apart
- *   side bar   facility · search · bell · gear · avatar
+ * profile      title block  ·  controls        36 tall
+ *   text       title 16/20 600 · sub 13/16
+ *   side bar   facility · search · bell · gear · avatar,  8 apart
  * ```
  *
- * Every control is 40 tall on a radius of 10, rather than the source's 48 on
- * 12. At 48 the controls fill a 52px bar edge to edge and the header reads as
- * a toolbar rather than a page heading; 40 is what the 8pt grid gives for a
- * secondary control and it leaves the title room to lead.
+ * Controls are 36 — shadcn's `Button` default, `h-9` — not the source's 48. At
+ * 48 they fill a 52px bar edge to edge and the header reads as a toolbar
+ * instead of a page heading.
+ *
+ * The bar, the title block and every control are all 36. That is not tidiness
+ * for its own sake: two children of unequal height centred in a bar each land
+ * at `(H - h) / 2`, so mixing heights puts one of them half a step off the
+ * grid no matter what the bar height is.
  *
  * The subtitle never says "live", "real-time" or "12s ago" the way the source
  * does. This screen is computed from a bill, and the header says so.
@@ -44,16 +48,14 @@ export function Topbar({ title, sub }: { title: string; sub: string }) {
 
   return (
     <header
-      style={{ minHeight: TOPBAR.height, gap: 24 }}
+      style={{ minHeight: TOPBAR.height, gap: 20 }}
       className="flex shrink-0 items-center justify-between"
     >
       <div className="flex min-w-0 flex-col">
-        <h1 className="truncate text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[#0D0D12]">
+        <h1 className="truncate text-[16px] font-semibold leading-5 tracking-[-0.01em] text-[#0D0D12]">
           {title}
         </h1>
-        <p className="mt-1 truncate text-[13px] leading-5 text-[#6F6F6F]">
-          {sub}
-        </p>
+        <p className="truncate text-[13px] leading-4 text-[#8A9099]">{sub}</p>
       </div>
 
       <div
@@ -81,10 +83,10 @@ function FacilityPicker() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         style={{ height: TOPBAR.controlHeight, borderRadius: TOPBAR.controlRadius }}
-        className="flex shrink-0 items-center gap-2 border border-[#DFE1E7] bg-white px-3 text-[14px] font-medium leading-5 text-[#0D0D12] outline-none transition-colors hover:bg-[#F6F8FA] focus-visible:ring-2 focus-visible:ring-[#2B6BE2] data-[state=open]:bg-[#F6F8FA]"
+        className="flex shrink-0 items-center gap-1.5 border border-[#DFE1E7] bg-white px-2.5 text-[13px] font-medium leading-5 text-[#0D0D12] outline-none transition-colors hover:bg-[#F6F8FA] focus-visible:ring-2 focus-visible:ring-[#2B6BE2] data-[state=open]:bg-[#F6F8FA]"
       >
         {label}
-        <CaretDown size={16} className="text-[#6F6F6F]" />
+        <CaretDown size={14} className="text-[#8A9099]" />
       </DropdownMenu.Trigger>
       <Menu className="min-w-[268px]">
         <DropdownMenu.Item className="flex cursor-default items-start gap-2 rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-[#F6F8FA]">
@@ -117,7 +119,7 @@ function SearchField({
         width: TOPBAR.searchWidth,
         minWidth: TOPBAR.searchMinWidth,
       }}
-      className="flex shrink items-center gap-2 border border-[#DFE1E7] bg-white px-3 transition-colors focus-within:border-[#2B6BE2]"
+      className="flex shrink items-center gap-2 border border-[#DFE1E7] bg-white px-2.5 transition-colors focus-within:border-[#2B6BE2]"
     >
       <MagnifyingGlass size={TOPBAR.iconSize} className="shrink-0 text-[#6F6F6F]" />
       <input
@@ -125,13 +127,13 @@ function SearchField({
         type="search"
         placeholder="Search everything"
         onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
-        className="min-w-0 flex-1 bg-transparent text-[14px] leading-5 text-[#0D0D12] outline-none placeholder:text-[#8A9099] [&::-webkit-search-cancel-button]:appearance-none"
+        className="min-w-0 flex-1 bg-transparent text-[13px] leading-5 text-[#0D0D12] outline-none placeholder:text-[#8A9099] [&::-webkit-search-cancel-button]:appearance-none"
       />
       <kbd
         aria-hidden
         className="hidden shrink-0 items-center gap-1 font-sans min-[420px]:flex"
       >
-        <Key><Command size={12} /></Key>
+        <Key><Command size={11} /></Key>
         <Key>K</Key>
       </kbd>
     </label>
@@ -156,7 +158,7 @@ function IconButton({
         height: TOPBAR.controlHeight, width: TOPBAR.controlHeight,
         borderRadius: TOPBAR.controlRadius,
       }}
-      className="relative flex shrink-0 items-center justify-center border border-[#DFE1E7] bg-white text-[#3F4451] outline-none transition-colors hover:bg-[#F6F8FA] hover:text-[#0D0D12] focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
+      className="relative flex shrink-0 items-center justify-center border border-[#DFE1E7] bg-white text-[#43485A] outline-none transition-colors hover:bg-[#F6F8FA] hover:text-[#0D0D12] focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
     >
       {children}
     </button>
@@ -176,10 +178,10 @@ function Findings({ onOpen }: { onOpen: () => void }) {
             height: TOPBAR.controlHeight, width: TOPBAR.controlHeight,
             borderRadius: TOPBAR.controlRadius,
           }}
-          className="relative flex shrink-0 items-center justify-center border border-[#DFE1E7] bg-white text-[#3F4451] outline-none transition-colors hover:bg-[#F6F8FA] hover:text-[#0D0D12] focus-visible:ring-2 focus-visible:ring-[#2B6BE2] data-[state=open]:bg-[#F6F8FA]"
+          className="relative flex shrink-0 items-center justify-center border border-[#DFE1E7] bg-white text-[#43485A] outline-none transition-colors hover:bg-[#F6F8FA] hover:text-[#0D0D12] focus-visible:ring-2 focus-visible:ring-[#2B6BE2] data-[state=open]:bg-[#F6F8FA]"
         >
           <BellRinging size={TOPBAR.iconSize} />
-          <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#DF1C41] ring-2 ring-white" />
+          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#DF1C41] ring-2 ring-white" />
         </button>
       </DropdownMenu.Trigger>
       <Menu className="w-[340px]">
@@ -211,7 +213,7 @@ function AccountMenu() {
       <DropdownMenu.Trigger
         aria-label="Account"
         style={{ height: TOPBAR.avatarSize, width: TOPBAR.avatarSize }}
-        className="flex shrink-0 items-center justify-center rounded-full bg-[#C6EDE5] text-[13px] font-semibold text-[#0F5F52] outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
+        className="flex shrink-0 items-center justify-center rounded-full bg-[#C6EDE5] text-[12px] font-semibold text-[#0F5F52] outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
       >
         KP
       </DropdownMenu.Trigger>

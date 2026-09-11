@@ -97,8 +97,12 @@ export default {
           key:    '#F8FAFB',   // neutral-50 — keycap
           line:   '#DFE1E7',   // neutral-300 — every 1px border
           hair:   '#ECEFF3',   // neutral-200 — separators
-          ink:    '#000000',   // not in the guide
-          muted:  '#6F6F6F',   // not in the guide
+          ink:    '#0D0D12',   // neutral-1000 — headings and row labels
+          muted:  '#6F6F6F',   // not in the guide — secondary text
+          body:   '#3F4451',   // not in the guide — an inactive nav row
+          dim:    '#8A9099',   // not in the guide — group labels, placeholders
+          wash:   '#F1F5FD',   // brand-50 — the active nav row
+          hover:  '#F6F8FA',   // neutral-100 — every hover ground
           soft:   '#666D80',   // neutral-700
           faint:  '#A4ACB9',   // neutral-500
           accent: '#2B6BE2',   // brand-600
@@ -141,42 +145,22 @@ export default {
 
         // ── screen scale
         //
-        // The scale above is the design guide's Typography page. The dashboard
-        // frames use a different one, in Inter, and these are those. A
-        // component reproducing a screen uses `ui-*`; nothing else should.
-        'ui-note':  ['12px', { lineHeight: '19px' }],
-        'ui-body':  ['14px', { lineHeight: '22px' }],
-        'ui-key':   ['14px', { lineHeight: '17px', letterSpacing: '0.28px' }],
-        'ui-label': ['16px', { lineHeight: '26px' }],
-        'ui-title': ['16px', { lineHeight: '26px', letterSpacing: '-0.32px' }],
-        'ui-head':  ['18px', { lineHeight: '25px' }],
+        // The scale above is the design guide's Typography page. The
+        // application chrome uses a shorter one, in Inter, and these are it. A
+        // chrome component uses `ui-*`; nothing else should.
+        'ui-micro': ['11px', { lineHeight: '16px', letterSpacing: '0.08em' }],
+        'ui-note':  ['12px', { lineHeight: '18px' }],
+        'ui-meta':  ['13px', { lineHeight: '18px' }],
+        'ui-sub':   ['13px', { lineHeight: '20px' }],
+        'ui-body':  ['14px', { lineHeight: '20px' }],
+        'ui-brand': ['17px', { lineHeight: '24px', letterSpacing: '-0.01em' }],
+        'ui-page':  ['22px', { lineHeight: '28px', letterSpacing: '-0.02em' }],
       },
 
-      // ── structural dimensions, from the Dashboard frames
-      //
-      // Drives width, height, padding and gap alike, so a component never
-      // spells one of these out. Row heights and icon sizes stay in `nav.ts`
-      // because they vary per item; these do not.
-      spacing: {
-        rail:        '261px',   // sidebar
-        'rail-flat':  '72px',   // sidebar, collapsed — ours, not the file's
-        'rail-in':   '237px',   // sidebar content
-        promo:       '236px',   // the card in the sidebar
-        topbar:       '52px',
-        control:      '48px',   // topbar control height
-        search:      '308px',
-        facility:    '128px',
-        heading:     '231px',   // topbar title column
-        gutter:       '19px',   // page inset, top and right
-        'gutter-b':   '17px',
-        logo:         '42px',   // wordmark icon box
-        mark:         '38px',   // the mark inside it
-        'promo-h':   '180px',
-        'rail-bar':    '3px',   // active-row rail
-        'search-min':'156px',   // search field, fully compressed, keycaps intact
-        menu:        '260px',   // dropdown
-        panel:       '340px',   // findings popover
-      },
+      // Structural dimensions are NOT here. They live in
+      // `src/design/layout.ts`, which is imported by the component that needs
+      // them, so there is one number per size rather than a utility class and
+      // a constant that can drift apart. This file owns colour and type.
 
       borderRadius: {
         card: '24px',

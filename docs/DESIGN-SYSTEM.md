@@ -130,22 +130,37 @@ than intentional. Reproducing those faithfully is how the sidebar ended up
 scrollbar landing on top of the collapse toggle.
 
 So sizes come from **[`app/src/design/layout.ts`](../app/src/design/layout.ts)**,
-on a 4px grid with 8px for structure — the scale Material, Carbon, Fluent and
-Ant all settled on. That file is the only place a chrome dimension is written
-down, and it records every divergence and why:
+and they are **shadcn/ui's**, read out of its `sidebar.tsx` and `button.tsx`
+rather than chosen. It is the most-used React dashboard kit, so its scale is
+what a dense application chrome actually measures. Everything lands on a 4px
+grid with 8px for structure, which is the grid Material, Carbon, Fluent and Ant
+all settled on.
 
-| | source | here |
-|---|---|---|
-| sidebar width | 261 | 256 |
-| nav row height | 36, 38, 40 | 40 |
-| nav row gap | 12 | 4 |
-| nav icon | 16, 18, 20 | 20 |
-| section label | 16/26 | 12/16 caps |
-| topbar controls | 48 | 40 |
-| card radius | 24 | 16 |
+| | shadcn | here | source |
+|---|---|---|---|
+| sidebar width | `SIDEBAR_WIDTH` `16rem` | 256 | 261 |
+| collapsed | `SIDEBAR_WIDTH_ICON` `3rem` | 48 | — |
+| nav row | `SidebarMenuButton` `h-8` | 32 | 36, 38, 40 |
+| row padding, icon gap | `p-2 gap-2` | 8, 8 | 12, 8 |
+| row icon | `[&>svg]:size-4` | 16 | 16, 18, 20 |
+| row gap | `SidebarMenu` `gap-1` | 4 | 12 |
+| section label | `SidebarGroupLabel` `h-8 text-xs` | 32, 12 | 26, 16 |
+| between groups | `SidebarContent` `gap-2` | 8 | 24 |
+| rail padding | `p-2` | 8 | 12/16 |
+| controls | `Button` default `h-9` | 36 | 48 |
 
 Palette, type family, the active rail, the card and the control shapes are the
-source's.
+source file's. Size is not.
+
+**The header, the title block and every control in it are all 36.** That is not
+tidiness: two children of unequal height centred in a bar each land at
+`(H − h) / 2`, so mixing heights puts one of them half a step off the grid
+whatever the bar height is.
+
+**The rail's scrollbar is hidden** (`.scrollbar-none` in `index.css`). A fixed
+list in a fixed column does not need a track down its side, and on this content
+one only appears on a short window. Page content keeps its scrollbar — a reader
+there does need to know more exists.
 
 ### Prove it
 
@@ -168,8 +183,8 @@ partly right-aligned, so both follow from the container and the text inside.
 
 | route | reference node | result |
 |---|---|---|
-| `/check/sidebar` | `20165:42879` | on grid, rows 40 tall at a 4px gap |
-| `/check/topbar` | `20165:34892` | on grid, every control 40 tall at an 8px gap |
+| `/check/sidebar` | `20165:42879` | on grid, rows 32 tall at a 4px gap |
+| `/check/topbar` | `20165:34892` | on grid, every control 36 tall at an 8px gap |
 
 ### Three layout bugs this fixed
 
@@ -188,8 +203,13 @@ card now goes last, below every section. All ten rows hold their exact `y`
 through a collapse and back.
 
 **A header that read as a toolbar.** 48px controls inside a 52px bar fill it
-edge to edge and the page title stops leading. Controls are 40, the bar is 56,
-and the title block is 24 + 4 + 20 = 48 so it centres on the grid.
+edge to edge and the page title stops leading. The bar, the title block and
+every control are 36 now, so the header takes no more room than the words in
+it and nothing is centred half a step off the grid.
+
+**An auto-height card with a border.** A 1px border on a box with no set height
+puts the outer edge 2px off the grid — 130 rather than 128. The upgrade card
+carries an explicit height for that reason.
 
 ### Put it on the dashboard
 
