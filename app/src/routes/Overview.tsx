@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 
 /**
- * Facility Overview — the card from Figma node `20165:34889`: 1140x916, white,
- * radius 24, 20px padding, 20px gaps between its rows.
+ * Facility Overview — the card from Figma node `20165:34889`, on the sizes in
+ * `design/layout.ts`: fluid width, white, radius 16, 20px padding and 20px
+ * between its rows.
  *
  * Deliberately empty. Components land here one at a time as each passes its
  * check route, so what is on screen is always what has been proved against the
@@ -16,7 +17,7 @@ import { Link } from "react-router-dom";
  */
 export default function Overview() {
   return (
-    <main className="flex min-h-[916px] flex-1 flex-col gap-5 rounded-[24px] bg-white p-5">
+    <main className="flex min-h-[560px] flex-1 flex-col gap-5 rounded-2xl bg-white p-5">
       <Placeholder />
     </main>
   );
@@ -30,9 +31,9 @@ function Placeholder() {
           Nothing here yet, on purpose
         </p>
         <p className="mt-2 text-[14px] leading-[22px] text-[#6F6F6F]">
-          The frame around this card is reproduced from the source file and
-          measured against it. The contents go in one component at a time, each
-          one checked before the next starts.
+          The sidebar, the header and this card are built and audited. The
+          contents go in one component at a time, each checked before the next
+          starts.
         </p>
         <div className="mt-5 flex justify-center gap-2">
           {[["/check/sidebar", "Sidebar check"], ["/check/topbar", "Topbar check"]]

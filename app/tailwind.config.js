@@ -83,6 +83,28 @@ export default {
           high:     '#FFBE4C',
           critical: '#DF1C41',
         },
+        // ── chrome roles, measured off the Dashboard frames
+        //
+        // The design-guide page and the screens do not fully agree. `tint`,
+        // `ink` and `muted` are set on the screens but are absent from the
+        // guide's palette — the guide's darkest neutral is #0D0D12, while the
+        // screens set type in pure black. Where the two do agree, the mapping
+        // is noted so a change to the guide is traceable here.
+        ui: {
+          page:   '#F6F8FA',   // neutral-100 — the page behind the cards
+          card:   '#FFFFFF',
+          tint:   '#F4F7FF',   // facility control — not in the guide
+          key:    '#F8FAFB',   // neutral-50 — keycap
+          line:   '#DFE1E7',   // neutral-300 — every 1px border
+          hair:   '#ECEFF3',   // neutral-200 — separators
+          ink:    '#000000',   // not in the guide
+          muted:  '#6F6F6F',   // not in the guide
+          soft:   '#666D80',   // neutral-700
+          faint:  '#A4ACB9',   // neutral-500
+          accent: '#2B6BE2',   // brand-600
+          alert:  '#DF1C41',   // danger-500
+          avatar: '#C6EDE5',   // the kit's avatar ground
+        },
         // shadcn surface roles, driven by the CSS variables in tokens.css
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -116,10 +138,59 @@ export default {
         h3:   ['36px', { lineHeight: '45.4px', letterSpacing: '-0.72px' }],
         h2:   ['50px', { lineHeight: '60.5px', letterSpacing: '-0.5px' }],
         h1:   ['72px', { lineHeight: '90px',   letterSpacing: '-1.44px' }],
+
+        // ── screen scale
+        //
+        // The scale above is the design guide's Typography page. The dashboard
+        // frames use a different one, in Inter, and these are those. A
+        // component reproducing a screen uses `ui-*`; nothing else should.
+        'ui-note':  ['12px', { lineHeight: '19px' }],
+        'ui-body':  ['14px', { lineHeight: '22px' }],
+        'ui-key':   ['14px', { lineHeight: '17px', letterSpacing: '0.28px' }],
+        'ui-label': ['16px', { lineHeight: '26px' }],
+        'ui-title': ['16px', { lineHeight: '26px', letterSpacing: '-0.32px' }],
+        'ui-head':  ['18px', { lineHeight: '25px' }],
       },
+
+      // ── structural dimensions, from the Dashboard frames
+      //
+      // Drives width, height, padding and gap alike, so a component never
+      // spells one of these out. Row heights and icon sizes stay in `nav.ts`
+      // because they vary per item; these do not.
+      spacing: {
+        rail:        '261px',   // sidebar
+        'rail-flat':  '72px',   // sidebar, collapsed — ours, not the file's
+        'rail-in':   '237px',   // sidebar content
+        promo:       '236px',   // the card in the sidebar
+        topbar:       '52px',
+        control:      '48px',   // topbar control height
+        search:      '308px',
+        facility:    '128px',
+        heading:     '231px',   // topbar title column
+        gutter:       '19px',   // page inset, top and right
+        'gutter-b':   '17px',
+        logo:         '42px',   // wordmark icon box
+        mark:         '38px',   // the mark inside it
+        'promo-h':   '180px',
+        'rail-bar':    '3px',   // active-row rail
+        'search-min':'156px',   // search field, fully compressed, keycaps intact
+        menu:        '260px',   // dropdown
+        panel:       '340px',   // findings popover
+      },
+
       borderRadius: {
         card: '24px',
+        tile: '7px',    // the icon tile in the sidebar card
         pill: '999px',
+      },
+
+      // The kit's calls to action are a vertical gradient with a gradient
+      // border. Both layers live here so no component spells out a colour;
+      // painting them together needs `bg-origin-border` and a two-value
+      // `background-clip`, which is why the pair is one token.
+      backgroundImage: {
+        cta: 'linear-gradient(180deg, #2B6BE2 0%, #5589E8 100%), ' +
+             'linear-gradient(180deg, #80A6EE 0%, #2B6BE2 100%)',
       },
       boxShadow: {
         xs: '0 1px 2px 0 rgb(16 24 40 / 0.05)',

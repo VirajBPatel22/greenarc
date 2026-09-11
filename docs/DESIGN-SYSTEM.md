@@ -112,11 +112,40 @@ positioned `div`s and a folder of exported SVGs; it reproduces the picture and
 throws away everything that made it a component. That was tried here and
 discarded.
 
-Measurements that vary per instance belong in data, not in the markup. The
-sidebar's row heights run 40, 40, 36, 38, 36, 36, 36, 36 and its icons 20, 18,
-18, 18, 18, 16, 16, 16 — inconsistent in the source, but the rows stack with a
-12px gap so every row below a taller one sits lower for it. Those live in
-`nav.ts` beside each item.
+Read the source for what it decided, not for what it happened to do. Its
+sidebar rows are 36, 38 and 40 tall with icons at 16, 18 and 20 — that is one
+kind of row drawn eight times, not eight kinds of row, and the variation is
+drift. Take the intent (a row, an icon, a label, an active rail) and give it one
+size from `design/layout.ts`. `nav.ts` then carries labels, routes and icons and
+no geometry at all.
+
+Variants belong in `cva`, not in a chain of ternaries. The nav row has two
+axes — active or idle, expanded or collapsed — and they are declared once.
+
+### Size it on the grid
+
+The source is one 1440 artboard, and some of its values are inconsistent rather
+than intentional. Reproducing those faithfully is how the sidebar ended up
+966px tall, scrolling on any window under about 1000px, with the overlay
+scrollbar landing on top of the collapse toggle.
+
+So sizes come from **[`app/src/design/layout.ts`](../app/src/design/layout.ts)**,
+on a 4px grid with 8px for structure — the scale Material, Carbon, Fluent and
+Ant all settled on. That file is the only place a chrome dimension is written
+down, and it records every divergence and why:
+
+| | source | here |
+|---|---|---|
+| sidebar width | 261 | 256 |
+| nav row height | 36, 38, 40 | 40 |
+| nav row gap | 12 | 4 |
+| nav icon | 16, 18, 20 | 20 |
+| section label | 16/26 | 12/16 caps |
+| topbar controls | 48 | 40 |
+| card radius | 24 | 16 |
+
+Palette, type family, the active rail, the card and the control shapes are the
+source's.
 
 ### Prove it
 
@@ -124,44 +153,54 @@ Every component gets a check route, built on `components/check/Check.tsx`:
 
 | view | shows |
 |---|---|
-| side | built and source side by side, 1:1 |
-| overlay | render at 50% over the build — drift appears as doubled edges |
+| side | built beside the source render, 1:1 — for colour, type and proportion |
+| overlay | render at 50% over the build |
 | wipe | a slider through the same stack |
-| measure | every box measured from the live DOM, differenced against the file |
+| audit | measured from the live DOM |
 
-`measure` is the one that settles arguments. A `CheckSpec` carries the node id,
-the frame size, where the component sits in the screen render, the named boxes
-read from the file, and a `probe` returning the built elements in the same
-order. It prints a delta per box.
+**`audit` is the test.** It asserts two things:
 
-| route | node | result |
+1. every vertical offset and every height lands on the 4px grid;
+2. every group of repeating elements shares one height and one gap.
+
+`x` and width are reported but not asserted — these components are fluid and
+partly right-aligned, so both follow from the container and the text inside.
+
+| route | reference node | result |
 |---|---|---|
-| `/check/sidebar` | `20165:42879` | 16/16 at zero deviation |
-| `/check/topbar` | `20165:34892` | 9/9 at zero deviation |
+| `/check/sidebar` | `20165:42879` | on grid, rows 40 tall at a 4px gap |
+| `/check/topbar` | `20165:34892` | on grid, every control 40 tall at an 8px gap |
 
-The build renders with the source kit's own strings on a check route, so the
-comparison measures geometry and type rather than our renaming.
+### Three layout bugs this fixed
+
+Worth recording, because each was invisible until the window got small.
+
+**A scrollbar drawn over a control.** The whole `aside` scrolled and the
+collapse toggle sat 12px from its right edge, exactly where an overlay
+scrollbar draws. Now only the region *below* the pinned header scrolls, so the
+toggle is out of reach of it, and `scrollbar-gutter: stable` stops the content
+shifting sideways when the bar appears.
+
+**Collapsing shoved rows down the rail.** The upgrade card is the one element
+whose height changes on collapse — 204 expanded, a 40px tile collapsed — and
+the Others section sat under it, so every toggle moved those rows 164px. The
+card now goes last, below every section. All ten rows hold their exact `y`
+through a collapse and back.
+
+**A header that read as a toolbar.** 48px controls inside a 52px bar fill it
+edge to edge and the page title stops leading. Controls are 40, the bar is 56,
+and the title block is 24 + 4 + 20 = 48 so it centres on the grid.
 
 ### Put it on the dashboard
 
-`/` is the real screen, and it starts empty. The frame around it — sidebar,
-topbar, the `#F6F8FA` page, the 1140x916 white card at radius 24 — is
-reproduced and measured. Components move into that card one at a time as each
-passes its check, so what is on screen is always what has been proved rather
-than what has been approximated towards.
-
-Two things in the frame are ours rather than the file's, because the file is a
-single 1440 artboard and this has to survive a real browser window:
-
-- the content column is fluid, so it measures exactly 1140 at 1440 and degrades
-  either side of it;
-- the sidebar collapses to a 72px icon rail, by its own toggle or on its own
-  below 1180px.
+`/` is the real screen, and it starts empty. The chrome around it — sidebar,
+header, the `#F6F8FA` page, the white card — is built and audited. Components
+move into that card one at a time as each passes its own check.
 
 Everything drawn in the source is wired to something: the sidebar toggle
-collapses, rows route, the facility control opens a menu, the search field takes
-focus on ⌘K, the bell lists the ranked losses out of the engine, the gear goes
-to Settings. **A control that is drawn but does nothing is worse than no
+collapses, rows route, the facility control opens a menu, the search field
+takes focus on ⌘K, the bell lists the ranked losses out of the engine, the gear
+goes to Settings. **A control that is drawn but does nothing is worse than no
 control** — it is the fastest way for a demo to fall over in front of a judge.
 
 ### Screen node ids
@@ -179,18 +218,7 @@ Board: *UI Preview Image → Dashboard - Light Mode*.
 | Compliance Report | General Report | `20160:8985` |
 | Settings | Setting - Profile | `20192:8615` |
 
-Sidebar component: `20165:42879`.
-
-### The failure this prevents
-
-The first Facility Overview was built from the tokens without ever being placed
-next to the screen it was meant to reproduce. It used the right colours, the
-right type and the right radii, and it was a **different layout** — a new design
-wearing the kit's clothes. Nobody asked for a new design.
-
-The second attempt generated the screen from the node tree. It matched to the
-pixel and was unusable: no components, every chart a flat image, nothing driven
-by data.
+Sidebar `20165:42879` · topbar `20165:34892`.
 
 ---
 

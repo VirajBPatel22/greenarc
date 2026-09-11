@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { assessment, fmtInt } from "@/data/assessment";
+import { PAGE } from "@/design/layout";
 import { NAV } from "./nav";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
@@ -34,7 +35,7 @@ export function Shell() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const fit = () => setCollapsed(window.innerWidth < 1180);
+    const fit = () => setCollapsed(window.innerWidth < PAGE.collapseBelow);
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
@@ -43,13 +44,16 @@ export function Shell() {
   const item = NAV.flatMap((s) => s.items).find((i) => i.to === pathname);
 
   return (
-    <div className="flex min-h-screen gap-5 bg-[#F6F8FA]">
-      {/* Sticky and viewport-tall, so long nav scrolls inside the rail. */}
+    <div className="flex min-h-screen bg-[#F6F8FA]">
+      {/* Sticky and viewport-tall, so the nav scrolls inside the rail. */}
       <div className="sticky top-0 h-screen shrink-0">
         <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((c) => !c)} />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-5 pb-[17px] pr-[19px] pt-[19px]">
+      <div
+        style={{ padding: PAGE.padding, gap: PAGE.gap }}
+        className="flex min-w-0 flex-1 flex-col"
+      >
         <Topbar title={item?.label ?? "GreenArc"} sub={SUBTITLE} />
         <Outlet />
       </div>

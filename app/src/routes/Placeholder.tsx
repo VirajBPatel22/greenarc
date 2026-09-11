@@ -8,15 +8,15 @@ import { NAV } from "@/components/layout/nav";
 export default function Placeholder({ to }: { to: string }) {
   const item = NAV.flatMap((s) => s.items).find((i) => i.to === to);
   return (
-    <main className="flex min-h-[916px] flex-1 flex-col rounded-[24px] bg-white p-5">
-      <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[#DFE1E7]">
-        <div className="max-w-[420px] px-6 py-10 text-center">
-          <p className="text-[16px] font-medium leading-[26px] text-black">
+    <main className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-card bg-ui-card p-5">
+      <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-ui-line">
+        <div className="max-w-md px-6 py-10 text-center">
+          <p className="text-ui-title font-medium text-ui-ink">
             {item?.label ?? "Not built"}
           </p>
-          <p className="mt-2 text-[14px] leading-[22px] text-[#6F6F6F]">
+          <p className="mt-2 text-ui-body text-ui-muted">
             Reproduces <em>{item?.was}</em> from the source kit. Not started —
-            the sidebar and topbar are done, and the dashboard card is next.
+            the sidebar and header are done, and the dashboard card is next.
           </p>
         </div>
       </div>

@@ -2,38 +2,35 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   BellRinging, CaretDown, Check, Command, Gear, MagnifyingGlass,
 } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { assessment } from "@/data/assessment";
+import { TOPBAR } from "@/design/layout";
 
 /**
- * Reproduced from Figma node `20165:34892` ("profile"), 1140x52.
+ * Page header. The source is Figma node `20165:34892` ("profile"), and the
+ * layer names below are its names.
  *
  * ```
- * profile   1140x52   row, space-between, centre
- *   text     231x52   column gap 6
- *     title  18/25 500  #000000
- *     sub    14/22 400  #666D80
- *   side bar 628x48   row gap 12, centre
- *     facility 128x48  #F4F7FF  r12  1px #DFE1E7   pad 8/12  gap 12
- *     search   308x48  #FFFFFF  r12  1px #DFE1E7   pad 12    gap 8
- *       glass 20 · input 14/22 #6F6F6F · hint 54x24 (two 24x24 r4 #F8FAFB)
- *     bell     48x48  #FFFFFF  r12  1px #DFE1E7   dot 8x8 #DF1C41
- *     gear     48x48  #FFFFFF  r12  1px #DFE1E7
- *     avatar   48x48  round
+ * profile      title block  ·  controls        56 tall
+ *   text       title 18/24 600 · sub 13/20     4 apart
+ *   side bar   facility · search · bell · gear · avatar
  * ```
  *
- * 128 + 12 + 308 + 12 + 48 + 12 + 48 + 12 + 48 = 628, which is the check.
+ * Every control is 40 tall on a radius of 10, rather than the source's 48 on
+ * 12. At 48 the controls fill a 52px bar edge to edge and the header reads as
+ * a toolbar rather than a page heading; 40 is what the 8pt grid gives for a
+ * secondary control and it leaves the title room to lead.
  *
  * The subtitle never says "live", "real-time" or "12s ago" the way the source
- * kit does. This screen is computed from a bill, and the header says so.
+ * does. This screen is computed from a bill, and the header says so.
  */
 export function Topbar({ title, sub }: { title: string; sub: string }) {
   const navigate = useNavigate();
   const search = useRef<HTMLInputElement>(null);
 
-  // The hint in the field is only honest if the shortcut works.
+  // The hint drawn in the field is only honest if the shortcut works.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
@@ -46,51 +43,30 @@ export function Topbar({ title, sub }: { title: string; sub: string }) {
   }, []);
 
   return (
-    <header className="flex h-[52px] shrink-0 items-center justify-between gap-5">
-      {/* 231 wide in the file, and the frame is what fixes it — the two lines
-          fill that width rather than hugging their text. Allowed to shrink so a
-          narrow window compresses instead of overflowing. */}
-      <div className="flex w-[231px] min-w-0 shrink flex-col gap-1.5">
-        <h1 className="truncate text-[18px] font-medium leading-[25px] text-black">
+    <header
+      style={{ minHeight: TOPBAR.height, gap: 24 }}
+      className="flex shrink-0 items-center justify-between"
+    >
+      <div className="flex min-w-0 flex-col">
+        <h1 className="truncate text-[18px] font-semibold leading-6 tracking-[-0.01em] text-[#0D0D12]">
           {title}
         </h1>
-        <p className="truncate text-[14px] font-normal leading-[22px] text-[#666D80]">
+        <p className="mt-1 truncate text-[13px] leading-5 text-[#6F6F6F]">
           {sub}
         </p>
       </div>
 
-      <div className="flex h-12 min-w-0 items-center gap-3">
+      <div
+        style={{ height: TOPBAR.controlHeight, gap: TOPBAR.controlGap }}
+        className="flex min-w-0 items-center"
+      >
         <FacilityPicker />
         <SearchField inputRef={search} />
 
-        <Popover
-          label="Findings"
-          trigger={
-            <>
-              <BellRinging size={20} className="text-black" />
-              <span className="absolute right-[10px] top-[10px] h-2 w-2 rounded-full bg-[#DF1C41]" />
-            </>
-          }
-        >
-          <p className="px-1 pb-2 text-[12px] text-[#6F6F6F]">
-            Ranked by abatement, cost and how much of it is recoverable.
-          </p>
-          {assessment.losses.slice(0, 4).map((loss) => (
-            <DropdownMenu.Item
-              key={loss.id}
-              onSelect={() => navigate("/actions")}
-              className="cursor-pointer rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-[#F6F8FA]"
-            >
-              <p className="text-[13px] leading-[18px] text-black">{loss.title}</p>
-              <p className="mt-0.5 text-[12px] leading-[17px] text-[#6F6F6F]">
-                {loss.class} &middot; {loss.detail}
-              </p>
-            </DropdownMenu.Item>
-          ))}
-        </Popover>
+        <Findings onOpen={() => navigate("/actions")} />
 
         <IconButton label="Settings" onClick={() => navigate("/settings")}>
-          <Gear size={24} className="text-black" />
+          <Gear size={TOPBAR.iconSize} />
         </IconButton>
 
         <AccountMenu />
@@ -99,150 +75,189 @@ export function Topbar({ title, sub }: { title: string; sub: string }) {
   );
 }
 
-/** 128x48, `#F4F7FF`, radius 12, 1px `#DFE1E7`, padding 8/12, gap 12. */
 function FacilityPicker() {
   const label = assessment.facility.id.replace("fac-", "FAC-").toUpperCase();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="flex h-12 w-32 shrink-0 items-center justify-center gap-3 rounded-xl border border-[#DFE1E7] bg-[#F4F7FF] px-3 outline-none transition-colors hover:bg-[#E9F0FF] focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
+        style={{ height: TOPBAR.controlHeight, borderRadius: TOPBAR.controlRadius }}
+        className="flex shrink-0 items-center gap-2 border border-[#DFE1E7] bg-white px-3 text-[14px] font-medium leading-5 text-[#0D0D12] outline-none transition-colors hover:bg-[#F6F8FA] focus-visible:ring-2 focus-visible:ring-[#2B6BE2] data-[state=open]:bg-[#F6F8FA]"
       >
-        <span className="text-[16px] font-medium leading-[26px] tracking-[-0.32px] text-black">
-          {label}
-        </span>
-        <CaretDown size={20} className="text-black" />
+        {label}
+        <CaretDown size={16} className="text-[#6F6F6F]" />
       </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          sideOffset={8} align="end"
-          className="z-50 min-w-[260px] rounded-xl border border-[#DFE1E7] bg-white p-1 text-[14px] shadow-lg"
-        >
-          <DropdownMenu.Item
-            className="flex cursor-default items-start gap-2 rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-[#F6F8FA]"
-          >
-            <Check size={16} className="mt-1 shrink-0 text-[#2B6BE2]" />
-            <span>
-              <span className="block text-black">{assessment.facility.name}</span>
-              <span className="block text-[12px] text-[#6F6F6F]">
-                {assessment.facility.district} &middot;{" "}
-                {assessment.facility.contractDemandKva} kVA contract demand
-              </span>
+      <Menu className="min-w-[268px]">
+        <DropdownMenu.Item className="flex cursor-default items-start gap-2 rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-[#F6F8FA]">
+          <Check size={16} className="mt-0.5 shrink-0 text-[#2B6BE2]" />
+          <span>
+            <span className="block text-[14px] leading-5 text-[#0D0D12]">
+              {assessment.facility.name}
             </span>
-          </DropdownMenu.Item>
-          <DropdownMenu.Separator className="my-1 h-px bg-[#ECEFF3]" />
-          <DropdownMenu.Item
-            disabled
-            className="rounded-lg px-2 py-2 text-[13px] text-[#A4ACB9] outline-none"
-          >
-            Adding a second facility needs its bill and asset list
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
+            <span className="block text-[12px] leading-[18px] text-[#6F6F6F]">
+              {assessment.facility.district} &middot;{" "}
+              {assessment.facility.contractDemandKva} kVA contract demand
+            </span>
+          </span>
+        </DropdownMenu.Item>
+        <Separator />
+        <Hint>Adding a second facility needs its bill and asset list</Hint>
+      </Menu>
     </DropdownMenu.Root>
   );
 }
 
-/** 308x48, white, radius 12, 1px `#DFE1E7`, padding 12, gap 8. */
-function SearchField({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }) {
+function SearchField({
+  inputRef,
+}: { inputRef: React.RefObject<HTMLInputElement | null> }) {
   return (
-    <label className="flex h-12 w-[308px] min-w-[120px] shrink items-center gap-2 rounded-xl border border-[#DFE1E7] bg-white px-3 focus-within:border-[#2B6BE2]">
-      <MagnifyingGlass size={20} className="shrink-0 text-black" />
+    <label
+      style={{
+        height: TOPBAR.controlHeight,
+        borderRadius: TOPBAR.controlRadius,
+        width: TOPBAR.searchWidth,
+        minWidth: TOPBAR.searchMinWidth,
+      }}
+      className="flex shrink items-center gap-2 border border-[#DFE1E7] bg-white px-3 transition-colors focus-within:border-[#2B6BE2]"
+    >
+      <MagnifyingGlass size={TOPBAR.iconSize} className="shrink-0 text-[#6F6F6F]" />
       <input
         ref={inputRef}
         type="search"
-        placeholder="Search Everything ..."
+        placeholder="Search everything"
         onKeyDown={(e) => e.key === "Escape" && e.currentTarget.blur()}
-        className="min-w-0 flex-1 bg-transparent text-[14px] font-normal leading-[22px] text-black outline-none placeholder:text-[#6F6F6F] [&::-webkit-search-cancel-button]:appearance-none"
+        className="min-w-0 flex-1 bg-transparent text-[14px] leading-5 text-[#0D0D12] outline-none placeholder:text-[#8A9099] [&::-webkit-search-cancel-button]:appearance-none"
       />
-      <span aria-hidden className="hidden shrink-0 items-center gap-1.5 min-[380px]:flex">
-        <Key><Command size={18} className="text-[#6F6F6F]" /></Key>
-        <Key>
-          <span className="text-[14px] font-medium leading-[17px] tracking-[0.28px] text-[#6F6F6F]">
-            K
-          </span>
-        </Key>
-      </span>
+      <kbd
+        aria-hidden
+        className="hidden shrink-0 items-center gap-1 font-sans min-[420px]:flex"
+      >
+        <Key><Command size={12} /></Key>
+        <Key>K</Key>
+      </kbd>
     </label>
   );
 }
 
-/** 24x24, radius 4, `#F8FAFB`, 1px `#DFE1E7`. */
 function Key({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex h-6 w-6 items-center justify-center rounded border border-[#DFE1E7] bg-[#F8FAFB]">
+    <span className="flex h-5 min-w-5 items-center justify-center rounded border border-[#DFE1E7] bg-[#F8FAFB] px-1 text-[11px] font-medium leading-none text-[#6F6F6F]">
       {children}
     </span>
   );
 }
 
-/** 48x48, white, radius 12, 1px `#DFE1E7`. */
 function IconButton({
   label, onClick, children,
 }: { label: string; onClick?: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button" aria-label={label} onClick={onClick}
-      className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#DFE1E7] bg-white outline-none transition-colors hover:bg-[#F6F8FA] focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
+      style={{
+        height: TOPBAR.controlHeight, width: TOPBAR.controlHeight,
+        borderRadius: TOPBAR.controlRadius,
+      }}
+      className="relative flex shrink-0 items-center justify-center border border-[#DFE1E7] bg-white text-[#3F4451] outline-none transition-colors hover:bg-[#F6F8FA] hover:text-[#0D0D12] focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
     >
       {children}
     </button>
   );
 }
 
-function Popover({
-  label, trigger, children,
-}: { label: string; trigger: React.ReactNode; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+/** The ranked losses out of the engine, not a decorative badge. */
+function Findings({ onOpen }: { onOpen: () => void }) {
+  const losses = assessment.losses.slice(0, 4);
   return (
-    <DropdownMenu.Root open={open} onOpenChange={setOpen}>
+    <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button
-          type="button" aria-label={label}
-          className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#DFE1E7] bg-white outline-none transition-colors hover:bg-[#F6F8FA] focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
+          type="button"
+          aria-label={`Findings (${losses.length})`}
+          style={{
+            height: TOPBAR.controlHeight, width: TOPBAR.controlHeight,
+            borderRadius: TOPBAR.controlRadius,
+          }}
+          className="relative flex shrink-0 items-center justify-center border border-[#DFE1E7] bg-white text-[#3F4451] outline-none transition-colors hover:bg-[#F6F8FA] hover:text-[#0D0D12] focus-visible:ring-2 focus-visible:ring-[#2B6BE2] data-[state=open]:bg-[#F6F8FA]"
         >
-          {trigger}
+          <BellRinging size={TOPBAR.iconSize} />
+          <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[#DF1C41] ring-2 ring-white" />
         </button>
       </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          sideOffset={8} align="end"
-          className="z-50 w-[340px] rounded-xl border border-[#DFE1E7] bg-white p-2 shadow-lg"
-        >
-          {children}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
+      <Menu className="w-[340px]">
+        <p className="px-2 pb-1 pt-1 text-[12px] leading-4 text-[#8A9099]">
+          Ranked by abatement, cost and how much is recoverable
+        </p>
+        {losses.map((loss) => (
+          <DropdownMenu.Item
+            key={loss.id}
+            onSelect={onOpen}
+            className="cursor-pointer rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-[#F6F8FA]"
+          >
+            <p className="text-[13px] font-medium leading-[18px] text-[#0D0D12]">
+              {loss.title}
+            </p>
+            <p className="mt-0.5 text-[12px] leading-[17px] text-[#6F6F6F]">
+              {loss.class} &middot; {loss.detail}
+            </p>
+          </DropdownMenu.Item>
+        ))}
+      </Menu>
     </DropdownMenu.Root>
   );
 }
 
-/** 48x48, fully round. */
 function AccountMenu() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         aria-label="Account"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#C6EDE5] text-[15px] font-semibold text-[#0F5F52] outline-none focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
+        style={{ height: TOPBAR.avatarSize, width: TOPBAR.avatarSize }}
+        className="flex shrink-0 items-center justify-center rounded-full bg-[#C6EDE5] text-[13px] font-semibold text-[#0F5F52] outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-[#2B6BE2]"
       >
         KP
       </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          sideOffset={8} align="end"
-          className="z-50 min-w-[220px] rounded-xl border border-[#DFE1E7] bg-white p-1 text-[14px] shadow-lg"
-        >
-          <div className="px-2 py-2">
-            <p className="text-black">Krushna Parmar</p>
-            <p className="text-[12px] text-[#6F6F6F]">Energy manager</p>
-          </div>
-          <DropdownMenu.Separator className="my-1 h-px bg-[#ECEFF3]" />
-          <DropdownMenu.Item
-            disabled
-            className="rounded-lg px-2 py-2 text-[13px] text-[#A4ACB9] outline-none"
-          >
-            Accounts arrive with the API
-          </DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
+      <Menu className="min-w-[220px]">
+        <div className="px-2 py-2">
+          <p className="text-[14px] leading-5 text-[#0D0D12]">Krushna Parmar</p>
+          <p className="text-[12px] leading-[18px] text-[#6F6F6F]">Energy manager</p>
+        </div>
+        <Separator />
+        <Hint>Accounts arrive with the API</Hint>
+      </Menu>
     </DropdownMenu.Root>
+  );
+}
+
+// --- menu chrome, shared by all three -------------------------------------
+
+function Menu({
+  className, children,
+}: { className?: string; children: React.ReactNode }) {
+  return (
+    <DropdownMenu.Portal>
+      <DropdownMenu.Content
+        sideOffset={8} align="end" collisionPadding={16}
+        className={
+          "z-50 rounded-xl border border-[#DFE1E7] bg-white p-1 shadow-[0_12px_32px_-8px_rgba(13,13,18,0.16)] " +
+          (className ?? "")
+        }
+      >
+        {children}
+      </DropdownMenu.Content>
+    </DropdownMenu.Portal>
+  );
+}
+
+function Separator() {
+  return <DropdownMenu.Separator className="my-1 h-px bg-[#ECEFF3]" />;
+}
+
+function Hint({ children }: { children: React.ReactNode }) {
+  return (
+    <DropdownMenu.Item
+      disabled
+      className="rounded-lg px-2 py-2 text-[12px] leading-[18px] text-[#A4ACB9] outline-none"
+    >
+      {children}
+    </DropdownMenu.Item>
   );
 }

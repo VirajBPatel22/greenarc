@@ -1,47 +1,51 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 /**
- * The acceptance test every component has to pass before it is called done.
+ * The acceptance page every chrome component gets.
  *
- * Four views:
+ * It used to assert the source file's exact boxes. It no longer does, because
+ * the layout deliberately leaves some of those behind — the source gives one
+ * kind of nav row three heights and three icon sizes, and reproducing that
+ * faithfully produced a 966px sidebar that scrolled on any normal window. What
+ * replaced it is a test of the thing we actually want:
  *
- * - **side** — built and source next to each other, both at 1:1.
- * - **overlay** — the render at 50% over the build. Drift shows as doubled
- *   edges, which is the fastest way to see a two-pixel error.
- * - **wipe** — a slider through the same stack.
- * - **measure** — every box measured out of the live DOM and differenced
- *   against the values read from the file. This is the one that settles it.
+ * - **side / overlay / wipe** — the source render, for visual reference. Use it
+ *   to check colour, type, weight and general proportion. Edges will not line
+ *   up any more, and that is the point.
+ * - **audit** — measured out of the live DOM. Offsets and heights have to land
+ *   on the 4px grid, and every group of repeating elements has to share one
+ *   height and one pitch. That is what "properly spaced" means concretely, and
+ *   it is checkable.
  *
- * The source image is the full screen render; `crop` says where in it the
- * component sits, so one export serves every component on the screen.
+ * `x` and width are reported but not asserted. These components are fluid and
+ * partly right-aligned, so both are a function of the container and the text
+ * inside them. The spacing scale governs vertical offset and height, so those
+ * are what it tests.
  */
-export type Box = [x: number, y: number, w: number, h: number];
-
 export interface CheckSpec {
-  /** Figma node id, shown in the header so the claim is checkable. */
+  /** Figma node id, so the reference is traceable. */
   node: string;
-  /** Component size in px, from the file. */
+  /** Rendering box for the check, in px. */
   frame: [w: number, h: number];
   /** Where the component sits inside `render`, in px. */
   crop: [x: number, y: number];
   /** The screen export, 1:1. */
   render: string;
-  /** Size of that export, so the crop maths holds if it is ever re-exported. */
   renderSize: [w: number, h: number];
-  /** Named boxes from the file, as x, y, w, h relative to the component. */
-  boxes: Array<[name: string, box: Box]>;
-  /** Returns the built elements matching `boxes`, in the same order. */
-  probe: (root: HTMLElement) => Array<Element | null | undefined>;
+  /** Named single elements, listed with their measured box. */
+  parts?: (root: HTMLElement) => Record<string, Element | null | undefined>;
+  /** Named groups that must share one height and one pitch. */
+  rhythm?: (root: HTMLElement) => Record<string, Element[]>;
 }
 
-/** A box passes at one pixel; below that is sub-pixel text rounding. */
-const TOLERANCE = 1;
+/** The grid every edge has to land on. */
+const GRID = 4;
 
-const MODES = ["side", "overlay", "wipe", "measure"] as const;
+const MODES = ["side", "overlay", "wipe", "audit"] as const;
 type Mode = (typeof MODES)[number];
 
 export function Check({ spec, children }: { spec: CheckSpec; children: ReactNode }) {
-  const [mode, setMode] = useState<Mode>("side");
+  const [mode, setMode] = useState<Mode>("audit");
   const [x, setX] = useState(50);
 
   return (
@@ -69,16 +73,17 @@ export function Check({ spec, children }: { spec: CheckSpec; children: ReactNode
           />
         )}
         <p className="text-[13px] text-neutral-500">
-          Figma node {spec.node} &middot; {spec.frame[0]}&times;{spec.frame[1]}
+          Reference: Figma node {spec.node}. Geometry is ours — see
+          {" "}<code className="rounded bg-white px-1">design/layout.ts</code>.
         </p>
       </div>
 
-      {mode === "measure" ? (
-        <Measure spec={spec}>{children}</Measure>
+      {mode === "audit" ? (
+        <Audit spec={spec}>{children}</Audit>
       ) : mode === "side" ? (
         <div className="flex flex-wrap gap-6">
           <Pane spec={spec} label="built">{children}</Pane>
-          <Pane spec={spec} label="figma"><Render spec={spec} /></Pane>
+          <Pane spec={spec} label="figma reference"><Render spec={spec} /></Pane>
         </div>
       ) : (
         <Pane spec={spec} label={mode}>
@@ -132,28 +137,63 @@ function Render({ spec }: { spec: CheckSpec }) {
   );
 }
 
-function Measure({ spec, children }: { spec: CheckSpec; children: ReactNode }) {
+// ---------------------------------------------------------------------------
+// audit
+// ---------------------------------------------------------------------------
+
+type Box = [x: number, y: number, w: number, h: number];
+interface PartRow { name: string; box: Box | null; offGrid: boolean[] }
+interface RhythmRow {
+  name: string; count: number; axis: "row" | "column";
+  heights: number[]; gaps: number[];
+}
+
+function Audit({ spec, children }: { spec: CheckSpec; children: ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
-  const [rows, setRows] = useState<Array<[string, Box, Box | null]>>([]);
+  const [parts, setParts] = useState<PartRow[]>([]);
+  const [rhythm, setRhythm] = useState<RhythmRow[]>([]);
 
   useLayoutEffect(() => {
     const root = host.current;
     if (!root) return;
     const origin = root.getBoundingClientRect();
-    const found = spec.probe(root);
-    setRows(spec.boxes.map(([name, want], i) => {
-      const el = found[i];
-      if (!el) return [name, want, null];
+    const boxOf = (el: Element): Box => {
       const r = el.getBoundingClientRect();
-      return [name, want, [
+      return [
         Math.round(r.x - origin.x), Math.round(r.y - origin.y),
         Math.round(r.width), Math.round(r.height),
-      ]];
+      ];
+    };
+
+    setParts(Object.entries(spec.parts?.(root) ?? {}).map(([name, el]) => {
+      if (!el) return { name, box: null, offGrid: [] };
+      const box = boxOf(el);
+      // y and height are on the scale; x and width are fluid.
+      const on = [false, true, false, true];
+      return { name, box, offGrid: box.map((v, i) => on[i] && v % GRID !== 0) };
+    }));
+
+    setRhythm(Object.entries(spec.rhythm?.(root) ?? {}).map(([name, els]) => {
+      const boxes = els.map(boxOf);
+      // A group laid out side by side is measured across, not down. And the
+      // measure is the gap between them: a row of differently sized controls
+      // has no meaningful pitch, but it does have one gap.
+      const axis = boxes.every((b) => b[1] === boxes[0][1]) ? "row" : "column";
+      const [pos, size] = axis === "row" ? [0, 2] : [1, 3];
+      return {
+        name,
+        count: els.length,
+        axis: axis as "row" | "column",
+        heights: [...new Set(boxes.map((b) => b[3]))],
+        gaps: [...new Set(boxes.slice(1).map(
+          (b, i) => b[pos] - (boxes[i][pos] + boxes[i][size])))],
+      };
     }));
   }, [spec]);
 
-  const bad = rows.filter(([, w, g]) =>
-    !g || g.some((v, i) => Math.abs(v - w[i]) > TOLERANCE));
+  const gridFails = parts.filter((p) => !p.box || p.offGrid.some(Boolean));
+  const rhythmFails = rhythm.filter((r) => r.heights.length > 1 || r.gaps.length > 1);
+  const ok = gridFails.length === 0 && rhythmFails.length === 0;
 
   return (
     <div className="flex flex-wrap gap-6">
@@ -165,43 +205,85 @@ function Measure({ spec, children }: { spec: CheckSpec; children: ReactNode }) {
         {children}
       </div>
 
-      <div className="min-w-[420px] flex-1">
+      <div className="min-w-[440px] flex-1 space-y-6">
         <p className={
-          "mb-3 inline-block rounded-md px-3 py-1.5 text-[13px] font-medium " +
-          (rows.length > 0 && bad.length === 0
-            ? "bg-emerald-100 text-emerald-800"
-            : "bg-red-100 text-red-800")
+          "inline-block rounded-md px-3 py-1.5 text-[13px] font-medium " +
+          (ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800")
         }>
-          {rows.length - bad.length}/{rows.length} boxes within {TOLERANCE}px
+          {ok
+            ? `on the ${GRID}px grid, rhythm even`
+            : `${gridFails.length} off grid, ${rhythmFails.length} uneven`}
         </p>
-        <table className="w-full max-w-[680px] border-collapse text-[13px]">
-          <thead>
-            <tr className="border-b border-neutral-300 text-left text-neutral-500">
-              <th className="py-1.5 font-normal">box</th>
-              <th className="py-1.5 font-normal">figma</th>
-              <th className="py-1.5 font-normal">built</th>
-              <th className="py-1.5 font-normal">delta</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([name, want, got]) => {
-              const delta = got?.map((v, i) => v - want[i]);
-              const ok = delta?.every((v) => Math.abs(v) <= TOLERANCE) ?? false;
-              return (
-                <tr key={name} className="border-b border-neutral-200">
-                  <td className="py-1.5">{name}</td>
-                  <td className="py-1.5 tabular-nums text-neutral-500">{want.join(", ")}</td>
-                  <td className="py-1.5 tabular-nums text-neutral-500">
-                    {got ? got.join(", ") : "not found"}
-                  </td>
-                  <td className={"py-1.5 tabular-nums " + (ok ? "text-emerald-700" : "text-red-700")}>
-                    {ok ? "—" : (delta?.join(", ") ?? "—")}
-                  </td>
+
+        {rhythm.length > 0 && (
+          <section>
+            <h2 className="mb-2 text-[13px] font-semibold text-neutral-700">
+              Rhythm — one height and one gap per group
+            </h2>
+            <table className="w-full max-w-[680px] border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-neutral-300 text-left text-neutral-500">
+                  <th className="py-1.5 font-normal">group</th>
+                  <th className="py-1.5 font-normal">n</th>
+                  <th className="py-1.5 font-normal">height</th>
+                  <th className="py-1.5 font-normal">gap</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {rhythm.map((r) => (
+                    <tr key={r.name} className="border-b border-neutral-200">
+                      <td className="py-1.5">{r.name}</td>
+                      <td className="py-1.5 tabular-nums text-neutral-500">
+                        {r.count} {r.axis}
+                      </td>
+                      <td className={"py-1.5 tabular-nums " + (r.heights.length > 1 ? "text-red-700" : "text-emerald-700")}>
+                        {r.heights.join(" / ")}
+                      </td>
+                      <td className={"py-1.5 tabular-nums " + (r.gaps.length > 1 ? "text-red-700" : "text-emerald-700")}>
+                        {r.gaps.join(" / ") || "—"}
+                      </td>
+                    </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+
+        {parts.length > 0 && (
+          <section>
+            <h2 className="mb-2 text-[13px] font-semibold text-neutral-700">
+              Every edge on the {GRID}px grid
+            </h2>
+            <table className="w-full max-w-[680px] border-collapse text-[13px]">
+              <thead>
+                <tr className="border-b border-neutral-300 text-left text-neutral-500">
+                  <th className="py-1.5 font-normal">part</th>
+                  <th className="py-1.5 font-normal">x, y, w, h</th>
+                  <th className="py-1.5 font-normal">grid</th>
+                </tr>
+              </thead>
+              <tbody>
+                {parts.map(({ name, box, offGrid }) => (
+                  <tr key={name} className="border-b border-neutral-200">
+                    <td className="py-1.5">{name}</td>
+                    <td className="py-1.5 tabular-nums text-neutral-500">
+                      {box
+                        ? box.map((v, i) => (
+                            <span key={i} className={offGrid[i] ? "text-red-700" : undefined}>
+                              {v}{i < 3 ? ", " : ""}
+                            </span>
+                          ))
+                        : "not found"}
+                    </td>
+                    <td className={"py-1.5 " + (offGrid.some(Boolean) || !box ? "text-red-700" : "text-emerald-700")}>
+                      {box ? (offGrid.some(Boolean) ? "off" : "ok") : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
       </div>
     </div>
   );
