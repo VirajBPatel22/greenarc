@@ -1,0 +1,33 @@
+# secrets — never commit
+.env
+.env.*
+*.pem
+*.key
+
+# reference clone of the prior project, not part of this repo
+clouderror/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+
+# node
+node_modules/
+dist/
+.vite/
+
+# latex build artefacts
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# os
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1921 @@
+% ============================================================
+%  GreenArc — HackOut'26 Ideation Round Report
+%  Team Foxbat
+% ============================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper, margin=0.95in, top=1.05in, bottom=1.0in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.symbols, fit,
+                backgrounds, calc, decorations.pathreplacing, patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{float}
+\floatplacement{table}{H}
+\floatplacement{figure}{H}
+\usepackage[colorlinks=true, linkcolor=arcnavy, urlcolor=arcteal,
+            citecolor=arcnavy, linktoc=all]{hyperref}
+
+\definecolor{arcnavy}{RGB}{19,38,73}
+\definecolor{arcblue}{RGB}{45,113,247}
+\definecolor{arcteal}{RGB}{0,110,115}
+\definecolor{arcgreen}{RGB}{20,110,60}
+\definecolor{arcamber}{RGB}{170,120,20}
+\definecolor{arcgrey}{RGB}{102,109,128}
+\definecolor{panelbg}{RGB}{246,248,250}
+\definecolor{rulegrey}{RGB}{210,214,222}
+\definecolor{sev1}{RGB}{64,196,170}
+\definecolor{sev3}{RGB}{255,190,76}
+\definecolor{sev5}{RGB}{223,28,65}
+
+\captionsetup{font=small, labelfont={bf,color=arcnavy}, skip=6pt,
+              justification=justified, singlelinecheck=false, width=0.95\textwidth}
+\setstretch{1.06}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+\titleformat{\section}{\normalsize\bfseries\color{arcnavy}}{\thesection}{0.7em}{\MakeUppercase}
+\titleformat{\subsection}{\normalsize\bfseries\color{arcnavy}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\small\bfseries\color{arcnavy!85}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\color{arcnavy}GreenArc\, \textbar\, Team Foxbat}
+\fancyhead[R]{\footnotesize\color{arcnavy}HackOut'26 \textbar\ Ideation Round}
+\fancyfoot[C]{\footnotesize\thepage}
+
+\newtcolorbox{defbox}[1][]{enhanced, breakable,
+  colback=panelbg, colframe=rulegrey, boxrule=0.6pt, arc=2pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt, #1}
+\newtcolorbox{notebox}[2][]{enhanced, breakable, blanker,
+  borderline west={1.4pt}{0pt}{arcnavy!45},
+  left=11pt, right=0pt, top=4pt, bottom=4pt,
+  before upper={\noindent{\footnotesize\bfseries\color{arcnavy!85}#2}\par\smallskip}, #1}
+\newtcolorbox{plainbox}[2][]{enhanced, breakable,
+  colback=arcblue!3, colframe=arcblue!35, boxrule=0.6pt, arc=2pt,
+  title={#2}, fonttitle=\bfseries\footnotesize, coltitle=white, colbacktitle=arcblue!62,
+  left=9pt, right=9pt, top=5pt, bottom=5pt, #1}
+
+\newcommand{\co}{\ensuremath{\mathrm{CO_2}}}
+\newcommand{\cotwoe}{\ensuremath{\mathrm{tCO_2e}}}
+\newcommand{\INR}{\textrm{Rs.}}
+\newcommand{\SEC}{\mathrm{SEC}}
+\newcommand{\sectionbreak}{\clearpage}
+
+\tikzset{
+  blk/.style={rectangle, rounded corners=2pt, draw=arcnavy!55, fill=white,
+              align=center, font=\scriptsize, inner sep=4pt, minimum height=7.5mm},
+  acc/.style={blk, fill=arcblue!8, draw=arcblue!55},
+  hot/.style={blk, fill=sev5!12, draw=sev5!60},
+  gd/.style={blk, fill=sev1!18, draw=arcgreen!60},
+  st/.style={blk, fill=panelbg, draw=arcgrey!60},
+  db/.style={cylinder, shape border rotate=90, aspect=0.28, draw=arcnavy!55,
+             fill=white, align=center, font=\scriptsize, inner sep=3pt, minimum height=9mm},
+  ext/.style={rectangle, rounded corners=8pt, draw=arcgrey!70, fill=white,
+              align=center, font=\scriptsize, inner sep=4pt},
+  band/.style={rectangle, rounded corners=4pt, draw=rulegrey, fill=panelbg},
+  ar/.style={-{Stealth[length=2.2mm]}, draw=arcnavy!70, line width=0.55pt},
+  arg/.style={-{Stealth[length=2.2mm]}, draw=arcgreen!80, line width=0.8pt},
+  lbl/.style={font=\scriptsize, text=arcgrey},
+  tag/.style={font=\scriptsize\bfseries, text=arcnavy!80}
+}
+
+\begin{document}
+
+% ===================== TITLE =====================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.1cm}
+
+\includegraphics[height=1.6cm]{figs/logo-icon.png}
+
+\vspace{0.6cm}
+{\fontsize{36}{40}\selectfont\bfseries\color{arcnavy} GreenArc\par}
+\vspace{0.28cm}
+{\small\color{arcgrey}\textsc{Industrial Carbon Diagnostics for Small and Medium Enterprises}\par}
+
+\vspace{1.15cm}
+{\color{rulegrey}\rule{0.88\textwidth}{1pt}}\par
+\vspace{0.85cm}
+
+{\large\color{arcnavy}\textbf{Industrial Emission Leak-Point Detector}\\[3pt]
+\textbf{and Circular Alternative Recommender}\par}
+
+\vspace{0.5cm}
+{\footnotesize\color{arcgrey}Ideation Round Report \quad\textbar\quad HackOut'26\\[3pt]
+Theme: Circular Carbon Ecosystem\par}
+
+\vspace{0.85cm}
+{\color{rulegrey}\rule{0.88\textwidth}{1pt}}\par
+
+\vspace{1.8cm}
+{\normalsize\color{arcgrey}\textsc{Submitted by}\par}
+\vspace{0.35cm}
+{\Large\bfseries\color{arcnavy} Team Foxbat\par}
+
+\vspace{0.85cm}
+{\small
+\begin{tabular}{c}
+\textbf{Virajkumar Patel} \\[4pt]
+\textbf{Krushna Parmar} \\[4pt]
+\textbf{Neel Prajapati} \\
+\end{tabular}\par}
+
+\vspace{1.5cm}
+{\small\color{arcgrey} Dhirubhai Ambani University, Gandhinagar\par}
+\vspace{0.22cm}
+{\footnotesize\color{arcgrey} September 2026\par}
+
+\vfill
+\end{titlepage}
+
+% ===================== ABSTRACT =====================
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+A small manufacturing unit receives one electricity bill for the entire factory.
+It cannot tell which machine earned which part of that bill. Without attribution
+there is no basis for deciding what to repair first, and so in most cases nothing
+is repaired at all. Survey evidence puts the scale of this blind spot plainly:
+among 429 enterprises across 11 Indian industrial clusters, only 56\% record
+their energy use in any form and only 35\% had been audited within three
+years \cite{ceew}.
+
+Existing remedies do not reach this segment. A manual energy audit produces the
+right answer but is costly, rationed by public budget, and cannot be repeated
+without another site visit. Enterprise sustainability software is priced for
+listed companies. Industrial energy-management platforms assume a sensor network
+that the unit neither has nor intends to buy.
+
+\textbf{GreenArc} begins from a different premise: it works from the documents a
+factory already possesses. The operator lists what the plant runs, buys and
+discards, and uploads twelve months of utility bills. The system computes
+emissions from a referenced emission-factor set, derives specific energy
+consumption per tonne of product, compares that against published sector
+benchmarks, and reconciles the demand attributable to declared equipment against
+the demand actually billed. The residual between the two, the \emph{closure
+gap}, is reported as a finding in its own right, because it quantifies
+consumption the enterprise cannot presently explain.
+
+Detected inefficiency is sorted into four classes and ranked. For each ranked
+item the system proposes circular interventions spanning material substitution,
+closed-loop recovery and process change. Each is quantified using standard
+engineering relations, costed, ordered by marginal abatement cost, and bound to a
+published source. Measures are then bundled until they clear the minimum-saving
+thresholds that national and state support schemes attach to their funding, and
+exported as an audit-grade report.
+
+Every figure the system reports carries its provenance and an uncertainty band.
+The system never assumes a sensor exists; it shows the measured tier as an
+unfilled slot and states precisely how much confidence a meter would add.
+
+\vspace{0.4em}
+\noindent\textbf{Keywords:} industrial decarbonisation, energy audit, specific
+energy consumption, emission factors, circular economy, material substitution,
+waste heat recovery, marginal abatement cost, MSME, data provenance,
+retrieval-augmented evidence.
+
+\clearpage
+{\small\tableofcontents}
+\clearpage
+
+\section*{Nomenclature}
+\addcontentsline{toc}{section}{Nomenclature}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.1cm} l >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Symbol} & \textbf{Meaning} \\
+\midrule
+$E_{\text{billed}}$ & Metered consumption over the period & $\mathrm{EF}$ & Emission factor \\
+$E_{\text{attr}}$ & Demand attributable to declared assets & $\SEC$ & Specific energy consumption \\
+$\Delta_{\text{cl}}$ & Closure gap, $E_{\text{billed}}-E_{\text{attr}}$ & $\gamma$ & Benchmark gap \\
+$\rho$ & Closure gap as a fraction of billed & $S$ & Composite loss score \\
+$P_i,\,h_i,\,\lambda_i$ & Rated power, annual hours, load factor & $s,\,s_{\max}$ & Substitution fraction and its ceiling \\
+$\mathcal{E}$ & Emissions, \cotwoe{} per annum & $\sigma_j$ & Sensitivity of result to assumption $j$ \\
+$\mathrm{MAC}$ & Marginal abatement cost & $\tau$ & Minimum saving threshold \\
+$\mathrm{CRF}$ & Capital recovery factor & $\varepsilon$ & Heat-exchanger effectiveness \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Abbreviations.} MSME, micro, small and medium enterprise. MACC, marginal
+abatement cost curve. SEC, specific energy consumption. CBAM, Carbon Border
+Adjustment Mechanism. BRSR, Business Responsibility and Sustainability Report.
+FR and NFR, functional and non-functional requirement.
+
+% ===================== 1 =====================
+\section{The factory that cannot see itself}
+
+\subsection{What the problem looks like on the ground}
+
+Consider a mid-sized casting unit in an industrial estate. It holds a sanctioned
+contract demand of roughly 150 kVA, employs about sixty people, and runs a
+melting furnace, two holding furnaces, an air compressor, a set of handling
+motors, and the usual lighting and office load. All of it sits behind a single
+utility meter.
+
+At the end of the month the unit receives one number. The number is large and it
+is rising. What it does not contain is any indication of which machine is
+responsible for which share of it, or, more usefully, which machine is
+performing worse than it should be.
+
+The owner has three realistic options. Hire a consultant, which costs money and
+takes time. Guess, which in practice means replacing the most visible machine
+rather than the worst one. Or do nothing, which is free, and is what usually
+happens.
+
+It is tempting to assume that small industry is simply indifferent to energy
+cost. The evidence says otherwise. Energy accounts for 7--15\% of manufacturing
+cost in chemical processing and 25--30\% in ceramics \cite{sidbi,sameeksha_morbi}.
+These are material sums, and owners are well aware of them. What is missing is not
+the motivation to act but the ability to localise the loss.
+
+\subsection{How large the blind spot is}
+
+The Council on Energy, Environment and Water surveyed 429 enterprises across 11
+clusters in 8 states \cite{ceew}. Table~\ref{tab:ceew} sets out the findings.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{9.8cm} c@{}}
+\toprule
+\textbf{Finding} & \textbf{Share of enterprises} \\
+\midrule
+Monitor or record energy consumption in any form & 56\% \\
+Commissioned an energy audit in the preceding three years & 35\% \\
+Aware of efficiency technologies relevant to their own sector & 45\% \\
+Adopted a measure, among those already aware of it & 48\% \\
+\bottomrule
+\end{tabular}
+\caption{Measurement and adoption among Indian MSMEs \cite{ceew}.}
+\label{tab:ceew}
+\end{table}
+
+The same study names the barrier reported by enterprises and by lenders alike:
+the \emph{absence of performance data}. A bank will not underwrite a saving
+nobody has measured, and an owner will not invest in one nobody has demonstrated.
+
+Cluster-level engineering studies describe the consequence in physical terms.
+Ceramic units are recorded as having no practice of measuring excess air. Textile
+processing surveys find steam traps leaking or their bypass valves left open.
+Engineering clusters report compressed-air leakage above 20\% against a
+good-practice norm below 5\%, with only 10--30\% of a compressor's input energy
+reaching the point of use \cite{sameeksha_morbi,sameeksha_surat,teri_rajkot}.
+
+This has a direct design consequence. Any system that begins by requiring
+sub-meters has already excluded roughly half the enterprises it claims to serve.
+GreenArc is therefore built on the premise that the only reliable data the
+enterprise possesses is documentary: bills, invoices and equipment nameplates.
+
+\subsection{Why this is becoming urgent}
+
+Three pressures are converging on this segment, and the enterprise can decline
+none of them.
+
+\textbf{Buyers are asking.} Large listed entities report under the Business
+Responsibility and Sustainability Report framework and pass the resulting data
+requests down their supply chains \cite{sebi2025}. A supplier who cannot answer
+loses the order to one who can.
+
+\textbf{Exports are being priced.} The European Union's Carbon Border Adjustment
+Mechanism entered its definitive phase on 1 January 2026, covering iron and
+steel, aluminium, cement, fertilisers, electricity and hydrogen \cite{eu_cbam}.
+An exporter unable to supply verified installation-level emissions is assigned
+default values, and those defaults carry a mark-up that escalates annually.
+
+\textbf{Money is available and unclaimed.} National and state schemes reimburse a
+substantial share of both audit and equipment cost. They are conditional on a
+demonstrated minimum saving and on an audit-derived project report, documents that
+a small unit has no means of producing \cite{adeetie,gujmsme,sidbi}.
+
+Each of these demands quantified emission data. None of them supplies the
+instrumentation required to produce it.
+
+% ===================== 2 =====================
+\section{GreenArc at a glance}
+
+GreenArc converts documents a factory already holds into a costed, sourced plan
+for reducing its emissions and its energy bill. The working sequence is short.
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=1.9em, itemsep=3pt, topsep=4pt]
+\item The operator lists the plant's equipment, purchased materials and waste
+      streams --- by typing them, by describing them in conversation, or by
+      uploading documents from which the system extracts them.
+\item The plant is arranged as a graph: what feeds what, and how much flows along
+      each connection.
+\item The system computes emissions, derives specific energy consumption,
+      compares it against sector benchmarks, and reconciles the result against
+      the utility bill.
+\item It reports where energy and material are being lost, ranks those losses,
+      and proposes circular remedies with cost, payback and supporting source.
+\item It exports the result as a report an auditor, a lender or a scheme
+      administrator can act on.
+\end{enumerate}
+
+\subsection{The plant, not a dashboard, is the main surface}
+
+A factory is a place. An aggregate chart cannot express \emph{where} a defect
+sits. The process graph is therefore the primary navigation surface. Path
+thickness encodes how much flows along a connection and colour encodes how badly
+that branch is performing. Selecting a unit opens its findings.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{figs/ui-plant.png}
+\caption{Plant view. Units are positioned on a facility layout and joined by flow
+paths. When a recovery measure is accepted the graph gains a returning edge and
+the loop closes visibly. \textnormal{\textit{Prepared in Figma to establish visual language
+and information hierarchy; a design reference rather than an implemented
+interface, with placeholder values.}}}
+\label{fig:uiplant}
+\end{figure}
+
+\subsection{From a finding to a decision}
+
+A finding is only useful if the next step is obvious and priced. Each
+intervention is presented with the score before and after, the constituent
+measures, and a quantified impact: avoided \co{}, annual saving, payback period,
+and whether the bundle qualifies for a named funding scheme.
+
+\subsection{Three units, and nothing else}
+
+Every headline quantity in the interface resolves to one of three units: tonnes
+of \co{} equivalent, rupees, or percentage deviation from benchmark. Nothing
+appears at summary level in bar, degrees or cubic metres per hour, because those
+are instrument readings rather than decisions. Each figure carries a badge
+showing where it came from and how far it can be trusted.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{figs/ui-dashboard.png}
+\caption{Facility overview. Summary figures are expressed in emissions, currency
+and benchmark deviation, each carrying a provenance badge as specified in
+Section~\ref{sec:tiers}. \textnormal{\textit{Design reference prepared in Figma; not an
+implemented interface.}}}
+\label{fig:uidash}
+\end{figure}
+
+% ===================== 2b =====================
+\section{Key features}
+
+Table~\ref{tab:features} lists what the system does, and against each the reason
+it is present. The third column is the more important one: several of these
+capabilities exist in some form elsewhere, and a few do not.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Feature} & \textbf{Why it is there} \\
+\midrule
+F1 & Three-path intake: document upload, conversation, direct entry &
+Only the document path is auditable, so it is the default; the others exist to
+remove the data-entry barrier that defeats tools of this kind \\
+F2 & Process graph with quantified edges &
+Allows the balance to be closed per branch rather than only for the plant as a
+whole \\
+F3 & \textbf{Energy balance closure detection} &
+Reports the share of the bill that no declared asset explains. Requires no
+instrumentation, and is the system's primary diagnostic \\
+F4 & Specific energy consumption against sector benchmark &
+Establishes that a loss is recoverable, not merely large; uses the metric audit
+practice already reports \\
+F5 & Four-class loss taxonomy with composite ranking &
+Separates absolute hotspots, efficiency gaps, discarded streams and unattributed
+load, each with its own detection criterion \\
+F6 & \textbf{Circular intervention engine} covering material substitution, waste
+valorisation and equipment measures &
+Material substitution typically dominates the abatement available, and is absent
+from efficiency-only tools \\
+F7 & Technical ceilings and applicability constraints &
+Rejects measures that are numerically attractive but inadmissible in practice \\
+F8 & Marginal abatement cost curve with payback &
+Orders measures by cost of abatement rather than tonnage, which is the order a
+capital-constrained business can act on \\
+F9 & \textbf{Threshold bundling against named schemes} &
+Converts a list of suggestions into a package that clears the minimum saving a
+support scheme requires, with the project report attached \\
+F10 & Provenance tiers and uncertainty bands on every quantity &
+States where each number came from and how far it can be trusted; the measured
+tier is shown as an unfilled slot rather than hidden \\
+F11 & Sensitivity ranking of assumptions &
+Tells the operator which few inputs are worth verifying instead of asking for all
+of them \\
+F12 & \textbf{Source-bound recommendations with explicit unreferenced flagging} &
+Each claim carries the published clause supporting it; where none is found, the
+measure is marked as an unreferenced estimate rather than given an approximate
+citation \\
+F13 & Audit-grade report with assumption register &
+The artefact the enterprise actually takes to a lender, a buyer or a scheme
+administrator \\
+F14 & Measurement and verification loop &
+Compares predicted saving against the next billing period and corrects the
+assumption that produced the error \\
+\bottomrule
+\end{tabular}
+\caption{Key features. Those set in bold are the capabilities that distinguish
+this system from a conventional emissions calculator.}
+\label{tab:features}
+\end{table}
+
+Five of these merit emphasis. Feature F3 works precisely where instrumentation is
+absent, which is the condition of most of the target segment. F6 addresses the
+larger share of the footprint, as Section~\ref{sec:worked} demonstrates. F9 makes
+the output fundable rather than merely informative. F12 permits the system to
+report what it could not substantiate. And F14 closes the loop, so that the system
+is corrected by outcomes rather than trusted on assertion.
+
+% ===================== 3 =====================
+\section{A worked example}
+\label{sec:worked}
+
+The remainder of this report refers to one illustrative facility, so that each
+mechanism can be shown operating on real arithmetic rather than described in the
+abstract. The figures are representative of a small non-ferrous casting unit and
+are used consistently throughout.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.2cm} >{\raggedleft\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Source tier} \\
+\midrule
+Castings despatched & 600 t / year & Documented \\
+Metal melted & 780 t / year & Derived \\
+Purchased primary ingot & 480 t / year & Documented \\
+Electricity billed & 888\,000 kWh / year & Documented \\
+Average tariff & \INR{} 7.50 / kWh & Documented \\
+Contract demand & 150 kVA & Documented \\
+Grid emission factor & 0.727 \cotwoe{} / MWh & Referenced \cite{cea} \\
+\bottomrule
+\end{tabular}
+\caption{Illustrative facility used throughout this report.}
+\label{tab:facility}
+\end{table}
+
+\subsection{Step one: what the bill and the nameplates say}
+
+Each declared asset contributes a computable share of demand. Rated power
+multiplied by annual operating hours multiplied by load factor gives the energy
+that asset should have consumed.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.8cm} r r r r@{}}
+\toprule
+\textbf{Asset} & \textbf{Rated kW} & \textbf{Hours} & \textbf{Load factor} & \textbf{kWh / year} \\
+\midrule
+Melting furnace          & 300 & 3\,200 & 0.55 & 528\,000 \\
+Holding furnaces         &  60 & 6\,000 & 0.30 & 108\,000 \\
+Air compressor           &  37 & 5\,200 & 0.42 &  80\,808 \\
+Lighting and auxiliaries & --- & ---    & ---  &  15\,000 \\
+\midrule
+\textbf{Attributable total} & & & & \textbf{731\,808} \\
+\textbf{Billed total}       & & & & \textbf{888\,000} \\
+\midrule
+\textbf{Closure gap} $\Delta_{\text{cl}}$ & & & & \textbf{156\,192 \;(17.6\%)} \\
+\bottomrule
+\end{tabular}
+\caption{Energy balance for the illustrative facility. Roughly one-sixth of the
+electricity purchased is not explained by any declared asset.}
+\label{tab:balance}
+\end{table}
+
+That final row is the first finding, and it is produced from nothing more than a
+bill and an equipment list. It says the factory is paying for about 156\,000 kWh
+per year, some \INR{} 11.7 lakh, that no machine on its own inventory
+accounts for. Such a residual is typically idle-running equipment, undeclared
+load, or machines operating well below rated efficiency.
+
+\subsection{Step two: how the facility compares}
+
+\[
+\SEC = \frac{888\,000~\text{kWh}}{600~\text{t}} = 1\,480~\text{kWh/t},
+\qquad
+\gamma = \frac{1\,480 - 1\,150}{1\,150} = 28.7\%
+\]
+
+The unit consumes roughly 29\% more electricity per tonne of output than
+published good practice for its process class. That is a materially different
+statement from ``the bill is high,'' and it is the statement that supports a case
+for investment.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.0062cm, y=1cm]
+\foreach \v in {0,400,800,1200,1600}{
+  \draw[rulegrey, dashed] (\v,-0.35) -- (\v,2.55);
+  \node[font=\scriptsize, text=arcgrey, anchor=north] at (\v,-0.4) {\v};}
+\foreach \val/\y/\col/\nm in {1480/2.1/sev5/{This facility},
+                              1150/1.2/sev3/{Sector benchmark},
+                               980/0.3/sev1/{Best observed}}{
+  \fill[\col!60, draw=\col!90] (0,\y-0.28) rectangle (\val,\y+0.28);
+  \node[font=\scriptsize, text=arcnavy, anchor=east] at (-25,\y) {\nm};
+  \node[font=\scriptsize\bfseries, text=arcnavy, anchor=west, fill=white, inner sep=1.5pt] at (\val+25,\y) {\val};}
+\draw[arcgrey] (0,-0.35) -- (0,2.55);
+\node[font=\scriptsize, text=arcgrey, anchor=north] at (800,-0.85)
+  {specific energy consumption (kWh per tonne of castings)};
+\draw[decorate, decoration={brace, amplitude=4pt}, sev5!85, line width=0.6pt]
+  (1150,2.46) -- (1480,2.46);
+\node[font=\scriptsize, text=sev5!85, anchor=south] at (1315,2.56) {$\gamma=28.7\%$};
+\end{tikzpicture}
+\caption{Specific energy consumption against reference values. The gap to
+benchmark, rather than the absolute figure, is what establishes that a
+recoverable inefficiency exists.}
+\label{fig:bench}
+\end{figure}
+
+\subsection{Step three: where the emissions actually are}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.6cm} r r@{}}
+\toprule
+\textbf{Source} & \textbf{\cotwoe{} / year} & \textbf{Share} \\
+\midrule
+Purchased electricity \;(888 MWh $\times$ 0.727) & 646 & 8\% \\
+Embodied in purchased primary ingot \;(480 t $\times$ 15.1) & 7\,248 & 92\% \\
+\midrule
+\textbf{Total} & \textbf{7\,894} & \\
+\bottomrule
+\end{tabular}
+\caption{Emission decomposition. Embodied emissions in purchased material exceed
+electricity emissions by more than an order of magnitude \cite{cea,iai}.}
+\label{tab:emissions}
+\end{table}
+
+Table~\ref{tab:emissions} is the reason the brief asks for circular
+alternatives rather than efficiency measures. Every motor, compressor and furnace
+in this facility accounts together for 8\% of its carbon footprint. The remaining
+92\% arrived through the gate as purchased metal. A tool that examines only
+electricity is examining the smaller problem, which is why intake treats materials
+and waste streams as first-class entities rather than as an afterthought.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\def\W{13.0}
+\fill[arcblue!60, draw=arcblue!85] (0,0) rectangle ({0.08*\W},1.0);
+\fill[sev5!45, draw=sev5!80]       ({0.08*\W},0) rectangle (\W,1.0);
+\node[font=\scriptsize\bfseries, text=white] at ({0.04*\W},0.5) {8\%};
+\node[font=\scriptsize\bfseries, text=arcnavy] at ({0.54*\W},0.5) {92\%};
+\node[font=\scriptsize, text=arcnavy, anchor=north, align=center] at ({0.04*\W},-0.15)
+  {purchased\\electricity\\646 \cotwoe{}};
+\node[font=\scriptsize, text=arcnavy, anchor=north, align=center] at ({0.54*\W},-0.15)
+  {embodied in purchased primary ingot\\7\,248 \cotwoe{}};
+\draw[decorate, decoration={brace, amplitude=4pt, mirror}, arcgrey, line width=0.6pt]
+  (0,1.14) -- node[lbl, above=3pt] {total 7\,894 \cotwoe{} per annum} (\W,1.14);
+\end{tikzpicture}
+\caption{Where the emissions sit. Everything the plant switches on accounts for
+the narrow band on the left; the wide band arrived as purchased metal.}
+\label{fig:split}
+\end{figure}
+
+\subsection{Step four: what the system recommends}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.5cm} r r r r@{}}
+\toprule
+\textbf{Measure} & \textbf{\cotwoe{}/yr} & \textbf{\INR{}/yr saved} & \textbf{Capital} & \textbf{Payback} \\
+\midrule
+Compressed-air leak survey and repair & 12.9 & 1.34 lakh & 0.85 lakh & 7.6 months \\
+Holding-furnace insulation and schedule & 23.6 & 2.43 lakh & 1.80 lakh & 8.9 months \\
+Variable-speed drive on compressor & 14.3 & 1.48 lakh & 2.50 lakh & 20.3 months \\
+Flue-gas heat recovery to charge preheat & 29.8 & 3.08 lakh & 6.20 lakh & 24.2 months \\
+\textbf{Raise secondary charge share} & \textbf{1\,371} & \textbf{16.92 lakh} & \textbf{3.50 lakh} & \textbf{2.5 months} \\
+\midrule
+\textbf{Total} & \textbf{1\,452} & \textbf{25.24 lakh} & \textbf{14.85 lakh} & \\
+\bottomrule
+\end{tabular}
+\caption{Recommended bundle. The four energy measures together recover 110\,900
+kWh, or 12.5\% of billed consumption, which clears the 10\% threshold attached to
+the principal national support scheme \cite{adeetie}.}
+\label{tab:bundle}
+\end{table}
+
+The final row deserves attention. Substituting 94 tonnes of purchased primary
+ingot with graded secondary metal avoids 1\,371 \cotwoe{}, roughly seventeen
+times the combined abatement of every energy measure above it, because primary
+and secondary aluminium differ by nearly a factor of thirty in embodied
+emissions \cite{iai}. It also carries the shortest payback in the table, since
+secondary metal costs less to buy.
+
+An efficiency-only tool would never surface that measure. A circular tool
+surfaces it first.
+
+\subsection{Step five: what the enterprise ends up holding}
+
+The bundle reduces total emissions by 18.4\%, saves \INR{} 25.2 lakh a year
+against a capital outlay of \INR{} 14.9 lakh, and, because it exceeds the 10\%
+saving threshold, qualifies for interest subvention and equipment support under
+existing schemes, accompanied by the project report those schemes
+require \cite{adeetie,gujmsme}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[y=0.46cm, x=1.0cm]
+\draw[rulegrey] (0,0) -- (12.2,0);
+\foreach \y/\lab in {0/0, 2/{2\,000}, 4/{4\,000}, 6/{6\,000}, 8/{8\,000}}{
+  \draw[rulegrey, dashed] (0,\y) -- (12.2,\y);
+  \node[font=\scriptsize, text=arcgrey, anchor=east] at (-0.12,\y) {\lab};}
+% baseline
+\fill[arcnavy!45, draw=arcnavy!80] (0.5,0) rectangle (2.3,7.894);
+\node[font=\scriptsize\bfseries, text=arcnavy, anchor=south] at (1.4,8.05) {7\,894};
+\node[font=\scriptsize, text=arcnavy, anchor=north, align=center] at (1.4,-0.25) {baseline};
+% material step
+\fill[sev1!70, draw=arcgreen!85] (3.5,6.523) rectangle (5.3,7.894);
+\draw[rulegrey, dashed] (2.3,7.894) -- (3.5,7.894);
+\node[font=\scriptsize\bfseries, text=arcgreen!70!black, anchor=west] at (5.45,7.2) {$-1\,371$};
+\node[font=\scriptsize, text=arcnavy, anchor=north, align=center] at (4.4,-0.25)
+  {secondary\\charge};
+% energy step
+\fill[sev3!75, draw=arcamber!90] (6.6,6.442) rectangle (8.4,6.523);
+\draw[rulegrey, dashed] (5.3,6.523) -- (6.6,6.523);
+\node[font=\scriptsize\bfseries, text=arcamber!80!black, anchor=west] at (8.55,6.48) {$-81$};
+\node[font=\scriptsize, text=arcnavy, anchor=north, align=center] at (7.5,-0.25)
+  {four energy\\measures};
+% residual
+\fill[arcblue!45, draw=arcblue!85] (10.0,0) rectangle (11.8,6.442);
+\draw[rulegrey, dashed] (8.4,6.442) -- (10.0,6.442);
+\node[font=\scriptsize\bfseries, text=arcnavy, anchor=south] at (10.9,6.6) {6\,442};
+\node[font=\scriptsize, text=arcnavy, anchor=north, align=center] at (10.9,-0.25) {residual};
+\node[lbl, rotate=90, anchor=south] at (-1.45,4.0) {\cotwoe{} per annum};
+\end{tikzpicture}
+\caption{Effect of the recommended bundle. The two steps are drawn to the same
+scale, which is the clearest statement of the argument in
+Section~\ref{sec:worked}: the material measure moves the total, the energy
+measures are barely visible against it, and a residual of 6\,442 \cotwoe{}
+remains for a later cycle.}
+\label{fig:waterfall}
+\end{figure}
+
+% ===================== 4 =====================
+\section{Problem definition and requirements}
+
+\subsection{Reading the problem statement}
+
+The brief asks for a tool into which a business inputs process data covering
+energy source, materials and waste streams, which then identifies top emission
+sources and recommends specific circular interventions with estimated cost and
+\co{} savings. Table~\ref{tab:decomp} records how each obligation is interpreted.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+\textbf{Term} & \textbf{Minimal reading} & \textbf{Interpretation adopted} \\
+\midrule
+\textit{inputs process data} &
+A data-entry form. &
+Three ingestion paths of differing provenance. Document extraction is the
+default, because it is the only auditable one. \\
+\textit{identifies top sources} &
+Sort computed emissions descending. &
+Rank against an external reference: published sector benchmark, and the
+facility's own energy balance. \\
+\textit{circular interventions} &
+Energy-efficiency measures. &
+Material substitution, closed-loop recovery and process change. Efficiency is a
+subset, and per Table~\ref{tab:emissions} usually the smaller one. \\
+\textit{specific} &
+Categorised advisory text. &
+A named change with quantity, capital cost, payback, applicability limit and a
+source reference. \\
+\textit{estimated cost} &
+An indicative capital figure. &
+Capital cost, operating differential, payback and marginal abatement cost. \\
+\bottomrule
+\end{tabular}
+\caption{Decomposition of the problem statement into design obligations.}
+\label{tab:decomp}
+\end{table}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.5cm} c >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Path} & \textbf{Effort for the user} & \textbf{Resulting tier} & \textbf{Typical use} \\
+\midrule
+Document upload & Low; one file per period & T1 Documented & Bills, invoices, nameplate photographs \\
+Conversation & Low; free description & T3 Assumed, promoted on confirmation & First pass over an unfamiliar plant \\
+Direct entry & High; field by field & T1 or T2 & Correcting a value the other paths inferred \\
+Sector template & Negligible & T3 Assumed & Establishing a plausible starting graph \\
+\bottomrule
+\end{tabular}
+\caption{Ingestion paths. All four write into the same graph; they differ only in
+the provenance tier they can justify, which is why the document path is the
+default.}
+\label{tab:ingest}
+\end{table}
+
+\subsection{Stakeholders}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{5.7cm}@{}}
+\toprule
+\textbf{Stakeholder} & \textbf{Question they arrive with} & \textbf{System affordance} \\
+\midrule
+Enterprise owner & Where is money leaving, and what does stopping it cost? &
+Facility overview, ranked losses, abatement curve \\
+Plant operator & Which unit, and what do I change? &
+Process graph with unit-level drill-down \\
+Energy consultant & Can I screen many units and defend the result? &
+Multi-facility view, assumption register, exportable report \\
+Regulator or scheme administrator & Is the claimed saving substantiated? &
+Read-only report carrying provenance and references \\
+\bottomrule
+\end{tabular}
+\caption{Stakeholders and corresponding affordances.}
+\end{table}
+
+\subsection{Requirements}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{12.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Functional requirement} \\
+\midrule
+FR1 & Capture equipment, material inputs and waste streams as distinct typed entities \\
+FR2 & Extract consumption and tariff data from uploaded utility documents \\
+FR3 & Represent the facility as a directed graph with quantified edges \\
+FR4 & Compute emissions from a versioned, referenced emission-factor set \\
+FR5 & Derive specific energy consumption and compare against sector benchmark \\
+FR6 & Reconcile attributable demand against billed demand and report the residual \\
+FR7 & Classify and rank inefficiency by composite score \\
+FR8 & Generate applicable interventions with quantified saving and cost \\
+FR9 & Rank by marginal abatement cost and bundle to a savings threshold \\
+FR10 & Attach a verified source to each recommendation, or mark its absence \\
+FR11 & Assign a provenance tier and uncertainty band to every reported quantity \\
+FR12 & Export an audit-grade report including the register of assumptions \\
+FR13 & Compare predicted saving against the subsequent billing period \\
+\midrule
+\textbf{ID} & \textbf{Non-functional requirement} \\
+\midrule
+NFR1 & The computational core shall be independent of transport, storage and model providers \\
+NFR2 & Internal quantities shall be held in SI units; conversion occurs only at presentation \\
+NFR3 & Assessment shall be deterministic and reproducible for identical input \\
+NFR4 & No generative component shall originate a numerical value or a factual claim \\
+NFR5 & Evidence retrieval shall not lie on the latency-critical path \\
+NFR6 & The system shall function for a facility with no metering beyond the utility meter \\
+\bottomrule
+\end{tabular}
+\caption{Functional and non-functional requirements.}
+\label{tab:reqs}
+\end{table}
+
+% ===================== 5 =====================
+\section{Existing approaches and the gap}
+
+\subsection{The manual energy audit}
+
+The established remedy is an audit by an accredited professional. Enterprises
+above sector consumption thresholds are designated consumers and face periodic
+mandatory audit; those below carry no obligation, and for them audits are
+voluntary and publicly subsidised \cite{beeesco}.
+
+Subsidised walk-through audits follow a defined method: a visual survey of the
+premises combined with a desk study of twelve months of billing data, from which
+specific energy consumption per unit of product is derived and improvement
+measures are recommended \cite{geda_wtea}. Volume is capped by budget, and each
+audit consumes consultant time at a fixed rate.
+
+The relationship between that procedure and the system proposed here is worth
+stating precisely. Both consume the same inputs, namely an equipment inventory and
+twelve months of bills; both produce the same primary output: specific energy
+consumption and a ranked set of measures. The difference is throughput. GreenArc
+is not a substitute for the accredited analyst. It is the instrument that allows
+one analyst to cover many more units, and allows the subsidised site visit to be
+spent where screening has already shown it is needed.
+
+\subsection{Commercial software}
+
+Software addressing industrial emissions divides in two. Disclosure and
+sustainability platforms serve large listed entities and are priced accordingly.
+Energy-management platforms serve instrumented facilities and treat a sensor
+network as a precondition. Neither addresses an uninstrumented enterprise with a
+limited budget, which per Table~\ref{tab:ceew} is the majority of the segment.
+
+\subsection{Gap analysis}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} c c c c@{}}
+\toprule
+\textbf{Attribute} & \textbf{Manual audit} & \textbf{Disclosure platform} &
+\textbf{Energy mgmt.\ platform} & \textbf{GreenArc} \\
+\midrule
+Functions without instrumentation & Yes & Yes & No  & Yes \\
+Process-level attribution         & Yes & No  & Yes & Yes \\
+Costed interventions              & Yes & No  & Partial & Yes \\
+Circular material routes          & Partial & No & No & Yes \\
+Source-referenced advice          & Yes & No  & No  & Yes \\
+Stated uncertainty                & Implicit & No & No & Explicit \\
+Repeatable without a site visit   & No  & Yes & Yes & Yes \\
+Marginal cost per additional unit & High & Low & Low & Low \\
+\bottomrule
+\end{tabular}
+\caption{Comparison against the attributes the problem statement requires.}
+\label{tab:gap}
+\end{table}
+
+The unoccupied position is a system delivering the analytical output of a manual
+audit at the marginal cost of software, without the instrumentation that
+energy-management platforms presuppose.
+
+% ===================== 6 =====================
+\section{System design}
+
+\subsection{System context}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[ext, text width=2.3cm] (u1) {Enterprise\\owner};
+\node[ext, text width=2.3cm, below=5mm of u1] (u2) {Plant\\operator};
+\node[ext, text width=2.3cm, below=5mm of u2] (u3) {Energy\\consultant};
+\node[acc, text width=3.4cm, minimum height=26mm, right=16mm of u2] (sys)
+  {\textbf{GreenArc}\\[3pt]\scriptsize assessment engine};
+\node[st, text width=2.7cm, right=16mm of sys, yshift=13mm] (d1) {Emission factor\\references};
+\node[st, text width=2.7cm, right=16mm of sys] (d2) {Sector benchmark\\corpus};
+\node[st, text width=2.7cm, right=16mm of sys, yshift=-13mm] (d3) {Regulatory and\\scheme documents};
+\node[ext, text width=2.7cm, below=13mm of sys] (o1) {Audit-grade\\report};
+\draw[ar] (u1.east) -- node[lbl, above, pos=0.42, sloped] {\scriptsize bills} (sys.west);
+\draw[ar] (u2.east) -- node[lbl, above, pos=0.5] {\scriptsize inventory} (sys.west);
+\draw[ar] (u3.east) -- (sys.west);
+\draw[ar] (d1.west) -- (sys.east);
+\draw[ar] (d2.west) -- (sys.east);
+\draw[ar] (d3.west) -- (sys.east);
+\draw[ar] (sys.south) -- (o1.north);
+\draw[ar] (o1.west) -| node[lbl, below, pos=0.25] {\scriptsize findings} (u3.south);
+\end{tikzpicture}
+\caption{System context. The enterprise supplies an inventory and billing
+documents; reference corpora supply factors, benchmarks and regulatory text.}
+\label{fig:context}
+\end{figure}
+
+\subsection{The facility as a graph}
+
+The plant is represented as a directed graph. Vertices fall into three classes,
+and every edge carries a typed, quantified flow. This is what allows the
+energy and mass balance to be closed per branch rather than only for the plant as
+a whole.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm]
+\node[st, text width=2.1cm] (m1) {\scriptsize Grid supply};
+\node[st, text width=2.1cm, below=4mm of m1] (m2) {\scriptsize Fuel};
+\node[gd, text width=2.1cm, below=4mm of m2] (m3) {\scriptsize Primary ingot};
+\node[acc, text width=2.1cm, right=12mm of m1] (p1) {\scriptsize Melting furnace};
+\node[acc, text width=2.1cm, below=4mm of p1] (p2) {\scriptsize Compressor};
+\node[acc, text width=2.1cm, below=4mm of p2] (p3) {\scriptsize Holding furnace};
+\node[blk, text width=2.1cm, right=12mm of p1] (o1) {\scriptsize Castings};
+\node[hot, text width=2.1cm, below=4mm of o1] (o2) {\scriptsize Flue gas};
+\node[hot, text width=2.1cm, below=4mm of o2] (o3) {\scriptsize Dross, returns};
+\draw[ar] (m1) -- (p1); \draw[ar] (m1) -- (p2);
+\draw[ar] (m2) -- (p1); \draw[ar] (m2) -- (p3); \draw[ar] (m3) -- (p1);
+\draw[ar] (p1) -- (o1); \draw[ar] (p1) -- (o2);
+\draw[ar] (p2) -- (o1); \draw[ar] (p3) -- (o1); \draw[ar] (p3) -- (o3);
+\begin{scope}[on background layer]
+\node[band, fit=(m1)(m3), inner sep=6pt] (bin) {};
+\node[band, fit=(p1)(p3), inner sep=6pt] (bpr) {};
+\node[band, fit=(o1)(o3), inner sep=6pt] (bou) {};
+\end{scope}
+\node[tag, above=1mm of bin] {INPUTS};
+\node[tag, above=1mm of bpr] {PROCESS UNITS};
+\node[tag, above=1mm of bou] {OUTPUTS};
+\end{tikzpicture}
+\caption{Process graph for the illustrative facility of Section~\ref{sec:worked}.}
+\label{fig:graph}
+\end{figure}
+
+\begin{defbox}
+\textbf{Definition.} Let $V = V_{\text{in}} \cup V_{\text{proc}} \cup
+V_{\text{out}}$, where $V_{\text{proc}}$ is characterised by rated power $P_i$,
+annual hours $h_i$ and load factor $\lambda_i$. Each edge carries
+$\langle \text{kind}, q, u \rangle$: flow type, quantity and unit.
+\end{defbox}
+
+\subsection{Four kinds of loss}
+
+The phrase \emph{leak point} implies a location, not a quantity. Four disjoint
+classes are defined, each with an independent detection criterion.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[acc, text width=6.6cm, minimum height=16mm, align=left] (L1)
+ {\textbf{L1 \quad Direct}\\[2pt]\scriptsize Emission share disproportionate to output share.\\
+  \scriptsize Detected as absolute \cotwoe{} per tonne of product.};
+\node[acc, text width=6.6cm, minimum height=16mm, align=left, right=5mm of L1] (L2)
+ {\textbf{L2 \quad Efficiency}\\[2pt]\scriptsize Specific energy consumption above sector benchmark.\\
+  \scriptsize Detected as $\SEC_{\text{actual}} - \SEC_{\text{bench}}$.};
+\node[acc, text width=6.6cm, minimum height=16mm, align=left, below=5mm of L1] (L3)
+ {\textbf{L3 \quad Circularity}\\[2pt]\scriptsize Output stream discarded despite an available recovery route.\\
+  \scriptsize Detected by property match against a route table.};
+\node[hot, text width=6.6cm, minimum height=16mm, align=left, below=5mm of L2] (L4)
+ {\textbf{L4 \quad Closure}\\[2pt]\scriptsize Billed demand exceeds demand attributable to known assets.\\
+  \scriptsize Detected as the residual of the energy balance.};
+\begin{scope}[on background layer]
+\node[band, fit=(L1)(L2)(L3)(L4), inner sep=6pt] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Loss classification. Classes L1--L3 are established in audit practice;
+L4 is introduced here as the principal diagnostic of this system.}
+\label{fig:leaktax}
+\end{figure}
+
+\subsection{Energy balance closure}
+
+Let $E_{\text{billed}}$ be metered consumption and $A$ the declared asset set:
+
+\begin{equation}
+E_{\text{attr}} = \sum_{i \in A} P_i h_i \lambda_i,
+\qquad
+\Delta_{\text{cl}} = E_{\text{billed}} - E_{\text{attr}},
+\qquad
+\rho = \frac{\Delta_{\text{cl}}}{E_{\text{billed}}}
+\label{eq:closure}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\draw[rulegrey, line width=0.7pt] (0,0) -- (11.4,0);
+\fill[arcblue!55, draw=arcblue!85] (1.1,0) rectangle (4.1,3.25);
+\node[font=\scriptsize\bfseries, text=white] at (2.6,1.6) {731\,808 kWh};
+\node[font=\scriptsize, text=arcnavy, align=center] at (2.6,-0.62)
+  {$E_{\text{attr}}$\\\scriptsize attributable to assets};
+\fill[arcnavy!55, draw=arcnavy!85] (6.4,0) rectangle (9.4,3.25);
+\fill[sev5!60, draw=sev5!85] (6.4,3.25) rectangle (9.4,3.94);
+\node[font=\scriptsize\bfseries, text=white] at (7.9,1.6) {888\,000 kWh};
+\node[font=\scriptsize, text=arcnavy, align=center] at (7.9,-0.62)
+  {$E_{\text{billed}}$\\\scriptsize metered};
+\draw[decorate, decoration={brace, amplitude=4.5pt}, sev5!85, line width=0.7pt]
+  (9.55,3.94) -- (9.55,3.25);
+\node[font=\scriptsize\bfseries, text=sev5!85, align=left, anchor=west]
+  at (9.85,3.60) {$\Delta_{\text{cl}} = 156\,192$\\\scriptsize $\rho = 17.6\%$};
+\draw[ar, dashed, draw=sev5!75] (4.25,3.25) -- (6.3,3.25);
+\end{tikzpicture}
+\caption{Closure applied to the illustrative facility. The residual is obtained
+from a bill and an inventory, with no instrumentation.}
+\label{fig:closure}
+\end{figure}
+
+There is a useful inversion here. The closure diagnostic becomes \emph{more}
+informative as instrumentation decreases, because the unattributed share is
+exactly the quantity that sub-metering would otherwise have revealed. The
+principal constraint of the target segment thus becomes the principal diagnostic
+of the system.
+
+% ===================== 7 =====================
+\section{Methodology}
+
+\subsection{Processing sequence}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[st, text width=2.05cm] (a) {\scriptsize \textbf{A} Ingest\\\scriptsize inventory, bills};
+\node[st, text width=2.05cm, right=4mm of a] (b) {\scriptsize \textbf{B} Normalise\\\scriptsize units, periods};
+\node[acc, text width=2.05cm, right=4mm of b] (c) {\scriptsize \textbf{C} Quantify\\\scriptsize emissions, SEC};
+\node[hot, text width=2.05cm, right=4mm of c] (d) {\scriptsize \textbf{D} Reconcile\\\scriptsize closure residual};
+\node[acc, text width=2.05cm, right=4mm of d] (e) {\scriptsize \textbf{E} Benchmark\\\scriptsize sector norms};
+\node[acc, text width=2.05cm, below=8mm of e] (f) {\scriptsize \textbf{F} Score\\\scriptsize rank losses};
+\node[gd, text width=2.05cm, left=4mm of f] (g) {\scriptsize \textbf{G} Generate\\\scriptsize interventions};
+\node[gd, text width=2.05cm, left=4mm of g] (h) {\scriptsize \textbf{H} Cost\\\scriptsize MACC, payback};
+\node[gd, text width=2.05cm, left=4mm of h] (i) {\scriptsize \textbf{I} Bundle\\\scriptsize to threshold};
+\node[st, text width=2.05cm, left=4mm of i] (j) {\scriptsize \textbf{J} Report\\\scriptsize with sources};
+\draw[ar] (a)--(b);\draw[ar] (b)--(c);\draw[ar] (c)--(d);\draw[ar] (d)--(e);
+\draw[ar] (e)--(f);\draw[ar] (f)--(g);\draw[ar] (g)--(h);\draw[ar] (h)--(i);\draw[ar] (i)--(j);
+\end{tikzpicture}
+\caption{Assessment sequence. Stages A--F are deterministic computation, G--I
+apply the intervention model, and J composes the output.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Emissions and benchmarking}
+
+\begin{equation}
+\mathcal{E}_i = \underbrace{\sum_{f \in F} q_{i,f}\,\mathrm{EF}_f}_{\text{fuel and electricity}}
+ + \underbrace{\sum_{m \in M} q_{i,m}\,\mathrm{EF}_m}_{\text{embodied in material}}
+\label{eq:emissions}
+\end{equation}
+
+Factors are versioned, and each carries a reference to its publishing authority;
+none is inferred. The grid factor used throughout is the Central Electricity
+Authority value \cite{cea}, and material factors follow published sectoral
+inventories \cite{iai}.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedleft\arraybackslash}p{2.4cm} l >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+\textbf{Carrier or material} & \textbf{Factor} & \textbf{Unit} & \textbf{Publishing authority} \\
+\midrule
+Grid electricity, India & 0.727 & \cotwoe{}\,/\,MWh & Central Electricity Authority \cite{cea} \\
+Primary aluminium & 15.1 & \cotwoe{}\,/\,t & International Aluminium Institute \cite{iai} \\
+Secondary aluminium & 0.52 & \cotwoe{}\,/\,t & International Aluminium Institute \cite{iai} \\
+Diesel & 2.68 & kg \co{}\,/\,litre & National inventory guidance \\
+Natural gas & 1.89 & kg \co{}\,/\,m\textsuperscript{3} & National inventory guidance \\
+\bottomrule
+\end{tabular}
+\caption{Representative entries from the factor set. Every row carries a version
+stamp and a source; a factor with no traceable authority is not admitted, and a
+quantity that depends on one is reported at the corresponding confidence tier.}
+\label{tab:factors}
+\end{table}
+
+\begin{equation}
+\SEC = \frac{E_{\text{total}}}{Q_{\text{product}}},
+\qquad
+\gamma = \frac{\SEC_{\text{actual}} - \SEC_{\text{bench}}}{\SEC_{\text{bench}}}
+\label{eq:sec}
+\end{equation}
+
+Specific energy consumption, expressed as energy per unit of product, is the
+quantity that subsidised audit practice already reports \cite{geda_wtea}. Adopting
+it means the system's output arrives in a vocabulary that an accredited analyst
+and a scheme administrator already use, rather than in a private metric that would
+then require translation.
+
+\subsection{Loss scoring}
+
+\begin{equation}
+S = w_1\widehat{\mathcal{E}} + w_2\widehat{\gamma} + w_3\widehat{r} + w_4\widehat{a},
+\qquad \textstyle\sum_k w_k = 1
+\label{eq:score}
+\end{equation}
+
+Terms are min--max normalised across the facility and denote absolute magnitude,
+benchmark deviation, recoverability and actionability. The weight vector is
+exposed to the user, so that the ranking is inspectable rather than opaque.
+
+\subsection{Intervention generation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=3.5mm]
+\node[blk, text width=1.85cm] (s1) {\scriptsize \textbf{1}\\\scriptsize Applicability filter};
+\node[blk, text width=1.85cm, right=of s1] (s2) {\scriptsize \textbf{2}\\\scriptsize Quantify saving};
+\node[hot, text width=1.85cm, right=of s2] (s3) {\scriptsize \textbf{3}\\\scriptsize Technical ceiling};
+\node[blk, text width=1.85cm, right=of s3] (s4) {\scriptsize \textbf{4}\\\scriptsize Cost and payback};
+\node[blk, text width=1.85cm, below=8mm of s4] (s5) {\scriptsize \textbf{5}\\\scriptsize Rank by MACC};
+\node[gd, text width=1.85cm, left=of s5] (s6) {\scriptsize \textbf{6}\\\scriptsize Bundle to threshold};
+\node[acc, text width=1.85cm, left=of s6] (s7) {\scriptsize \textbf{7}\\\scriptsize Bind evidence};
+\node[st, text width=1.85cm, left=of s7] (s8) {\scriptsize \textbf{8}\\\scriptsize Compose text};
+\draw[ar] (s1)--(s2);\draw[ar] (s2)--(s3);\draw[ar] (s3)--(s4);\draw[ar] (s4)--(s5);
+\draw[ar] (s5)--(s6);\draw[ar] (s6)--(s7);\draw[ar] (s7)--(s8);
+\end{tikzpicture}
+\caption{Intervention generation. Stage 3 is load-bearing: a measure that is
+numerically attractive but technically inadmissible is rejected before it reaches
+the user.}
+\label{fig:interv}
+\end{figure}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{6.3cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+\textbf{Field} & \textbf{Meaning} & \textbf{Example} \\
+\midrule
+\texttt{applies\_to} & Node classes and sectors the measure is valid for & centrifugal compressor, any sector \\
+\texttt{precondition} & Conditions that must hold & part-load operation exceeding 30\% of hours \\
+\texttt{relation} & The saving relation invoked & affinity law, Equation~\eqref{eq:vsd} \\
+\texttt{ceiling} & Technical limit on application & maximum admissible substitution fraction \\
+\texttt{capex\_model} & Capital cost with scale exponent & six-tenths rule on rated power \\
+\texttt{opex\_delta} & Change in recurring cost & maintenance contract increment \\
+\texttt{evidence} & Bound source, or explicit absence & standard clause, or \emph{unreferenced} \\
+\bottomrule
+\end{tabular}
+\caption{Structure of an intervention record. The catalogue is data rather than
+code, so extending it does not require a release.}
+\label{tab:interv}
+\end{table}
+
+Stage 3 is what determines whether an engineer believes the output. ``Use
+recycled metal'' is not advice; it is a slogan, and the first question it provokes
+is how much can be substituted before the castings fail specification. The system
+therefore reports the achievable fraction and names the standard that sets the
+limit.
+
+\subsubsection{Equipment measures}
+
+Savings follow engineering relations rather than tabulated rules of thumb. For a
+centrifugal machine under variable-speed control the affinity laws give power as
+proportional to the cube of flow, so a reduction from $Q_1$ to $Q_2$ yields
+
+\begin{equation}
+\eta_{\text{VSD}} = 1 - \left(\frac{Q_2}{Q_1}\right)^{\!3}.
+\label{eq:vsd}
+\end{equation}
+
+Heat recovery follows the sensible-heat relation $\dot{Q} = \dot{m}\,c_p\,\Delta
+T\,\varepsilon$, where $\varepsilon$ is the effectiveness of the recovery device.
+
+\subsubsection{Material substitution}
+
+\begin{equation}
+\Delta\mathcal{E}_{\text{mat}} = q\,s\,(\mathrm{EF}_{\text{from}} - \mathrm{EF}_{\text{to}}),
+\qquad
+\Delta C_{\text{mat}} = q\,s\,(p_{\text{to}} - p_{\text{from}})
+\label{eq:mat}
+\end{equation}
+
+with $s \le s_{\max}$ the achievable substitution fraction. Because secondary
+material frequently carries a lower price than primary, $\Delta C_{\text{mat}}$
+is often negative: the measure reduces emissions and operating cost together.
+This is the case in Table~\ref{tab:bundle}, where the material measure carries
+both the largest abatement and the shortest payback.
+
+\subsubsection{Waste valorisation}
+
+Waste streams are routed by their properties rather than by name: temperature
+and flow for heat, composition and contamination for solids. Candidate routes are
+ordered by the waste hierarchy.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\foreach \i/\txt/\col in {0/{6\quad Disposal}/arcgrey, 1/{5\quad Treatment}/arcgrey,
+                          2/{4\quad Recovery}/arcamber, 3/{3\quad Recycling}/arcgreen,
+                          4/{2\quad Reuse}/arcgreen, 5/{1\quad Prevention}/arcgreen}{
+  \node[rectangle, draw=\col!60, fill=\col!8, rounded corners=2pt, anchor=west,
+        minimum width={\the\numexpr 58+\i*17\relax pt}, minimum height=6.6mm,
+        font=\scriptsize, text=arcnavy] at (0, \i*0.82) {\txt};
+}
+\draw[arg, line width=1pt] (5.45,0.15) -- (5.45,4.05);
+\node[lbl, anchor=west, align=left] at (5.62,2.1) {increasing\\retained value};
+\end{tikzpicture}
+\caption{Waste hierarchy. A stream is assigned the highest admissible tier for
+which its property band qualifies.}
+\label{fig:hierarchy}
+\end{figure}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{5.0cm} c@{}}
+\toprule
+\textbf{Stream} & \textbf{Property band} & \textbf{Admissible route} & \textbf{Tier} \\
+\midrule
+Waste heat & 150--400\,\textdegree C & economiser, air pre-heater, absorption chiller, organic Rankine cycle & 4 \\
+Waste heat & below 150\,\textdegree C & feedwater and process-water pre-heating & 4 \\
+Metal scrap & low contamination & in-house remelt & 3 \\
+Metal scrap & high contamination & external secondary recovery & 3 \\
+Process rejects & within specification tolerance & reprocessing as own feedstock & 2 \\
+Organic residue & high moisture & anaerobic digestion & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Routing table, abbreviated. Eligibility is decided by measured or
+declared properties, not by the name of the stream; the tier column refers to
+Figure~\ref{fig:hierarchy}.}
+\label{tab:routing}
+\end{table}
+
+\begin{equation}
+\Delta\mathcal{E}_{\text{waste}} =
+ \underbrace{q_w\,\mathrm{EF}_{\text{disposal}}}_{\text{avoided disposal}}
+ + \underbrace{q_r\,\mathrm{EF}_{\text{primary}}}_{\text{displaced input}}
+\label{eq:waste}
+\end{equation}
+
+The second term usually dominates, and it is what makes recovery a circular
+measure rather than a housekeeping one: a recovered stream is a purchased input
+avoided, and appears in the graph as a new edge returning to an input node.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+\node[st, text width=1.9cm] (a1) {\scriptsize Input};
+\node[blk, text width=1.9cm, right=of a1] (a2) {\scriptsize Process};
+\node[hot, text width=1.9cm, right=of a2] (a3) {\scriptsize Waste};
+\draw[ar] (a1)--(a2);\draw[ar] (a2)--(a3);
+\node[lbl, above=1.5mm of a2] {\textbf{Baseline}};
+\node[gd, text width=1.9cm, below=15mm of a1] (b1) {\scriptsize Input\\\scriptsize reduced};
+\node[blk, text width=1.9cm, right=of b1] (b2) {\scriptsize Process};
+\node[gd, text width=1.9cm, right=of b2] (b3) {\scriptsize Recovered};
+\draw[ar] (b1)--(b2);\draw[ar] (b2)--(b3);
+\draw[arg] (b3.south) .. controls +(0,-0.85) and +(0,-0.85) ..
+  node[lbl, below, pos=0.5] {recovered stream returned to input} (b1.south);
+\node[lbl, above=1.5mm of b2] {\textbf{After intervention}};
+\end{tikzpicture}
+\caption{Loop closure. Accepting a recovery measure adds a returning edge; the
+topology change is rendered directly in the plant view of
+Figure~\ref{fig:uiplant}.}
+\label{fig:loop}
+\end{figure}
+
+\subsection{Economic ranking and bundling}
+
+\begin{equation}
+\mathrm{MAC} = \frac{C_{\text{cap}}\cdot\mathrm{CRF}(r,n) + \Delta C_{\text{op}}}{\Delta\mathcal{E}},
+\qquad
+\mathrm{CRF}(r,n) = \frac{r(1+r)^n}{(1+r)^n-1}
+\label{eq:mac}
+\end{equation}
+
+The curve is read as follows. Each bar is one measure; its width is the
+carbon removed per year and its height is what removing that carbon costs per
+tonne. Bars below the axis carry negative cost, saving more in operating
+expenditure than they consume in capital. Ranking by tonnes alone hides these
+behind the larger measures, whereas ranking by cost puts them first, which is the
+order in which a business with limited capital should proceed.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13.4cm, height=5.4cm, ybar stacked, bar width=1.02cm,
+  xlabel={\footnotesize cumulative abatement \; (\cotwoe{} per annum)},
+  ylabel={\footnotesize MAC \;(\INR{} per \cotwoe{})},
+  xmin=0, xmax=8.2, ymin=-3600, ymax=4200,
+  xtick=\empty, ytick={-3000,-1500,0,1500,3000},
+  yticklabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
+  xlabel style={font=\scriptsize},
+  axis lines=left, grid=major, grid style={rulegrey, dashed}, clip=false]
+\addplot+[ybar, fill=sev1!70, draw=arcgreen!80] coordinates
+  {(0.6,-2900) (1.8,-2100) (3.0,-1200) (4.2,-400)};
+\addplot+[ybar, fill=sev3!75, draw=arcamber!85] coordinates {(5.4,900) (6.6,2100)};
+\addplot+[ybar, fill=sev5!55, draw=sev5!85] coordinates {(7.6,3600)};
+\draw[arcnavy!70, line width=0.6pt] (axis cs:0,0) -- (axis cs:8.2,0);
+\node[font=\scriptsize, text=arcgreen!85!black, anchor=west, align=left,
+      fill=white, inner sep=2pt] at (axis cs:5.55,-2400) {measures below the axis\\reduce emissions and\\operating cost};
+\draw[arcgreen!70, -{Stealth[length=1.8mm]}] (axis cs:5.5,-2400) -- (axis cs:4.55,-1500);
+\end{axis}
+\end{tikzpicture}
+\caption{Marginal abatement cost curve. Bar width is annual abatement and height
+is marginal cost. The curve determines both presentation order and bundling
+order.}
+\label{fig:macc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.8cm, height=5.6cm, xmode=log, log basis x=10,
+  xlabel={\footnotesize annual abatement (\cotwoe{}, logarithmic)},
+  ylabel={\footnotesize payback (months)},
+  xmin=8, xmax=3000, ymin=0, ymax=30,
+  xlabel style={font=\scriptsize}, ylabel style={font=\scriptsize},
+  xticklabel style={font=\scriptsize}, yticklabel style={font=\scriptsize},
+  axis lines=left, grid=major, grid style={rulegrey, dashed}, clip=false]
+\addplot[only marks, mark=*, mark size=2.1pt, color=arcamber] coordinates {(12.9,7.6)};
+\addplot[only marks, mark=*, mark size=2.1pt, color=arcamber] coordinates {(23.6,8.9)};
+\addplot[only marks, mark=*, mark size=2.1pt, color=arcamber] coordinates {(14.3,20.3)};
+\addplot[only marks, mark=*, mark size=2.1pt, color=arcamber] coordinates {(29.8,24.2)};
+\addplot[only marks, mark=square*, mark size=2.8pt, color=arcgreen] coordinates {(1371,2.5)};
+\node[font=\scriptsize, text=arcgrey, anchor=west] at (axis cs:14,6.0) {leak repair};
+\node[font=\scriptsize, text=arcgrey, anchor=west] at (axis cs:25.5,9.6) {insulation};
+\node[font=\scriptsize, text=arcgrey, anchor=east] at (axis cs:13.4,21.6) {drive};
+\node[font=\scriptsize, text=arcgrey, anchor=west] at (axis cs:32,24.8) {heat recovery};
+\node[font=\scriptsize\bfseries, text=arcgreen!75!black, anchor=east, align=right]
+  at (axis cs:900,6.4) {secondary charge};
+\draw[arcgreen!60, -{Stealth[length=1.6mm]}] (axis cs:930,5.6) -- (axis cs:1300,3.1);
+\draw[rulegrey, dashed] (axis cs:8,12) -- (axis cs:3000,12);
+\node[font=\scriptsize, text=arcgrey, anchor=west] at (axis cs:330,13.0) {one-year payback};
+\end{axis}
+\end{tikzpicture}
+\caption{Each measure placed by what it abates and how quickly it repays. The
+four energy measures cluster tightly at the left. The material measure sits two
+orders of magnitude further right and well inside the one-year line, which is the
+combination a capital-constrained enterprise is looking for and the one a
+purely energy-focused tool cannot produce.}
+\label{fig:scatter}
+\end{figure}
+
+Indian support schemes share a structural requirement: a minimum demonstrated
+saving, together with an audit-derived project report submitted before
+disbursement \cite{adeetie,gujmsme}. The system therefore selects greedily from
+the cheapest end of the curve until the threshold $\tau$ is satisfied:
+
+\begin{equation}
+B^\star = \arg\min_{B \subseteq I} |B|
+\quad \text{subject to} \quad
+\sum_{k \in B} \Delta E_k \ge \tau\,E_{\text{total}}
+\label{eq:bundle}
+\end{equation}
+
+For the illustrative facility $\tau = 0.10$ and the selected bundle reaches
+12.5\%, so eligibility is reported as satisfied.
+
+% ===================== 8 =====================
+\section{Confidence and evidence}
+
+\subsection{Provenance tiers}
+\label{sec:tiers}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=3mm]
+\node[gd, text width=13.2cm, align=left] (t1)
+ {\textbf{T1 \; Documented} \hfill $\pm 5\%$ \\[1pt]
+  \scriptsize From a utility bill, invoice or equipment nameplate. Admissible in an audit.};
+\node[acc, text width=13.2cm, align=left, below=2mm of t1] (t2)
+ {\textbf{T2 \; Derived} \hfill $\pm 15\%$ \\[1pt]
+  \scriptsize Computed from documented inputs using declared engineering relations.};
+\node[blk, text width=13.2cm, align=left, below=2mm of t2, fill=sev3!12, draw=arcamber!60] (t3)
+ {\textbf{T3 \; Assumed} \hfill wide \\[1pt]
+  \scriptsize Sector-template default or conversational estimate. Listed in the assumption register.};
+\node[st, text width=13.2cm, align=left, below=2mm of t3] (t4)
+ {\textbf{T4 \; Measured} \hfill $\pm 2\%$ \qquad \textbf{[not connected]}\\[1pt]
+  \scriptsize Reserved for metered data. Shown as an unfilled state with the confidence gain it would deliver.};
+\end{tikzpicture}
+\caption{Provenance tiers. The badge sits beside the quantity itself, and an
+intervention inherits the weakest tier among its dependencies.}
+\label{fig:tiers}
+\end{figure}
+
+The fourth row is deliberate. Rather than concealing the absence of
+instrumentation, the interface displays the measured tier as an empty slot and
+states what connecting a meter would achieve, namely that a value
+currently estimated from nameplate at $\pm 15\%$ would narrow to $\pm 2\%$. This mirrors
+established greenhouse-gas accounting, in which a declared value must state
+whether it is actual or default.
+
+\subsection{Which assumptions actually matter}
+
+For each assumed quantity the system computes a numerical sensitivity by
+perturbation:
+
+\begin{equation}
+\sigma_j \;\approx\;
+\frac{\mathcal{E}(x_j\cdot 1.1) - \mathcal{E}(x_j)}{0.1\,\mathcal{E}(x_j)}
+\label{eq:sens}
+\end{equation}
+
+Ranking assumptions by $\sigma_j$ identifies the small number of inputs whose
+verification would most improve the assessment. An operator with limited time is
+therefore told which three numbers are worth checking, rather than handed a list
+of forty.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=11.5cm, y=0.62cm]
+\foreach \v in {0,0.25,0.5,0.75,1.0}{
+  \draw[rulegrey, dashed] (\v,-0.4) -- (\v,5.5);
+  \node[font=\scriptsize, text=arcgrey, anchor=north] at (\v,-0.45) {\v};}
+\foreach \val/\y/\col/\nm in {0.92/5.0/sev5/{Purchased ingot quantity},
+                              0.92/4.0/sev5/{Primary ingot emission factor},
+                              0.082/3.0/sev3/{Grid emission factor},
+                              0.046/2.0/sev1/{Melting furnace load factor},
+                              0.043/1.0/sev1/{Melting furnace operating hours},
+                              0.007/0.0/sev1/{Compressor load factor}}{
+  \fill[\col!60, draw=\col!90] (0,\y-0.26) rectangle (\val,\y+0.26);
+  \node[font=\scriptsize, text=arcnavy, anchor=east] at (-0.012,\y) {\nm};
+  \node[font=\scriptsize, text=arcgrey, anchor=west] at (\val+0.012,\y) {\val};}
+\draw[arcgrey] (0,-0.4) -- (0,5.5);
+\node[font=\scriptsize, text=arcgrey, anchor=north] at (0.5,-0.95)
+  {normalised sensitivity $\sigma_j$ of total emissions to the assumption};
+\end{tikzpicture}
+\caption{Sensitivity ranking for the illustrative facility. Two inputs govern the
+result almost entirely and four are effectively irrelevant to it. The operator is
+therefore asked to verify a tonnage and a factor, not to audit the whole
+inventory.}
+\label{fig:tornado}
+\end{figure}
+
+\subsection{Ordering survives error that magnitude does not}
+
+A systematic proportional error applied uniformly across the factor set changes
+absolute magnitudes but preserves the relative ordering of losses. Since ordering
+determines the sequence of remediation, the assessment remains decision-useful
+under precisely the error mode to which it is most exposed. The system therefore
+reports ordering with a stated confidence band and does not assert precision it
+cannot support.
+
+\subsection{Binding claims to sources}
+
+Recommendation text is composed only after the underlying claim has been matched
+against a reference corpus. The retrieval query is not a typed question but a
+structured claim emitted by the engine, which permits filtering on metadata
+before semantic matching.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[acc, text width=2.5cm, minimum height=13mm] (q) at (0,0)
+  {\scriptsize\textbf{Structured claim}\\\scriptsize intervention, sector,\\\scriptsize process, ceiling};
+\node[st, text width=2.5cm, minimum height=13mm] (f) at (3.5,0)
+  {\scriptsize\textbf{Metadata filter}\\\scriptsize sector, jurisdiction,\\\scriptsize document class};
+\node[st, text width=2.5cm, minimum height=13mm] (r) at (7.0,0)
+  {\scriptsize\textbf{Hybrid retrieval}\\\scriptsize lexical and dense,\\\scriptsize rank fusion};
+\node[acc, text width=2.5cm, minimum height=13mm] (v) at (10.5,0)
+  {\scriptsize\textbf{Verification}\\\scriptsize supports, contradicts\\\scriptsize or not addressed};
+\node[db, text width=1.7cm] (corp) at (7.0,-2.5) {\scriptsize reference\\\scriptsize corpus};
+\node[gd, text width=2.9cm] (o1) at (10.9,-2.35) {\scriptsize\textbf{Referenced} \;\scriptsize clause attached};
+\node[hot, text width=2.9cm] (o2) at (10.9,-3.45) {\scriptsize\textbf{Flagged} \;\scriptsize unreferenced estimate};
+\draw[ar] (q)--(f); \draw[ar] (f)--(r); \draw[ar] (r)--(v);
+\draw[ar] (corp.north) -- (r.south);
+\draw[ar] (v.south) -- ++(0,-0.7) -| (o1.north);
+\draw[ar] (o1.south) -- (o2.north);
+\end{tikzpicture}
+\caption{Evidence binding. Documents are segmented at clause boundaries so that
+every retrievable unit is independently citable.}
+\label{fig:rag}
+\end{figure}
+
+Where verification returns \emph{not addressed}, the recommendation is
+retained but marked as an unreferenced engineering estimate. It is neither
+suppressed nor fitted with an approximate citation. A system that can state what
+it was unable to substantiate is more useful than one that always produces a
+confident-looking reference.
+
+% ===================== 9 =====================
+\section{Architecture}
+
+\subsection{Platform overview}
+
+The system is assembled from five concerns that are kept deliberately separate:
+ingestion, which turns documents into a validated graph; a computational core that
+holds every engineering relation and touches nothing else; storage, which carries
+both the operational record and the retrieval indices in one place; an evidence
+layer that binds computed claims to published sources; and the delivery surfaces
+through which a user reaches any of it. Figure~\ref{fig:poster} shows how these
+fit together, and the sections that follow take each in turn.
+
+Two properties of that arrangement are worth noting before the detail. The domain
+engine performs no input or output of any kind, so it can be executed and tested
+without a network, a database or a model provider present. And the model client
+sits at the edge rather than the centre, constrained to structured output, so no
+generative component ever originates a number that reaches a report.
+
+\IfFileExists{figs/arch-poster.png}{%
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\textwidth]{figs/arch-poster.png}
+\caption{Platform architecture. Ingestion and reference corpora are shown in
+cream, the computational and evidence layers in blue, delivery surfaces in green,
+and instrumentation in pink. The assessment orchestrator at the centre is the
+only component that is aware of all of them; every other arrow crosses a defined
+interface.}
+\label{fig:poster}
+\end{figure}}{}
+
+\subsection{High-level design}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[blk, text width=2.55cm] (c1) {\scriptsize Graph editor};
+\node[blk, text width=2.55cm, right=4mm of c1] (c2) {\scriptsize Plant view};
+\node[blk, text width=2.55cm, right=4mm of c2] (c3) {\scriptsize Advisor, MACC};
+\node[blk, text width=2.55cm, right=4mm of c3] (c4) {\scriptsize Report viewer};
+\begin{scope}[on background layer]\node[band, fit=(c1)(c4), inner sep=6pt] (L1) {};\end{scope}
+\node[tag, anchor=south west] at ([xshift=1pt, yshift=1.5pt]L1.north west) {PRESENTATION};
+\node[acc, text width=11.5cm, below=12mm of L1] (gw)
+ {\scriptsize \textbf{Application gateway} \;---\; authentication, session, persistence, document intake};
+\node[blk, text width=2.55cm, below=12mm of gw.south west, anchor=north west] (e1) {\scriptsize Units, factors};
+\node[hot, text width=2.55cm, right=4mm of e1] (e2) {\scriptsize Balance closure};
+\node[blk, text width=2.55cm, right=4mm of e2] (e3) {\scriptsize Loss scoring};
+\node[gd, text width=2.55cm, right=4mm of e3] (e4) {\scriptsize Interventions, MACC};
+\begin{scope}[on background layer]\node[band, fit=(e1)(e4), inner sep=6pt] (L3) {};\end{scope}
+\node[tag, anchor=south west] at ([xshift=1pt, yshift=1.5pt]L3.north west) {DOMAIN \;(pure, no I/O)};
+\node[blk, text width=2.55cm, below=12mm of L3.south west, anchor=north west] (a1) {\scriptsize Document parser};
+\node[blk, text width=2.55cm, right=4mm of a1] (a2) {\scriptsize Retrieval client};
+\node[blk, text width=2.55cm, right=4mm of a2] (a3) {\scriptsize Model client};
+\node[blk, text width=2.55cm, right=4mm of a3] (a4) {\scriptsize Repository};
+\begin{scope}[on background layer]\node[band, fit=(a1)(a4), inner sep=6pt] (L4) {};\end{scope}
+\node[tag, anchor=south west] at ([xshift=1pt, yshift=1.5pt]L4.north west) {ADAPTERS \;(behind interfaces)};
+\node[db, text width=2.0cm, below=9mm of L4] (store) {\scriptsize document store\\\scriptsize + indices};
+\draw[ar] (L1)--(gw);\draw[ar] (gw)--(L3);\draw[ar] (L3)--(L4);\draw[ar] (L4)--(store);
+\end{tikzpicture}
+\caption{Layered architecture. The domain layer holds no reference to the web
+framework, the persistence mechanism or any model provider, satisfying NFR1.}
+\label{fig:hld}
+\end{figure}
+
+That separation is not ornamental. It yields four practical properties: the
+computational core is testable offline in milliseconds; the engine can be
+exercised from a command line if the interface is unavailable; substituting one
+model provider for another, including a locally hosted one, changes a single
+adapter; and the formula set together with its tests becomes a page the product
+can publish to its own users.
+
+\subsection{Request path and data model}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[st, text width=2.0cm] (cl) {\scriptsize Client};
+\node[blk, text width=2.0cm, right=8mm of cl] (gw) {\scriptsize Gateway};
+\node[acc, text width=2.0cm, right=8mm of gw] (uc) {\scriptsize Assess\\\scriptsize use case};
+\node[blk, text width=2.0cm, right=8mm of uc] (dm) {\scriptsize Domain\\\scriptsize services};
+\node[db, text width=1.8cm, right=8mm of dm] (rp) {\scriptsize repository};
+\foreach \n in {cl,gw,uc,dm,rp}{\draw[rulegrey, dashed] (\n.south) -- ++(0,-3.9);}
+\draw[ar] ($(cl.south)+(0,-0.75)$) -- node[lbl, above] {\scriptsize POST /assess} ($(gw.south)+(0,-0.75)$);
+\draw[ar] ($(gw.south)+(0,-1.35)$) -- node[lbl, above] {\scriptsize graph + bills} ($(uc.south)+(0,-1.35)$);
+\draw[ar] ($(uc.south)+(0,-1.95)$) -- node[lbl, above] {\scriptsize compute} ($(dm.south)+(0,-1.95)$);
+\draw[ar] ($(dm.south)+(0,-2.55)$) -- node[lbl, above] {\scriptsize cached evidence} ($(rp.south)+(0,-2.55)$);
+\draw[{Stealth[length=2.2mm]}-, draw=arcnavy!70] ($(dm.south)+(0,-3.05)$) -- ($(rp.south)+(0,-3.05)$);
+\draw[{Stealth[length=2.2mm]}-, draw=arcnavy!70] ($(cl.south)+(0,-3.55)$) --
+  node[lbl, above] {\scriptsize assessment document} ($(gw.south)+(0,-3.55)$);
+\end{tikzpicture}
+\caption{Assessment request path. Evidence is read from cache rather than
+synthesised at request time, satisfying NFR5.}
+\label{fig:lld}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[acc, text width=3.6cm, align=left] (fac) at (5.6,0)
+ {\scriptsize\textbf{Facility}\\\scriptsize sector, district, size, contract demand};
+\node[blk, text width=3.3cm, align=left] (nd) at (0,-2.0)
+ {\scriptsize\textbf{Node}\\\scriptsize class, rated power, hours,\\\scriptsize load factor, fuel, tier};
+\node[blk, text width=3.3cm, align=left] (st) at (5.6,-2.0)
+ {\scriptsize\textbf{Stream}\\\scriptsize from, to, kind,\\\scriptsize quantity, unit, destination};
+\node[st, text width=3.3cm, align=left] (bl) at (11.2,-2.0)
+ {\scriptsize\textbf{Billing period}\\\scriptsize kWh, fuel quantity, amount,\\\scriptsize extraction confidence};
+\node[gd, text width=4.6cm, align=left] (as) at (5.6,-4.4)
+ {\scriptsize\textbf{Assessment}\\\scriptsize SEC, emissions, closure gap, losses,\\\scriptsize interventions, MACC, scheme eligibility};
+\draw[ar] (fac.south) -| node[lbl, pos=0.72, left] {\scriptsize 1..n} (nd.north);
+\draw[ar] (fac.south) -- node[lbl, right] {\scriptsize 1..n} (st.north);
+\draw[ar] (fac.south) -| node[lbl, pos=0.72, right] {\scriptsize 1..n} (bl.north);
+\draw[ar] (nd.south) |- ([yshift=-0.55cm]nd.south) -| (as.north west);
+\draw[ar] (st.south) -- (as.north);
+\draw[ar] (bl.south) |- ([yshift=-0.55cm]bl.south) -| (as.north east);
+\end{tikzpicture}
+\caption{Data model. The graph and its assessments persist as a single nested
+document, preserving referential consistency within an assessment.}
+\label{fig:erd}
+\end{figure}
+
+\subsection{Deployment and technology}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm]
+\node[st, text width=2.3cm] (br) {\scriptsize Browser};
+\node[blk, text width=2.5cm, right=9mm of br] (cdn) {\scriptsize Static hosting};
+\node[blk, text width=2.5cm, right=9mm of cdn] (api) {\scriptsize Gateway\\\scriptsize container};
+\node[acc, text width=2.5cm, right=9mm of api] (eng) {\scriptsize Engine\\\scriptsize container};
+\node[db, text width=2.1cm, right=9mm of eng] (db) {\scriptsize managed\\\scriptsize document store};
+\node[ext, text width=2.4cm, below=9mm of eng] (llm) {\scriptsize Model provider\\\scriptsize (interchangeable)};
+\draw[ar] (br)--(cdn);\draw[ar] (cdn)--(api);\draw[ar] (api)--(eng);\draw[ar] (eng)--(db);
+\draw[ar, dashed] (eng)--(llm);
+\node[lbl, below=1mm of llm] {\scriptsize absent from the assessment critical path};
+\end{tikzpicture}
+\caption{Deployment. The engine is stateless, so horizontal replication requires
+no coordination.}
+\label{fig:deploy}
+\end{figure}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+\textbf{Component} & \textbf{Selection} & \textbf{Justification} \\
+\midrule
+Presentation & React with typed components &
+Established design system; mature graph-editing libraries \\
+Gateway & Node.js &
+Existing authentication and session handling; I/O-bound workload \\
+Domain engine & Python with schema validation &
+Numerical and extraction workload; schema validation enforces NFR2 \\
+Persistence & Document store with lexical and vector indices &
+The graph is natively a nested document; retrieval indices are co-located, avoiding a second store \\
+Retrieval & Hybrid lexical and dense with rank fusion &
+Regulatory text requires exact-term matching alongside semantic similarity \\
+Model access & Provider-agnostic interface &
+Permits substitution, including a local model, without touching the domain \\
+\bottomrule
+\end{tabular}
+\caption{Technology selection.}
+\end{table}
+
+% ===================== 10 =====================
+\section{Reporting}
+
+The artefact the enterprise actually carries to a bank, a buyer or a scheme
+administrator is a document. The report is therefore treated as a first-class
+output rather than an export option: every figure it contains resolves to its
+source: the bill page for documented values, the clause for referenced claims,
+and the formula for computed ones. The register of assumptions travels with it.
+
+% ===================== 11 =====================
+\section{Scale}
+
+Scale in this application is governed by analyst throughput rather than by
+computational load. Subsidised walk-through audits are rationed by budget, and
+each consumes consultant time at a fixed rate \cite{geda_wtea}. GreenArc
+automates the desk-study component of that procedure, from which three axes
+follow.
+
+\begin{enumerate}[label=\textbf{S\arabic*.}, leftmargin=2.2em, itemsep=3pt, topsep=4pt]
+\item \textbf{Sector extension.} Benchmarks and emission factors are data, not
+      logic. Admitting a new sector is a data operation, not a release.
+\item \textbf{Analyst leverage.} A multi-facility view allows one accredited
+      analyst to screen a portfolio and to reserve site visits for the units that
+      screening shows require them.
+\item \textbf{Spatial aggregation.} Every assessment carries sector and district
+      attributes, so facility findings aggregate into cluster and district views
+      without further data collection.
+\end{enumerate}
+
+Computationally the load is modest. Assessments are evaluated on submission
+rather than continuously, the domain layer is stateless and pure, and retrieval
+is precomputed. Horizontal replication is therefore routine rather than an
+architectural problem.
+
+% ===================== 12 =====================
+\section{Traceability}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{6.1cm} >{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Obligation} & \textbf{Mechanism} & \textbf{Reference} \\
+\midrule
+Input of energy, material and waste data &
+Three ingestion paths; three entity classes & FR1--FR3, \S6.2 \\
+Identification of top emission sources &
+Four-class taxonomy; composite score; benchmark comparison & FR5--FR7, \S6.3, \S7.3 \\
+Recommendation of circular interventions &
+Substitution, recovery and process measures; hierarchy routing & FR8, \S7.4 \\
+Estimated cost and \co{} savings &
+Engineering relations; capital and operating cost; MACC & FR9, \S7.5 \\
+Users including consultants and regulators &
+Multi-facility view; read-only referenced report & \S4.2, \S11 \\
+Emissions made visible and actionable &
+Spatial process graph as the primary surface & \S2.1 \\
+Adoption driven by costed recommendation &
+Threshold bundling against scheme eligibility & \S3.5, \S7.5 \\
+Support for emerging carbon regulation &
+Inventory, assumption register, exportable report & FR12, \S8, \S10 \\
+\bottomrule
+\end{tabular}
+\caption{Traceability of problem-statement obligations to system mechanisms.}
+\end{table}
+
+% ===================== 12b =====================
+\section{Evaluation}
+
+A system that reports numbers must be able to say how it knows they are right.
+Four strands of validation are planned, each attached to a quantity that can be
+measured rather than asserted.
+
+\textbf{Formula-level testing.} Every relation in the domain layer is covered by
+unit tests written against closed-form expectations. The affinity relation of
+Equation~\eqref{eq:vsd} is checked against its analytic value; unit conversions
+are checked in both directions; the closure identity of
+Equation~\eqref{eq:closure} is checked to balance exactly on synthetic
+inventories. These run offline in milliseconds, which is what makes the pure
+domain layer of Figure~\ref{fig:hld} worth the separation.
+
+\textbf{Closure against a metered reference.} The closure gap is the one output
+with no external benchmark, so it is validated where sub-metering happens to
+exist. For a facility with circuit-level meters the residual predicted from
+nameplate data can be compared against the measured unattributed load, and the
+error in $\rho$ recorded. A small number of such reference facilities is
+sufficient to establish whether the method systematically over- or under-states
+the gap.
+
+\textbf{Retrieval accuracy.} Evidence binding is evaluated on a held-out set of
+claims for which the correct supporting document is known in advance, scored by
+whether that document appears in the top three retrieved passages. This yields a
+single reportable figure for the citation layer rather than an impression of it.
+
+\textbf{Prediction against outcome.} The measurement and verification loop is
+itself the field evaluation. Each accepted measure carries a predicted saving;
+the following billing period supplies the realised saving. The difference is
+recorded, reported to the user, and used to correct the factor or the load
+assumption that produced it.
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Property} & \textbf{How it is measured} & \textbf{Acceptance condition} \\
+\midrule
+Arithmetic correctness & Unit tests against closed-form results & All relations pass; closure balances exactly \\
+Unit consistency & Conversion tests in both directions across the registry & No quantity leaves the domain layer in a non-SI unit \\
+Reproducibility & Repeated assessment on identical input & Byte-identical assessment document \\
+Citation accuracy & Held-out claim set, top-three retrieval & Reported as a single hit-rate figure \\
+Calibration & Predicted against realised saving & Signed error recorded per measure and per period \\
+\bottomrule
+\end{tabular}
+\caption{Evaluation criteria. Each is a property of the system that can be
+checked, rather than a claim about it.}
+\label{tab:eval}
+\end{table}
+
+Two of these can be reported before any facility adopts the system; the other two
+require a deployment, and are stated here so that the distinction between what is
+demonstrable now and what must wait is explicit.
+
+% ===================== 13 =====================
+\section{Risks}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm} c >{\raggedright\arraybackslash}p{8.3cm}@{}}
+\toprule
+\textbf{Risk} & \textbf{Severity} & \textbf{Response} \\
+\midrule
+Emission factor uncertainty & High &
+Versioned referenced factor set; band on every quantity; ordering claimed rather
+than magnitude (\S8.3) \\
+Unit inconsistency across kWh, cubic metres, tonnes and currency scales & High &
+Single unit registry; SI internally; conversion at presentation only (NFR2);
+formula-level tests \\
+Data entry burden deterring adoption & High &
+Three ingestion paths; sector templates pre-populating a plausible facility;
+document extraction as the default \\
+Measure numerically valid but technically inadmissible & Medium &
+Explicit ceiling and constraint list at stage 3 (\S7.4) \\
+Over-reliance on a generative component & Medium &
+NFR4; composition restricted to retrieved and computed content; unreferenced
+claims flagged \\
+Reference corpus incompleteness & Low &
+Verification returns \emph{not addressed} rather than an approximate match \\
+\bottomrule
+\end{tabular}
+\caption{Risk register.}
+\end{table}
+
+\begin{notebox}{Stated limitations}
+Two limitations are recorded explicitly. Factors and benchmarks are drawn from
+published literature rather than from site measurement, so outputs are
+planning-grade and not certification-grade. And the closure residual establishes
+that consumption is unattributed; it narrows the search, but does not by itself
+identify the responsible asset. Both are surfaced inside the product, not only in
+this document.
+\end{notebox}
+
+% ===================== 14 =====================
+\section{Plan}
+
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+\textbf{Member} & \textbf{Responsibility} & \textbf{Deliverable} \\
+\midrule
+Virajkumar Patel & Presentation layer: graph editor, plant view, advisor,
+abatement visualisation &
+Interactive process graph with baseline and post-intervention states \\
+Krushna Parmar & Domain engine: units, factors, closure, scoring, intervention
+model, abatement curve &
+Validated computational core with published formula set and test coverage \\
+Neel Prajapati & Ingestion, evidence binding and reporting: document parsing,
+retrieval, verification, export &
+A report in which every reported quantity resolves to its source \\
+\bottomrule
+\end{tabular}
+\caption{Work allocation.}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.18cm, y=0.62cm]
+\foreach \i in {0,...,6}{\draw[rulegrey, dashed] (\i,0.4) -- (\i,-6.2);
+  \node[lbl, anchor=south] at (\i,0.45) {\scriptsize P\the\numexpr\i+1\relax};}
+\def\bar#1#2#3#4#5{\fill[#5!30, draw=#5!75, rounded corners=1.5pt]
+  (#2,#1+0.18) rectangle (#3,#1-0.18);
+  \node[font=\scriptsize, text=arcnavy, anchor=east] at (-0.18,#1) {#4};}
+\bar{-0.4}{0}{1.1}{Schema and interface contract}{arcnavy}
+\bar{-1.2}{0.4}{2.6}{Domain engine and tests}{arcblue}
+\bar{-2.0}{0.6}{3.0}{Document ingestion}{arcblue}
+\bar{-2.8}{1.2}{4.0}{Graph editor and plant view}{arcteal}
+\bar{-3.6}{2.2}{4.4}{Intervention model and MACC}{arcteal}
+\bar{-4.4}{3.0}{5.2}{Evidence binding}{arcgreen}
+\bar{-5.2}{4.2}{6.0}{Report export}{arcgreen}
+\bar{-6.0}{5.4}{6.6}{Integration and review}{arcamber}
+\end{tikzpicture}
+\caption{Indicative schedule. The interface contract is frozen in the first phase
+so that the three work streams proceed concurrently.}
+\label{fig:gantt}
+\end{figure}
+
+% ===================== 15 =====================
+\section{Conclusion}
+
+The difficulty facing a small manufacturing enterprise is not that carbon is hard
+to reduce. It is that the enterprise cannot see where its carbon, or its money,
+is going. One meter, forty machines, and no way to connect the two.
+
+GreenArc closes that gap using only what the factory already has. Its central
+methodological commitment is to treat the energy balance residual as a finding in
+its own right. The difference between metered consumption and consumption
+attributable to declared assets is an inefficiency, and it is obtainable without
+a single sensor. Around that diagnostic the system builds a benchmark comparison,
+a four-class loss taxonomy, and a set of circular interventions that are
+quantified, costed, ordered by marginal abatement cost, and bundled until they
+clear the thresholds attached to existing public support.
+
+Two commitments distinguish the approach from a conventional calculator. Every
+reported quantity states where it came from and how far it can be trusted, and
+the system claims correct ordering rather than precision it cannot justify. Every
+recommendation is bound to a published source, and where no source is found the
+recommendation is retained and marked as unreferenced rather than dressed in an
+approximate citation.
+
+The worked example in Section~\ref{sec:worked} shows what this produces in
+practice: a 17.6\% unattributed load identified from a bill, a 28.7\% gap against
+sector benchmark, and a bundle of five measures abating 1\,452 \cotwoe{} per year
+and saving \INR{} 25.2 lakh against \INR{} 14.9 lakh of capital, of which the
+largest single contribution comes not from a machine at all, but from what the
+factory buys.
+
+The immediate objective is a working path from document ingestion through to a
+referenced, exportable report, validated against representative facility data
+across a small number of industrial sectors.
+
+% ===================== REFERENCES =====================
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{ceew} Council on Energy, Environment and Water, \textit{Factors
+Influencing the Uptake of Energy Efficiency Initiatives by Indian MSMEs}.
+\url{https://www.ceew.in/publications/factors-influencing-uptake-energy-efficiency-initiatives-indian-msmes}
+
+\bibitem{cea} Central Electricity Authority, Government of India, \textit{CO$_2$
+Baseline Database for the Indian Power Sector}, User Guide Version 21.0,
+November 2025. \url{https://cea.nic.in/cdm-co2-baseline-database/}
+
+\bibitem{iai} International Aluminium Institute, \textit{Recycling and greenhouse
+gas emissions: primary and secondary aluminium production}.
+\url{https://international-aluminium.org/}
+
+\bibitem{sameeksha_morbi} Bureau of Energy Efficiency and SAMEEEKSHA,
+\textit{Cluster Profile: Morbi Ceramic Cluster}.
+\url{https://www.sameeeksha.org/pdf/clusterprofile/Morbi_Ceramic_Cluster.pdf}
+
+\bibitem{sameeksha_surat} Bureau of Energy Efficiency and SAMEEEKSHA,
+\textit{Energy Efficiency Manual: Surat Textile Cluster}.
+\url{https://www.sameeeksha.org/pdf/dpr/Surat_Textile.pdf}
+
+\bibitem{teri_rajkot} The Energy and Resources Institute and SAMEEEKSHA,
+\textit{Cluster Profile: Rajkot Foundries, Gujarat}.
+\url{https://sameeeksha.org/pdf/clusterprofile/Rajkot_Foundries_Gujarat.pdf}
+
+\bibitem{sidbi} Small Industries Development Bank of India, \textit{Cluster
+Profile Report: Ankleshwar Chemical Cluster}; \textit{Green Finance Schemes}.
+\url{https://www.sidbi.in/green-finance}
+
+\bibitem{adeetie} Ministry of Power, Government of India, and Bureau of Energy
+Efficiency, \textit{Assistance in Deploying Energy Efficient Technologies in
+Industries and Establishments: Operational Guidelines}.
+\url{https://www.pib.gov.in/PressReleasePage.aspx?PRID=2144822}
+
+\bibitem{gujmsme} Industries and Mines Department, Government of Gujarat,
+\textit{Aatmanirbhar Gujarat Scheme for Assistance to MSMEs: Assistance for
+Saving in Consumption of Energy and Water}.
+\url{https://msmec.gujarat.gov.in/posts?id=76}
+
+\bibitem{geda_wtea} Gujarat Energy Development Agency, \textit{Scheme for
+Walk-Through Energy Audit}. \url{https://geda.gujarat.gov.in/}
+
+\bibitem{sebi2025} Securities and Exchange Board of India, \textit{Framework for
+assurance or assessment of ESG disclosures for the value chain}, Circular
+SEBI/HO/CFD/CFD-PoD-1/P/CIR/2025/42, 28 March 2025.
+\url{https://www.sebi.gov.in/legal/circulars/mar-2025/}
+
+\bibitem{eu_cbam} European Commission, \textit{Carbon Border Adjustment
+Mechanism}.
+\url{https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en}
+
+\bibitem{beeesco} Bureau of Energy Efficiency, \textit{Designated Consumers and
+Empanelled Energy Service Companies}. \url{https://beeindia.gov.in/escos.php}
+\end{thebibliography}
+
+\end{document}

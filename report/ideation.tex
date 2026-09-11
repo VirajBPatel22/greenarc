@@ -1,0 +1,1021 @@
+% ============================================================
+%  HackOut'26 — Ideation Round Report
+%  Theme: Circular Carbon Ecosystem
+%  PS: Industrial Emission Leak-Point Detector & Circular
+%      Alternative Recommender
+% ============================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper, margin=0.95in, top=1.05in, bottom=1.05in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds, calc,
+                decorations.pathreplacing, patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{graphicx}
+\usepackage{float}
+\floatplacement{table}{H}
+\floatplacement{figure}{H}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage[colorlinks=true, linkcolor=deepnavy, urlcolor=altteal,
+            citecolor=deepnavy, linktoc=all]{hyperref}
+
+% ---------- palette (house style) ----------
+\definecolor{deepnavy}{RGB}{20,40,80}
+\definecolor{theoryblue}{RGB}{0,74,140}
+\definecolor{altteal}{RGB}{0,110,115}
+\definecolor{warnred}{RGB}{150,20,20}
+\definecolor{plaingreen}{RGB}{20,110,60}
+\definecolor{deepergold}{RGB}{140,95,10}
+\definecolor{vivapurple}{RGB}{95,40,130}
+\definecolor{softgrey}{RGB}{245,246,248}
+\definecolor{linegrey}{RGB}{214,218,224}
+\definecolor{brandblue}{RGB}{45,113,247}
+\definecolor{leakred}{RGB}{223,28,65}
+\definecolor{leakamber}{RGB}{255,190,76}
+\definecolor{leakgreen}{RGB}{64,196,170}
+
+\captionsetup{font=small, labelfont={bf,color=deepnavy}, skip=5pt,
+              justification=centering, width=0.92\textwidth}
+\setstretch{1.07}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+
+\titleformat{\section}{\large\bfseries\color{deepnavy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{deepnavy}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.6em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{deepnavy}\textsc{HackOut'26 — Ideation Report}}
+\fancyhead[R]{\small\color{deepnavy}\textsc{Circular Carbon Ecosystem}}
+\fancyfoot[C]{\small\thepage}
+
+% ---------- box system ----------
+\newtcolorbox{keybox}[1][]{enhanced, breakable,
+  colback=theoryblue!4, colframe=theoryblue!55, boxrule=0.6pt, arc=3pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt, #1}
+
+\newtcolorbox{diffbox}[1][]{enhanced, breakable, blanker,
+  borderline west={2.2pt}{0pt}{vivapurple!75},
+  left=12pt, right=0pt, top=5pt, bottom=5pt,
+  before upper={\noindent{\small\bfseries\color{vivapurple}%
+    WHAT SEPARATES THIS FROM THE OBVIOUS SOLUTION}\par\smallskip}, #1}
+
+\newtcolorbox{evidencebox}[1][]{enhanced, breakable,
+  colback=plaingreen!4, colframe=plaingreen!50, boxrule=0.6pt, arc=3pt,
+  title=Evidence, fonttitle=\bfseries\small,
+  coltitle=white, colbacktitle=plaingreen!70,
+  left=9pt, right=9pt, top=5pt, bottom=5pt, #1}
+
+\newtcolorbox{riskbox}[1][]{enhanced, breakable,
+  colback=warnred!4, colframe=warnred!55, boxrule=0.6pt, arc=3pt,
+  title=Honest limitation, fonttitle=\bfseries\small,
+  coltitle=white, colbacktitle=warnred!68,
+  left=9pt, right=9pt, top=5pt, bottom=5pt, #1}
+
+\newcommand{\co}{\ensuremath{\mathrm{CO_2}}}
+\newcommand{\cotwoe}{\ensuremath{\mathrm{tCO_2e}}}
+\newcommand{\rs}{\ensuremath{\rupee}}
+\newcommand{\INR}{\textrm{Rs.}}
+
+% tikz shared styles
+\tikzset{
+  blk/.style={rectangle, rounded corners=3pt, draw=deepnavy!55, fill=white,
+              align=center, font=\footnotesize, inner sep=5pt, minimum height=8mm},
+  accent/.style={blk, fill=theoryblue!8, draw=theoryblue!60},
+  hot/.style={blk, fill=leakred!12, draw=leakred!65},
+  good/.style={blk, fill=leakgreen!18, draw=leakgreen!70},
+  band/.style={rectangle, rounded corners=5pt, draw=linegrey, fill=softgrey},
+  ar/.style={-{Stealth[length=2.4mm]}, draw=deepnavy!65, line width=0.6pt},
+  arl/.style={-{Stealth[length=2.4mm]}, draw=vivapurple!75, line width=0.9pt},
+  lbl/.style={font=\scriptsize\itshape, text=deepnavy!75}
+}
+
+% ======== FILL THESE IN ========
+\newcommand{\teamname}{[TEAM NAME]}
+\newcommand{\memberlist}{[Member 1] \quad\textbullet\quad [Member 2] \quad\textbullet\quad [Member 3]}
+\newcommand{\institution}{[Institution]}
+% ===============================
+
+\begin{document}
+
+% ============================ TITLE ============================
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+
+{\small\color{altteal}\textsc{HackOut'26 \quad\textbullet\quad Ideation Round}}\\[0.35cm]
+{\small\color{deepnavy}\textsc{Theme: Circular Carbon Ecosystem}}
+
+\vspace{1.6cm}
+{\color{linegrey}\rule{0.82\textwidth}{0.8pt}}
+\vspace{0.9cm}
+
+{\Huge\bfseries\color{deepnavy} Finding the Leak\par}
+\vspace{0.5cm}
+{\large\color{deepnavy}A diagnostic instrument for small-industry carbon\par}
+
+\vspace{0.9cm}
+{\color{linegrey}\rule{0.82\textwidth}{0.8pt}}
+\vspace{1.1cm}
+
+{\normalsize\itshape Problem Statement\par}
+\vspace{0.2cm}
+{\large\color{theoryblue} Industrial Emission Leak-Point Detector\\ \& Circular Alternative Recommender\par}
+
+\vspace{2.2cm}
+{\large\bfseries \teamname\par}
+\vspace{0.35cm}
+{\normalsize \memberlist \par}
+\vspace{0.25cm}
+{\small \institution\par}
+
+\vfill
+\begin{minipage}{0.86\textwidth}
+\small\color{deepnavy!85}
+\textbf{In one sentence.} A small factory uploads twelve months of energy
+bills and lists what it runs, buys and throws away; the system reconciles those
+two pictures, names the places where energy and material are escaping, and
+returns a ranked set of circular fixes — each one priced, each one carrying the
+published source that justifies it.
+\end{minipage}
+\vspace{1.2cm}
+\end{titlepage}
+
+% ============================ TOC ============================
+{\small\tableofcontents}
+\newpage
+
+% ============================================================
+\section{The problem, stated plainly}
+% ============================================================
+
+A factory owner in an industrial estate knows two things for certain. The
+electricity bill is large, and it grows. What the owner does \emph{not} know is
+which machine is responsible.
+
+That is not carelessness. It is arithmetic. A mid-sized unit may run forty
+motors, three boilers, a compressor bank and a furnace off a single meter. The
+bill reports one number for all of it. Nothing in the building tells the owner
+that the compressor is the problem and the furnace is fine.
+
+So the owner does the rational thing, which is nothing.
+
+\begin{evidencebox}
+A primary survey of 429 enterprises across 11 industrial clusters in 8 Indian
+states found that only \textbf{56\% monitor or record their energy use at all},
+only \textbf{35\%} had commissioned an energy audit in the previous three years,
+and only \textbf{45\%} were aware of efficiency technologies relevant to their
+own sector. Of those aware of a measure, only \textbf{48\%} adopted it.\,\cite{ceew}
+\end{evidencebox}
+
+Read the first of those numbers again, because the entire design of this system
+follows from it. \textbf{Nearly half of these factories do not measure anything.}
+Any tool that begins by assuming a sensor network has already excluded most of
+the people it claims to serve.
+
+The cluster-level literature says the same thing in blunter language. Studies of
+ceramic units record that there is ``no practice to measure the excess air.''
+Textile processing surveys find steam traps leaking or their bypass valves simply
+left open. Engineering clusters report compressed-air leakage above 20\% as
+routine, against a good-practice norm below 5\%, with only 10--30\% of a
+compressor's input energy reaching the point of use at
+all.\,\cite{sameeksha_morbi,sameeksha_surat,teri_rajkot}
+
+\begin{keybox}
+\textbf{The gap is measurement, not motivation.} These owners are not indifferent
+to a lakh of rupees leaving the building every month. They cannot see where the
+door is open.
+\end{keybox}
+
+\subsection{Why this is getting urgent rather than staying annoying}
+
+Three pressures are arriving at once, and none of them are optional.
+
+\textbf{Buyers are asking.} Large listed companies in India report under the
+Business Responsibility and Sustainability Report framework, and their assurance
+obligations broaden each year.\,\cite{sebi2025} Those obligations travel down the
+supply chain as questionnaires. A tier-two supplier who cannot answer loses the
+order to one who can.
+
+\textbf{Exports are being priced.} The European Union's Carbon Border Adjustment
+Mechanism entered its definitive phase on 1 January 2026 for iron and steel,
+aluminium, cement, fertilisers, electricity and hydrogen.\,\cite{eu_cbam} Where an
+exporter cannot supply verified installation-level emissions, default values
+apply — and those defaults carry a deliberate penalty mark-up that rises year on
+year. Reported figures put default-based costs at roughly three to four times the
+cost of verified actuals.
+
+\textbf{Money is available and unclaimed.} National and state schemes will pay a
+large share of both the audit and the equipment. They are conditional on a
+demonstrated saving threshold, and on paperwork that a small unit has no idea how
+to produce.\,\cite{adeetie,gujmsme,sidbi}
+
+\begin{diffbox}
+Most tools in this space sell \emph{compliance}. For this user that is factually
+wrong. A typical MSME is not a designated consumer, is not an obligated entity
+under the national carbon market, and is explicitly excluded from supply-chain
+disclosure thresholds. Nothing legally compels them. We therefore sell the two
+things that actually move: \textbf{an order they are about to lose}, and
+\textbf{a subsidy they are about to leave unclaimed}.
+\end{diffbox}
+
+% ============================================================
+\section{Reading the problem statement carefully}
+% ============================================================
+
+The brief asks for a tool where a business inputs process data — energy source,
+materials, waste streams — after which the system identifies top emission sources
+and recommends specific circular interventions with estimated cost and \co{}
+savings.
+
+Four words in that sentence do most of the work, and each one is a design
+decision that most implementations skip.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+\textbf{Word} & \textbf{The easy reading} & \textbf{What we build instead} \\
+\midrule
+\textit{inputs} &
+A form the user fills in. &
+Three doors: type it, describe it in conversation, or upload the bill. The bill is
+the only auditable one, so it is the default. \\
+\addlinespace
+\textit{top} &
+Sort emissions descending. &
+Top relative to \emph{what}? We rank against a sector benchmark and against the
+plant's own energy balance, not against itself. \\
+\addlinespace
+\textit{circular} &
+``Use less energy.'' &
+Material substitution, closed loops and recovered streams. Efficiency is a
+subset, not a synonym. \\
+\addlinespace
+\textit{specific} &
+A list of generic tips. &
+A named change, a quantity, a rupee figure, a payback period, and the published
+clause that supports it. \\
+\bottomrule
+\end{tabular}
+\caption{Four load-bearing words in the problem statement, and the reading we adopt.}
+\end{table}
+
+\subsection{What we will not do}
+
+We are not building a monitoring dashboard. The temptation is strong — telemetry
+looks impressive and fills screens — but a system that leads with live sensor
+gauges is answering a different question, for a factory that already has
+instruments. That factory is not the user described in the brief.
+
+We are not building a chatbot with a carbon skin. Conversation is an input
+method here, never the product.
+
+% ============================================================
+\section{The core idea: four kinds of leak}
+% ============================================================
+
+The phrase ``leak-point'' is the most useful word in the problem statement,
+because it implies a \emph{location}. A pie chart of emissions tells a factory
+owner what fraction is electricity. It does not tell them where to stand with a
+spanner.
+
+We define a leak rigorously, in four kinds.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[accent, text width=6.2cm, minimum height=15mm] (a)
+  {\textbf{1. Direct leak}\\[1pt]\scriptsize A unit emits out of proportion to what it produces.\\
+   \scriptsize\itshape Absolute hotspot.};
+\node[accent, text width=6.2cm, minimum height=15mm, right=6mm of a] (b)
+  {\textbf{2. Efficiency leak}\\[1pt]\scriptsize Specific energy consumption sits above the sector benchmark.\\
+   \scriptsize\itshape Gap to good practice.};
+\node[accent, text width=6.2cm, minimum height=15mm, below=6mm of a] (c)
+  {\textbf{3. Circularity leak}\\[1pt]\scriptsize A stream goes to landfill, drain or flare when a recovery route exists.\\
+   \scriptsize\itshape Value thrown away.};
+\node[hot, text width=6.2cm, minimum height=15mm, below=6mm of b] (d)
+  {\textbf{4. Closure leak}\\[1pt]\scriptsize The bill is larger than everything we can account for.\\
+   \scriptsize\itshape Energy we cannot even name.};
+\begin{scope}[on background layer]
+\node[band, fit=(a)(b)(c)(d), inner sep=6pt] {};
+\end{scope}
+\end{tikzpicture}
+\caption{The leak taxonomy. The first three are found in most serious energy
+studies. The fourth is the one we build the system around.}
+\end{figure}
+
+\subsection{The fourth kind is the interesting one}
+
+Take every asset the factory has told us about. Multiply nameplate rating by
+operating hours by load factor. Add them up. That is what the plant
+\emph{should} be drawing.
+
+Now open the electricity bill. That is what the plant \emph{is} drawing.
+
+\[
+\Delta_{\text{closure}} \;=\; E_{\text{billed}} \;-\; \sum_{i \in \text{assets}} P_i \cdot h_i \cdot \lambda_i
+\]
+
+The difference is not noise. It is a real, physical quantity of energy that the
+factory is paying for and cannot account for. In practice it is idle-running
+equipment, loads nobody remembers installing, or machines performing far below
+their rated efficiency.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1]
+% axis
+\draw[linegrey, line width=0.8pt] (0,0) -- (11,0);
+% computed bar
+\fill[theoryblue!60, draw=theoryblue!85] (0.9,0) rectangle (4.0,3.4);
+\node[font=\scriptsize\bfseries, text=white] at (2.45,1.7) {61{,}000 kWh};
+\node[font=\scriptsize, text=deepnavy, align=center] at (2.45,-0.55)
+  {Computed from\\assets we know};
+% billed bar
+\fill[deepnavy!55, draw=deepnavy!80] (6.0,0) rectangle (9.1,4.13);
+\fill[leakred!45, draw=leakred!70] (6.0,3.4) rectangle (9.1,4.13);
+\node[font=\scriptsize\bfseries, text=white] at (7.55,1.7) {74{,}000 kWh};
+\node[font=\scriptsize, text=deepnavy, align=center] at (7.55,-0.55)
+  {Actually billed};
+% gap callout
+\draw[decorate, decoration={brace, amplitude=5pt}, leakred!80, line width=0.8pt]
+  (9.25,4.13) -- (9.25,3.4);
+\node[font=\scriptsize\bfseries, text=leakred, align=left, anchor=west]
+  at (9.55,3.78) {13{,}000 kWh\\\scriptsize unaccounted (18\%)};
+\draw[ar, dashed, draw=leakred!70] (4.15,3.4) -- (5.9,3.4);
+\end{tikzpicture}
+\caption{Balance closure. The shortfall between what the equipment list can
+explain and what the meter charged for is itself a finding — and it is produced
+from a bill and an inventory, with no instrumentation whatsoever.}
+\end{figure}
+
+\begin{diffbox}
+This is how a practising energy auditor reasons, and it is the one diagnostic
+that \emph{improves} when the factory has no sensors, because the unexplained
+share is exactly what sensors would otherwise have revealed. It turns our
+hardest constraint into our sharpest instrument.
+\end{diffbox}
+
+% ============================================================
+\section{How a user actually moves through the system}
+% ============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[blk, text width=2.35cm] (m1) {\textbf{Onboard}\\\scriptsize sector, district, size};
+\node[accent, text width=2.35cm, right=5mm of m1] (m2) {\textbf{Inventory}\\\scriptsize equipment, materials, waste};
+\node[accent, text width=2.35cm, right=5mm of m2] (m3) {\textbf{Asset register}\\\scriptsize specs \& confidence};
+\node[accent, text width=2.35cm, right=5mm of m3] (m4) {\textbf{Flow builder}\\\scriptsize streams between units};
+\node[hot, text width=2.35cm, below=9mm of m4] (m5) {\textbf{Diagnosis}\\\scriptsize leaks, SEC, closure};
+\node[blk, text width=2.35cm, left=5mm of m5] (m6) {\textbf{Compliance}\\\scriptsize standing \& subsidies};
+\node[good, text width=2.35cm, left=5mm of m6] (m7) {\textbf{Advisor}\\\scriptsize costed circular fixes};
+\node[blk, text width=2.35cm, left=5mm of m7] (m8) {\textbf{Report}\\\scriptsize audit-grade PDF};
+\node[blk, text width=5.1cm, below=9mm of m7] (m9) {\textbf{Next bill arrives} \scriptsize — predicted vs. actual, and the model corrects itself};
+
+\draw[ar] (m1)--(m2); \draw[ar] (m2)--(m3); \draw[ar] (m3)--(m4);
+\draw[ar] (m4)--(m5); \draw[ar] (m5)--(m6); \draw[ar] (m6)--(m7); \draw[ar] (m7)--(m8);
+\draw[ar] (m8.south) |- (m9.west);
+\draw[arl] (m9.east) -| node[lbl, pos=0.25, above] {learning loop} (m5.south);
+
+\node[lbl, above=1mm of m2.north west, anchor=south west] {CAPTURE};
+\node[lbl, below=1mm of m5.south east, anchor=north east] {DIAGNOSE};
+\end{tikzpicture}
+\caption{The journey. Capture, diagnose, decide, comply — then close the loop
+when the next bill arrives.}
+\end{figure}
+
+Three details in that diagram matter more than the boxes.
+
+\textbf{Inventory captures three things, not one.} Equipment is the obvious one.
+But the brief asks for materials and waste streams too, and they are where
+circularity actually lives. A recommendation to switch from virgin to recycled
+feedstock is impossible if intake never asked what the factory buys.
+
+\textbf{The edges of the flow graph carry quantities.} If they were decorative,
+the flow builder would be a drawing tool. Because each edge carries a kind, a
+quantity and a unit, we can close the energy balance branch by branch rather than
+only for the plant as a whole.
+
+\textbf{The loop closes.} Most tools end at the recommendation. Ours waits for
+next month's bill, compares predicted saving against measured saving, and shows
+the user the difference. A system that reports its own error is a system that can
+be trusted with the next decision.
+
+% ============================================================
+\section{Turning a leak into a costed decision}
+% ============================================================
+
+Identifying a hotspot is the easy half. The brief asks for \emph{specific
+circular interventions with estimated cost and \co{} savings}, which is a much
+higher bar. Every recommendation we emit passes through the same eight stages.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=3.2mm]
+\node[blk, text width=1.75cm] (s1) {\scriptsize\textbf{1 Filter}\\\scriptsize is it even possible here?};
+\node[blk, text width=1.75cm, right=of s1] (s2) {\scriptsize\textbf{2 Quantify}\\\scriptsize physics $\rightarrow$ \cotwoe};
+\node[blk, text width=1.75cm, right=of s2] (s3) {\scriptsize\textbf{3 Constrain}\\\scriptsize technical ceiling};
+\node[blk, text width=1.75cm, right=of s3] (s4) {\scriptsize\textbf{4 Cost}\\\scriptsize capex, payback};
+\node[blk, text width=1.75cm, below=7mm of s4] (s5) {\scriptsize\textbf{5 Rank}\\\scriptsize by abatement cost};
+\node[good, text width=1.75cm, left=of s5] (s6) {\scriptsize\textbf{6 Bundle}\\\scriptsize clear the savings threshold};
+\node[accent, text width=1.75cm, left=of s6] (s7) {\scriptsize\textbf{7 Cite}\\\scriptsize retrieve the source};
+\node[blk, text width=1.75cm, left=of s7] (s8) {\scriptsize\textbf{8 Narrate}\\\scriptsize write around the facts};
+\draw[ar] (s1)--(s2);\draw[ar] (s2)--(s3);\draw[ar] (s3)--(s4);
+\draw[ar] (s4)--(s5);\draw[ar] (s5)--(s6);\draw[ar] (s6)--(s7);\draw[ar] (s7)--(s8);
+\end{tikzpicture}
+\caption{The recommendation pipeline. The same eight stages run for an equipment
+change, a material substitution and a waste-recovery route.}
+\end{figure}
+
+\subsection{Stage 3 is the one that earns trust}
+
+It is easy to say ``use recycled aluminium.'' It is useless, because the foundry
+manager immediately asks how much, and whether the castings will still pass
+specification.
+
+So the system does not say that. It says: up to a defined share of recycled
+content is achievable for this class of casting, above which alloy impurity
+limits bind — and here is the standard that sets the limit. That is the sentence
+a consultant would write, and it is the difference between a suggestion and
+advice.
+
+\subsection{Materials: substitute, reduce, re-source}
+
+Every material the factory buys is mapped to a class, and each class carries
+substitution routes with an emission factor at both ends, a technical ceiling, a
+price differential and a list of binding constraints.
+
+\[
+\text{\co{} saved} = q \times s \times \bigl(\mathrm{EF}_{\text{from}} - \mathrm{EF}_{\text{to}}\bigr)
+\qquad
+\Delta_{\INR} = q \times s \times \bigl(p_{\text{to}} - p_{\text{from}}\bigr)
+\]
+
+where $q$ is annual quantity and $s$ the achievable substitution share. The
+useful property here is that $\Delta_{\INR}$ is frequently \emph{negative}:
+secondary material is often cheaper than primary. Those interventions save money
+and carbon simultaneously, which is a very different conversation from asking a
+business to spend.
+
+\subsection{Waste: climb the hierarchy}
+
+Waste streams are routed by their properties, not their names. A heat stream at
+$150$--$400^\circ$C is a candidate for an economiser, an air pre-heater, an
+absorption chiller or an organic Rankine cycle. Below $150^\circ$C the realistic
+routes are feedwater and process-water pre-heating. Clean metal scrap goes to
+in-house remelt. Wet organics go to digestion.
+
+Saving has two components, and the second is usually far larger than the first:
+
+\[
+\text{\co{} saved} \;=\; \underbrace{\text{avoided disposal}}_{\text{small}}
+\;+\; \underbrace{\text{displaced primary input}}_{\text{large}}
+\]
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm]
+% before
+\node[blk, text width=1.9cm] (mi1) {\scriptsize Material\\ in};
+\node[blk, text width=1.9cm, right=of mi1] (pr1) {\scriptsize Process};
+\node[hot, text width=1.9cm, right=of pr1] (wa1) {\scriptsize Waste\\$\rightarrow$ landfill};
+\draw[ar] (mi1)--(pr1); \draw[ar] (pr1)--(wa1);
+\node[lbl, above=1.5mm of pr1] {BEFORE};
+
+% after
+\node[good, text width=1.9cm, below=13mm of mi1] (mi2) {\scriptsize Material in\\\scriptsize\textbf{reduced}};
+\node[blk, text width=1.9cm, right=of mi2] (pr2) {\scriptsize Process};
+\node[good, text width=1.9cm, right=of pr2] (wa2) {\scriptsize Waste\\$\rightarrow$ recovered};
+\draw[ar] (mi2)--(pr2); \draw[ar] (pr2)--(wa2);
+\draw[arl] (wa2.south) .. controls +(0,-0.9) and +(0,-0.9) .. node[lbl, below] {closed loop} (mi2.south);
+\node[lbl, above=1.5mm of pr2] {AFTER};
+\end{tikzpicture}
+\caption{A recovered waste stream is a purchased input avoided. When the user
+accepts such an intervention, the plant diagram literally draws the returning
+edge — the loop closes on screen.}
+\end{figure}
+
+\subsection{Ranking: the marginal abatement cost curve}
+
+Ranking by tonnes alone is the wrong instinct, because it buries the cheap wins
+beneath the large ones. We rank by cost of abatement, which is the standard tool
+of the profession and which produces an immediately legible picture.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=13.2cm, height=5.6cm,
+  ybar stacked, bar width=1.05cm,
+  xlabel={\footnotesize cumulative abatement (\cotwoe{} per year)},
+  ylabel={\footnotesize \INR{} per \cotwoe{}},
+  xmin=0, xmax=8, ymin=-3600, ymax=4200,
+  xtick=\empty,
+  ytick={-3000,-1500,0,1500,3000},
+  yticklabel style={font=\scriptsize},
+  ylabel style={font=\scriptsize},
+  xlabel style={font=\scriptsize},
+  axis lines=left,
+  grid=major, grid style={linegrey, dashed},
+  clip=false
+]
+\addplot+[ybar, fill=leakgreen!70, draw=plaingreen!80] coordinates
+  {(0.6,-2900) (1.8,-2100) (3.0,-1200) (4.2,-400)};
+\addplot+[ybar, fill=leakamber!75, draw=deepergold!80] coordinates
+  {(5.4,900) (6.6,2100)};
+\addplot+[ybar, fill=leakred!55, draw=leakred!80] coordinates
+  {(7.5,3600)};
+\draw[deepnavy!70, line width=0.7pt] (axis cs:0,0) -- (axis cs:8,0);
+\node[font=\scriptsize\itshape, text=plaingreen!90!black, anchor=west, align=left]
+  at (axis cs:4.75,-2100) {below the line:\\these measures\\pay for themselves};
+\draw[plaingreen!70, line width=0.5pt, -{Stealth[length=2mm]}]
+  (axis cs:4.7,-2100) -- (axis cs:4.35,-1500);
+\end{axis}
+\end{tikzpicture}
+\caption{A marginal abatement cost curve. Bars below the axis have negative cost:
+they reduce emissions \emph{and} the electricity bill. The headline we show the
+user is not tonnes — it is the value of the free abatement they are currently
+leaving on the table.}
+\end{figure}
+
+\subsection{Stage 6: bundling to a threshold}
+
+Indian support schemes for small industry share a common structural feature.
+They do not reward a gesture; they reward a demonstrated saving, typically
+expressed as a minimum percentage reduction, and they ask for an audit-derived
+project report before releasing funds.\,\cite{adeetie,gujmsme}
+
+So the recommender does not simply list measures. It \emph{bundles} them —
+greedily selecting from the cheapest end of the curve until the combined saving
+clears the threshold — and then reports whether the bundle qualifies.
+
+\begin{diffbox}
+A list of good ideas is not a decision. A bundle that clears a named funding
+threshold, accompanied by the project report that scheme requires, is a decision
+someone can sign. We treat the paperwork as part of the product, not as an
+afterthought.
+\end{diffbox}
+
+% ============================================================
+\section{Why the numbers deserve belief}
+% ============================================================
+
+Any system of this kind faces one honest question: where did these figures come
+from? We answer it in three ways.
+
+\subsection{Every value declares its own provenance}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}l l l >{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\textbf{Tier} & \textbf{Source} & \textbf{Band} & \textbf{How it appears to the user} \\
+\midrule
+Documented & bill, invoice, nameplate & $\pm5\%$   & ``From your July bill'' \\
+Derived    & computed from documented inputs & $\pm15\%$ & ``Estimated — tap to refine'' \\
+Assumed    & sector default & wide & ``Assumed — please confirm'' \\
+Measured   & live meter & $\pm2\%$ & \textbf{``Not connected''} \\
+\bottomrule
+\end{tabular}
+\caption{The confidence ladder. The badge sits on the number itself, never in a footnote.}
+\end{table}
+
+The fourth row is deliberate. We show the measured tier as an
+\emph{unfilled slot} — visible, explained, and honestly empty:
+\textit{currently estimated from nameplate; connect a meter to narrow this
+from $\pm15\%$ to $\pm2\%$}.
+
+\begin{diffbox}
+We do not hide the missing instruments. We design for their absence and show the
+user precisely what a meter would buy them. This mirrors how established
+greenhouse-gas accounting already works, where a declared value must state
+whether it is actual or default — and it converts our weakest point into a
+visible demonstration of rigour.
+\end{diffbox}
+
+A recommendation inherits the confidence of the weakest input it depends on. If a
+proposal rests on an assumed load factor, the card says so. The report carries a
+register of every assumption used, its value and its source.
+
+\subsection{Ordering survives error that magnitude does not}
+
+This is worth stating precisely, because it is the strongest defence the method
+has. Suppose every emission factor we use is systematically wrong by twenty
+percent in the same direction. Absolute tonnages shift. The \emph{ranking} of
+leaks does not.
+
+Since the ranking is what determines which repair happens first, the system
+remains decision-useful under exactly the kind of error it is most likely to
+suffer. We therefore claim correct ordering and a stated confidence band — never
+two-decimal precision.
+
+\subsection{Claims are bound to published sources}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[accent, text width=2.9cm] (c) {\scriptsize\textbf{Structured claim}\\\scriptsize from the engine\\\scriptsize(intervention, sector, ceiling)};
+\node[blk, text width=2.9cm, right=7mm of c] (r) {\scriptsize\textbf{Filtered retrieval}\\\scriptsize metadata first,\\\scriptsize then keyword + vector};
+\node[blk, text width=2.9cm, right=7mm of r] (v) {\scriptsize\textbf{Verification}\\\scriptsize supports / contradicts /\\\scriptsize not addressed};
+\node[good, text width=2.9cm, right=7mm of v] (o1) {\scriptsize\textbf{Cited}\\\scriptsize clause attached};
+\node[hot, text width=2.9cm, below=6mm of o1] (o2) {\scriptsize\textbf{Flagged}\\\scriptsize ``no supporting source''};
+\draw[ar] (c)--(r); \draw[ar] (r)--(v); \draw[ar] (v)--(o1);
+\draw[ar] (v.south) |- (o2.west);
+\end{tikzpicture}
+\caption{Evidence binding. The query is never a typed question — it is a claim
+the engine has already computed, going to look for its own justification.}
+\end{figure}
+
+Two properties follow, and both are unusual.
+
+First, because the query is machine-generated rather than typed, it carries
+structure — sector, process, jurisdiction, claim type — so retrieval can filter
+on metadata before it ever reaches semantic matching. Documents are split at
+clause boundaries rather than fixed token windows, so every retrieved unit is
+something a reader can actually cite.
+
+Second, and more importantly, the verification stage is allowed to fail. If no
+retrieved passage supports the claim, the recommendation is still shown — marked
+plainly as an engineering estimate with no published source behind it.
+
+\begin{diffbox}
+A system that can say ``I found nothing to support this'' is more trustworthy
+than one that always produces a confident-looking citation. We would rather ship
+a visible gap than an invisible fabrication.
+\end{diffbox}
+
+% ============================================================
+\section{Architecture}
+% ============================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+% client
+\node[blk, text width=2.6cm] (fe1) {\scriptsize Flow builder};
+\node[blk, text width=2.6cm, right=4mm of fe1] (fe2) {\scriptsize Plant diagram};
+\node[blk, text width=2.6cm, right=4mm of fe2] (fe3) {\scriptsize Advisor \& MACC};
+\node[blk, text width=2.6cm, right=4mm of fe3] (fe4) {\scriptsize Report viewer};
+\begin{scope}[on background layer]
+\node[band, fit=(fe1)(fe4), inner sep=7pt] (client) {};
+\end{scope}
+\node[lbl, anchor=west] at ([xshift=2pt,yshift=0pt]client.north west) {CLIENT — React};
+
+% gateway
+\node[accent, text width=11.6cm, below=7mm of client] (gw)
+  {\scriptsize\textbf{API gateway} — authentication, sessions, persistence, file intake};
+\node[lbl, anchor=west] at ([xshift=2pt]gw.north west) {};
+
+% engine
+\node[blk, text width=2.6cm, below=7mm of gw.south west, anchor=north west] (e1) {\scriptsize Units \& factors};
+\node[hot, text width=2.6cm, right=4mm of e1] (e2) {\scriptsize Balance closure};
+\node[blk, text width=2.6cm, right=4mm of e2] (e3) {\scriptsize Leak scoring};
+\node[good, text width=2.6cm, right=4mm of e3] (e4) {\scriptsize Recommender \& MACC};
+\begin{scope}[on background layer]
+\node[band, fit=(e1)(e4), inner sep=7pt] (engine) {};
+\end{scope}
+\node[lbl, anchor=west] at ([xshift=2pt]engine.north west) {ENGINE — pure domain layer, no I/O};
+
+% adapters
+\node[blk, text width=2.6cm, below=7mm of engine.south west, anchor=north west] (a1) {\scriptsize Document OCR};
+\node[blk, text width=2.6cm, right=4mm of a1] (a2) {\scriptsize Evidence retrieval};
+\node[blk, text width=2.6cm, right=4mm of a2] (a3) {\scriptsize Language model};
+\node[blk, text width=2.6cm, right=4mm of a3] (a4) {\scriptsize Document store};
+\begin{scope}[on background layer]
+\node[band, fit=(a1)(a4), inner sep=7pt] (ad) {};
+\end{scope}
+\node[lbl, anchor=west] at ([xshift=2pt]ad.north west) {ADAPTERS — replaceable, behind interfaces};
+
+\draw[ar] (client)--(gw); \draw[ar] (gw)--(engine); \draw[ar] (engine)--(ad);
+\end{tikzpicture}
+\caption{High-level design. The engine is a pure computational layer with no
+knowledge of the web framework, the database or the language model. Everything
+that touches the outside world sits behind an interface.}
+\end{figure}
+
+That separation is not decoration. It buys four concrete things:
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=3pt]
+\item The entire physics layer is unit-testable in milliseconds, offline.
+\item If the interface fails, the engine can still be demonstrated from a command line.
+\item Swapping one language-model provider for another — including a locally hosted one — changes exactly one file.
+\item The published formulas, their tests and their citations become a browsable page inside the product.
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{7.9cm}@{}}
+\toprule
+\textbf{Layer} & \textbf{Choice} & \textbf{Reason} \\
+\midrule
+Interface   & React            & Component library and design system already established \\
+Engine      & Python, typed schemas & The work is physics, extraction and ranking; strict schemas enforce unit discipline \\
+Gateway     & Node             & Authentication and session handling already proven \\
+Storage     & Document database & The process graph is genuinely a nested document; keyword and vector retrieval live in the same store \\
+Retrieval   & Hybrid, rank-fused & Regulatory text needs exact-term matching as much as semantic similarity \\
+\bottomrule
+\end{tabular}
+\caption{Technology choices and the reasoning behind each.}
+\end{table}
+
+\subsection{One engineering decision worth calling out}
+
+The catalogue of interventions is finite, and so is the list of sectors. Their
+product is a few hundred claim combinations. We therefore bind every claim to its
+evidence \emph{ahead of time} and cache the result.
+
+At use time, attaching a citation is a lookup rather than a network call. This
+removes latency, removes a dependency, and removes an entire class of failure
+from the critical path. The live retrieval path still exists, for claims outside
+the precomputed set, and runs the same code.
+
+% ============================================================
+\section{Interface}
+% ============================================================
+
+The system's hardest interface problem is that a factory is a \emph{place}. A
+bar chart cannot express ``the compressor in bay two.'' So the plant diagram is
+not a visualisation bolted onto the product — it is the primary surface, and
+every leak, intervention and citation is reachable by selecting a node on it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/ui-plant.png}
+\caption{Design reference for the plant view. Units are placed on a floor plan
+and joined by flow paths; in our system the path width encodes stream quantity
+and the colour encodes leak severity, and accepting a recovery measure draws the
+returning edge. \textmd{\textit{This is a design reference prepared in Figma to establish
+layout and visual language. It is not a screenshot of the built system and the
+metrics shown are placeholders.}}}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/ui-optimize.png}
+\caption{Design reference for the intervention card: a before-and-after score, the
+specific measures proposed, and a quantified impact panel. In our system the
+panel reports avoided \cotwoe{}, annual rupees saved and payback period, with the
+supporting source attached to each claim and an indicator of whether the bundle
+clears the funding threshold. \textmd{\textit{Design reference prepared in Figma; not the
+built system.}}}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{figs/ui-dashboard.png}
+\caption{Design reference for the facility overview. Every headline figure in our
+build resolves to one of three units — tonnes of \co{} equivalent, rupees, or
+percentage against benchmark — and carries a provenance badge.
+\textmd{\textit{Design reference prepared in Figma; not the built system.}}}
+\end{figure}
+
+% ============================================================
+\section{What makes this different, and how it scales}
+% ============================================================
+
+The differences have been argued in place throughout this document rather than
+collected at the end, because each one is a consequence of a design decision
+rather than a feature added afterwards. In summary:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{9.0cm}@{}}
+\toprule
+\textbf{The usual approach} & \textbf{Ours} \\
+\midrule
+Emissions typed in by the user & Computed from documents, and reconciled against the meter \\
+Ranking against itself & Ranking against a sector benchmark and an energy balance \\
+Assumes instrumentation & Designed for its absence; shows what a meter would add \\
+Generic efficiency tips & Bundled measures that clear a named funding threshold \\
+Model-generated advice & Advice bound to a published clause, or visibly flagged as unsupported \\
+Ends at the recommendation & Compares prediction against the following month's bill \\
+\bottomrule
+\end{tabular}
+\caption{Design contrasts.}
+\end{table}
+
+\subsection{Scale}
+
+Scaling here is less about servers than about arithmetic. Publicly funded
+walk-through audits are rationed — a fixed number of units per year, each one
+visited by a human consultant who surveys twelve months of bills and derives a
+specific energy consumption figure by hand.\,\cite{geda_wtea}
+
+That is precisely the procedure this system automates. The scale argument is
+therefore simple and financial: the same expert covers many more units, and the
+subsidised visit is spent on the units that screening has already shown to need
+it.
+
+Three axes follow naturally:
+
+\begin{enumerate}[leftmargin=1.4em, itemsep=3pt, topsep=3pt]
+\item \textbf{More sectors.} Benchmarks are data, not code. A new sector is a new
+row in a table, not a new release.
+\item \textbf{More units per expert.} A consultant view listing many facilities is
+a small interface change once the data model is multi-tenant from the start.
+\item \textbf{Upward aggregation.} Because every assessment carries a district and
+a sector, plant-level findings roll up into cluster and district views without
+any additional instrumentation.
+\end{enumerate}
+
+Technically, the load profile is undemanding: assessments are computed on
+submission, not continuously, so the engine parallelises trivially and the
+expensive retrieval work is precomputed. The stateless engine sits behind a
+balancer as a matter of routine rather than as an architectural challenge.
+
+% ============================================================
+\section{Alignment with the problem statement}
+% ============================================================
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{8.7cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Where it is met} \\
+\midrule
+Inputs process data: energy source, materials, waste streams &
+Intake captures all three as first-class objects, by typing, conversation or document upload (\S4) \\
+\addlinespace
+Identifies top emission sources &
+Four-part leak taxonomy, ranked against benchmark and energy balance (\S3) \\
+\addlinespace
+Recommends specific circular interventions &
+Substitution, reduction, re-sourcing, and the waste-recovery hierarchy (\S5) \\
+\addlinespace
+With estimated cost and \co{} savings &
+Per-measure abatement, capital cost, payback, and the abatement cost curve (\S5) \\
+\addlinespace
+Users: SMEs, operators, consultants, regulators &
+Facility view, unit view, multi-facility consultant view, shareable read-only report \\
+\addlinespace
+Impact: makes emissions visible and actionable &
+The plant diagram makes location legible; the curve makes sequence obvious \\
+\addlinespace
+Impact: drives circular practice through costed recommendations &
+Bundling to a funding threshold converts advice into a signable project \\
+\addlinespace
+Impact: supports compliance with emerging regulation &
+Inventory, assumption register and export-grade reporting (\S6) \\
+\bottomrule
+\end{tabular}
+\caption{Requirement coverage.}
+\end{table}
+
+% ============================================================
+\section{Risks we are taking seriously}
+% ============================================================
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{9.7cm}@{}}
+\toprule
+\textbf{Risk} & \textbf{Response} \\
+\midrule
+Emission factors carry real uncertainty &
+Versioned and cited factor set; confidence band shown on every figure; ordering claimed rather than magnitude \\
+\addlinespace
+Data entry is the reason tools like this fail &
+Three intake routes, sector templates that pre-populate a plausible plant, and document extraction as the default path \\
+\addlinespace
+Unit confusion between kWh, cubic metres, tonnes and currency scales &
+A single unit registry; all internal values held in SI; conversion only at display; formula-level tests \\
+\addlinespace
+A recommendation that is quantitatively right but practically impossible &
+Explicit technical ceilings and binding constraints at stage three; no measure is shown without them \\
+\addlinespace
+Over-reliance on a generative component &
+The model narrates numbers it did not produce and cites sources it did not write; unsupported claims are flagged \\
+\bottomrule
+\end{tabular}
+\caption{Principal risks and mitigations.}
+\end{table}
+
+\begin{riskbox}
+We should be candid about two boundaries. First, the emission factors and sector
+benchmarks in a prototype are drawn from published literature rather than from
+measurement at the specific site, so the outputs are planning-grade, not
+certification-grade. Second, until a meter is connected, the unaccounted share we
+detect tells the operator that energy is unexplained — it narrows the search, but
+it does not by itself name the machine. Both limitations are stated inside the
+product, not only in this document.
+\end{riskbox}
+
+% ============================================================
+\section{Execution}
+% ============================================================
+
+The team is three people. The work divides cleanly along the architecture, and
+the shared contract between them is the process-graph schema, written first and
+frozen.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\toprule
+\textbf{Role} & \textbf{Owns} & \textbf{Signature deliverable} \\
+\midrule
+Engine   & Units, factors, closure, leak scoring, recommender, cost curve &
+A published page of every formula with its citation, its worked example and its passing test \\
+\addlinespace
+Interface & Flow builder, plant diagram, dashboard, advisor &
+A single control that walks the plant from present state through accepted measures \\
+\addlinespace
+Evidence \& reporting & Document extraction, retrieval, verification, report generation &
+A report in which every number resolves to its source \\
+\bottomrule
+\end{tabular}
+\caption{Division of work and the artefact each member is accountable for.}
+\end{table}
+
+Sequencing is deliberately unromantic: schema first, deployment on the first day
+rather than the last, the engine tested before it is wired to anything, and the
+three demonstration surfaces — plant diagram, intervention card, sourced report —
+completed before any optional feature is begun.
+
+% ============================================================
+\section{Closing}
+% ============================================================
+
+The factory owner we began with is not waiting for a better dashboard. They are
+waiting for someone to walk in, point at one machine, and say: that one, it is
+costing you four lakh a year, here is the fix, it pays for itself in fourteen
+months, and here is the form that covers a quarter of the cost.
+
+Today that person is a consultant, there are not enough of them, and the visit is
+rationed. What we are building is not a replacement for that expert. It is the
+instrument that lets the expert — or, for the first time, the owner alone — find
+the leak before anyone drives to the site.
+
+\begin{keybox}
+\textbf{The claim in one line.} From a shoebox of bills to a costed, sourced,
+fundable decarbonisation plan — without installing a single sensor.
+\end{keybox}
+
+% ============================================================
+\begin{thebibliography}{99}
+\small
+\bibitem{ceew} Council on Energy, Environment and Water. \textit{Factors
+Influencing the Uptake of Energy Efficiency Initiatives by Indian MSMEs.}
+\url{https://www.ceew.in/publications/factors-influencing-uptake-energy-efficiency-initiatives-indian-msmes}
+
+\bibitem{sameeksha_morbi} Bureau of Energy Efficiency / SAMEEEKSHA.
+\textit{Cluster Profile: Morbi Ceramic Cluster.}
+\url{https://www.sameeeksha.org/pdf/clusterprofile/Morbi_Ceramic_Cluster.pdf}
+
+\bibitem{sameeksha_surat} Bureau of Energy Efficiency / SAMEEEKSHA.
+\textit{Energy Efficiency Manual: Surat Textile Cluster.}
+\url{https://www.sameeeksha.org/pdf/dpr/Surat_Textile.pdf}
+
+\bibitem{teri_rajkot} The Energy and Resources Institute / SAMEEEKSHA.
+\textit{Cluster Profile: Rajkot Foundries, Gujarat.}
+\url{https://sameeeksha.org/pdf/clusterprofile/Rajkot_Foundries_Gujarat.pdf}
+
+\bibitem{sidbi} Small Industries Development Bank of India.
+\textit{Cluster Profile Report: Ankleshwar Chemical Cluster}; \textit{Green Finance
+Schemes.}
+\url{https://www.sidbi.in/green-finance}
+
+\bibitem{adeetie} Ministry of Power, Government of India / Bureau of Energy
+Efficiency. \textit{Assistance in Deploying Energy Efficient Technologies in
+Industries and Establishments (ADEETIE) — Operational Guidelines.}
+\url{https://www.pib.gov.in/PressReleasePage.aspx?PRID=2144822}
+
+\bibitem{gujmsme} Industries and Mines Department, Government of Gujarat.
+\textit{Aatmanirbhar Gujarat Scheme for Assistance to MSMEs — Assistance for
+Saving in Consumption of Energy and Water.}
+\url{https://msmec.gujarat.gov.in/posts?id=76}
+
+\bibitem{geda_wtea} Gujarat Energy Development Agency.
+\textit{Scheme for Walk-Through Energy Audit.}
+\url{https://geda.gujarat.gov.in/}
+
+\bibitem{sebi2025} Securities and Exchange Board of India. \textit{Framework for
+assurance or assessment of ESG disclosures for the value chain}, Circular
+SEBI/HO/CFD/CFD-PoD-1/P/CIR/2025/42, 28 March 2025.
+\url{https://www.sebi.gov.in/legal/circulars/mar-2025/}
+
+\bibitem{eu_cbam} European Commission. \textit{Carbon Border Adjustment
+Mechanism.}
+\url{https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en}
+
+\bibitem{beeesco} Bureau of Energy Efficiency. \textit{Empanelled Energy Service
+Companies and the Designated Consumer framework.}
+\url{https://beeindia.gov.in/escos.php}
+\end{thebibliography}
+
+\end{document}
