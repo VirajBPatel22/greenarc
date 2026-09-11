@@ -1,10 +1,12 @@
+/* @import must precede all other rules or the browser discards it. */
+@import "./tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import "./tokens.css";
-
 @layer base {
+  :root { color-scheme: light; }
   * { @apply border-border; }
   body {
     @apply bg-background text-foreground font-sans antialiased;

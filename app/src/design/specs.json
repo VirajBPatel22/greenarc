@@ -1,0 +1,1437 @@
+{
+  "_source": "Figma component page, extracted by tools/extract_specs.py",
+  "_note": "Measured values. Do not hand-edit; re-run the tool instead.",
+  "button": {
+    "primary/small/default": {
+      "variant": {
+        "type": "Primary",
+        "size": "Small",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 36,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 8.0,
+      "strokeWidth": 1.5,
+      "fill": "linear-gradient(180deg, #2B6BE2 0%, #5589E8 100%)",
+      "stroke": "linear-gradient(180deg, #5589E8 0%, #2B6BE2 100%)",
+      "text": {
+        "family": "Inter",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/small/default": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Small",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #565657 0%, #2C2C2D 100%)",
+      "stroke": "linear-gradient(180deg, #ABABAB 0%, #1B1B22 100%)",
+      "shadows": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 1.0,
+          "y": 1.0,
+          "blur": 1.0,
+          "spread": 1.0,
+          "color": "#808081"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 2.0,
+          "blur": 4.0,
+          "spread": 0,
+          "color": "#000000/0.04"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 0.0,
+          "blur": 1.0,
+          "spread": 0,
+          "color": "#000000/0.01"
+        }
+      ],
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/small/default": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Small",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "stroke": "linear-gradient(180deg, #80A6EE 0%, #2B6BE2 100%)",
+      "shadows": [
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 2.0,
+          "blur": 4.0,
+          "spread": 0,
+          "color": "#000000/0.04"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 0.0,
+          "blur": 1.0,
+          "spread": 0,
+          "color": "#000000/0.01"
+        }
+      ],
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#2B6BE2"
+      }
+    },
+    "ghost/small/default": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Small",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#000000"
+      }
+    },
+    "primary/medium/default": {
+      "variant": {
+        "type": "Primary",
+        "size": "Medium",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 44,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.5,
+      "fill": "linear-gradient(180deg, #2B6BE2 0%, #5589E8 100%)",
+      "stroke": "linear-gradient(180deg, #5589E8 0%, #2B6BE2 100%)",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 20.0,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/medium/default": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Medium",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #565657 0%, #2C2C2D 100%)",
+      "stroke": "linear-gradient(180deg, #ABABAB 0%, #1B1B22 100%)",
+      "shadows": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 1.0,
+          "y": 1.0,
+          "blur": 1.0,
+          "spread": 1.0,
+          "color": "#808081"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 2.0,
+          "blur": 4.0,
+          "spread": 0,
+          "color": "#000000/0.04"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 0.0,
+          "blur": 1.0,
+          "spread": 0,
+          "color": "#000000/0.01"
+        }
+      ],
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/medium/default": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Medium",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "stroke": "linear-gradient(180deg, #80A6EE 0%, #2B6BE2 100%)",
+      "shadows": [
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 2.0,
+          "blur": 4.0,
+          "spread": 0,
+          "color": "#000000/0.04"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 0.0,
+          "blur": 1.0,
+          "spread": 0,
+          "color": "#000000/0.01"
+        }
+      ],
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#2B6BE2"
+      }
+    },
+    "ghost/medium/default": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Medium",
+        "state": "Default"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#000000"
+      }
+    },
+    "primary/big/default": {
+      "variant": {
+        "type": "Primary",
+        "size": "Big",
+        "state": "Default"
+      },
+      "width": 158,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.5,
+      "fill": "linear-gradient(180deg, #2B6BE2 0%, #5589E8 100%)",
+      "stroke": "linear-gradient(180deg, #5589E8 0%, #2B6BE2 100%)",
+      "text": {
+        "family": "Inter",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": -0.32,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/big/default": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Big",
+        "state": "Default"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #565657 0%, #2C2C2D 100%)",
+      "stroke": "linear-gradient(180deg, #ABABAB 0%, #1B1B22 100%)",
+      "shadows": [
+        {
+          "type": "INNER_SHADOW",
+          "x": 1.0,
+          "y": 1.0,
+          "blur": 1.0,
+          "spread": 1.0,
+          "color": "#808081"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 2.0,
+          "blur": 4.0,
+          "spread": 0,
+          "color": "#000000/0.04"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 0.0,
+          "blur": 1.0,
+          "spread": 0,
+          "color": "#000000/0.01"
+        }
+      ],
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/big/default": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Big",
+        "state": "Default"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "stroke": "linear-gradient(180deg, #80A6EE 0%, #2B6BE2 100%)",
+      "shadows": [
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 2.0,
+          "blur": 4.0,
+          "spread": 0,
+          "color": "#000000/0.04"
+        },
+        {
+          "type": "DROP_SHADOW",
+          "x": 0.0,
+          "y": 0.0,
+          "blur": 1.0,
+          "spread": 0,
+          "color": "#000000/0.01"
+        }
+      ],
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#2B6BE2"
+      }
+    },
+    "ghost/big/default": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Big",
+        "state": "Default"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#000000"
+      }
+    },
+    "primary/small/hover": {
+      "variant": {
+        "type": "Primary",
+        "size": "Small",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #80A6EE 0%, #5589E8 100%)",
+      "stroke": "linear-gradient(180deg, #AAC4F3 0%, #0147CF 100%)",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/small/hover": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Small",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #808081 0%, #565657 100%)",
+      "stroke": "linear-gradient(180deg, #ABABAB 0%, #1B1B22 100%)",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/small/hover": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Small",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#2B6BE2",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "ghost/small/hover": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Small",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#F4F7FF",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#2B6BE2"
+      }
+    },
+    "primary/medium/hover": {
+      "variant": {
+        "type": "Primary",
+        "size": "Medium",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 44,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #80A6EE 0%, #5589E8 100%)",
+      "stroke": "linear-gradient(180deg, #AAC4F3 0%, #0147CF 100%)",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 20.0,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/medium/hover": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Medium",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #808081 0%, #565657 100%)",
+      "stroke": "linear-gradient(180deg, #ABABAB 0%, #1B1B22 100%)",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/medium/hover": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Medium",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#2B6BE2",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "ghost/medium/hover": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Medium",
+        "state": "Hover"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#F4F7FF",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#2B6BE2"
+      }
+    },
+    "primary/big/hover": {
+      "variant": {
+        "type": "Primary",
+        "size": "Big",
+        "state": "Hover"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #80A6EE 0%, #5589E8 100%)",
+      "stroke": "linear-gradient(180deg, #AAC4F3 0%, #0147CF 100%)",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/big/hover": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Big",
+        "state": "Hover"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "linear-gradient(180deg, #808081 0%, #565657 100%)",
+      "stroke": "linear-gradient(180deg, #ABABAB 0%, #1B1B22 100%)",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/big/hover": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Big",
+        "state": "Hover"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#2B6BE2",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "ghost/big/hover": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Big",
+        "state": "Hover"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#F4F7FF",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#2B6BE2"
+      }
+    },
+    "primary/small/pressed": {
+      "variant": {
+        "type": "Primary",
+        "size": "Small",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#000000",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/small/pressed": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Small",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#808081",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/small/pressed": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Small",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#5589E8",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "ghost/small/pressed": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Small",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#2B6BE2",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "primary/medium/pressed": {
+      "variant": {
+        "type": "Primary",
+        "size": "Medium",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 44,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#000000",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 20.0,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/medium/pressed": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Medium",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#808081",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/medium/pressed": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Medium",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#5589E8",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "ghost/medium/pressed": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Medium",
+        "state": "Pressed"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#2B6BE2",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "primary/big/pressed": {
+      "variant": {
+        "type": "Primary",
+        "size": "Big",
+        "state": "Pressed"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#000000",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "secondary/big/pressed": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Big",
+        "state": "Pressed"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#808081",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "stroke/big/pressed": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Big",
+        "state": "Pressed"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#5589E8",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "ghost/big/pressed": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Big",
+        "state": "Pressed"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#2B6BE2",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#FFFFFF"
+      }
+    },
+    "primary/small/disabled": {
+      "variant": {
+        "type": "Primary",
+        "size": "Small",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "secondary/small/disabled": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Small",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "stroke/small/disabled": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Small",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "ghost/small/disabled": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Small",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 42,
+      "paddingTop": 10.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 10.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "primary/medium/disabled": {
+      "variant": {
+        "type": "Primary",
+        "size": "Medium",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 44,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 20.0,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "secondary/medium/disabled": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Medium",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "stroke/medium/disabled": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Medium",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "ghost/medium/disabled": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Medium",
+        "state": "Disabled"
+      },
+      "width": 137,
+      "height": 46,
+      "paddingTop": 12.0,
+      "paddingRight": 16.0,
+      "paddingBottom": 12.0,
+      "paddingLeft": 16.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 14.0,
+        "lineHeight": 21.7,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "primary/big/disabled": {
+      "variant": {
+        "type": "Primary",
+        "size": "Big",
+        "state": "Disabled"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "secondary/big/disabled": {
+      "variant": {
+        "type": "Secondary",
+        "size": "Big",
+        "state": "Disabled"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "stroke/big/disabled": {
+      "variant": {
+        "type": "Stroke",
+        "size": "Big",
+        "state": "Disabled"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    },
+    "ghost/big/disabled": {
+      "variant": {
+        "type": "Ghost",
+        "size": "Big",
+        "state": "Disabled"
+      },
+      "width": 160,
+      "height": 54,
+      "paddingTop": 14.0,
+      "paddingRight": 24.0,
+      "paddingBottom": 14.0,
+      "paddingLeft": 24.0,
+      "gap": 12.0,
+      "radius": 12.0,
+      "strokeWidth": 1.0,
+      "fill": "#ECEFF3",
+      "text": {
+        "family": "Manrope",
+        "weight": 500,
+        "size": 16.0,
+        "lineHeight": 25.6,
+        "tracking": 0.0,
+        "color": "#818898"
+      }
+    }
+  },
+  "form_input": {
+    "Header": {
+      "width": 2528,
+      "height": 282,
+      "paddingRight": 155.0,
+      "paddingLeft": 155.0,
+      "gap": 10.0,
+      "strokeWidth": 1.0,
+      "fill": "#212121",
+      "text": {
+        "family": "Plus Jakarta Sans",
+        "weight": 600,
+        "size": 72.0,
+        "lineHeight": 90.0,
+        "tracking": -1.44,
+        "color": "#FFFFFF"
+      }
+    },
+    "Frame 5": {
+      "width": 111,
+      "height": 111,
+      "radius": 52.94826889038086,
+      "strokeWidth": 0.17664724588394165,
+      "fill": "#FFFFFF"
+    },
+    "Footer": {
+      "width": 2528,
+      "height": 365,
+      "paddingTop": 80.0,
+      "paddingRight": 80.0,
+      "paddingBottom": 24.0,
+      "paddingLeft": 80.0,
+      "gap": 32.0,
+      "strokeWidth": 1.0,
+      "fill": "#212121",
+      "text": {
+        "family": "Poppins",
+        "weight": 400,
+        "size": 16.0,
+        "lineHeight": 24.0,
+        "tracking": 0.0,
+        "color": "#D9D9D9"
+      }
+    }
+  },
+  "surfaces": {
+    "Header": {
+      "width": 3200,
+      "height": 282,
+      "paddingRight": 155.0,
+      "paddingLeft": 155.0,
+      "gap": 10.0,
+      "strokeWidth": 1.0,
+      "fill": "#212121",
+      "text": {
+        "family": "Plus Jakarta Sans",
+        "weight": 600,
+        "size": 72.0,
+        "lineHeight": 90.0,
+        "tracking": -1.44,
+        "color": "#FFFFFF"
+      }
+    },
+    "Frame 5": {
+      "width": 111,
+      "height": 111,
+      "radius": 52.94826889038086,
+      "strokeWidth": 0.17664724588394165,
+      "fill": "#FFFFFF"
+    },
+    "Footer": {
+      "width": 3200,
+      "height": 365,
+      "paddingTop": 80.0,
+      "paddingRight": 80.0,
+      "paddingBottom": 24.0,
+      "paddingLeft": 80.0,
+      "gap": 32.0,
+      "strokeWidth": 1.0,
+      "fill": "#212121",
+      "text": {
+        "family": "Poppins",
+        "weight": 400,
+        "size": 16.0,
+        "lineHeight": 24.0,
+        "tracking": 0.0,
+        "color": "#D9D9D9"
+      }
+    }
+  }
+}
