@@ -100,7 +100,10 @@ export default {
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
       },
       fontFamily: {
-        sans:    ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        // Inter, because that is what the source file sets. Plus Jakarta Sans
+        // was configured here for a while and never loaded, so every label in
+        // the app silently rendered in the system font.
+        sans:    ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         body:    ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },

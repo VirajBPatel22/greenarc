@@ -1,96 +1,165 @@
-import { PanelLeft } from "lucide-react";
+import { SidebarSimple, Sparkle } from "@phosphor-icons/react";
 import { NavLink } from "react-router-dom";
 
 import { cn } from "@/lib/utils";
-import { NAV } from "./nav";
+import { KIT_NAV, NAV, type NavItem, type NavSection } from "./nav";
 
 /**
- * Reproduced from the Figma sidebar: 261 wide, inner frames inset 12,
- * nav block at y=16, upgrade card at y=576 (236x180), trailing section at
- * y=776. Item rows are 44 tall with a 3px active rail.
+ * Reproduced from Figma node `20165:42879` ("sidebar"), read property by
+ * property rather than estimated from a render. Every number below is in the
+ * file; none of it is a judgement call.
+ *
+ * ```
+ * aside          261x1024  #FFFFFF   column gap 20  padding 16/12/20/12
+ *   Frame 14     237x540             column gap 32
+ *     heading    237x36              row, space-between, centre
+ *       logo     127x36              icon box 42x36 (py 6) + label
+ *       toggle    24x24              SidebarSimple
+ *     nav        237x472             column gap 24
+ *       section  237x…               column gap 12
+ *         label  237x26              Inter 400 16/26  #6F6F6F
+ *         rows   237x…               column gap 12
+ *   card         236x180  r12        1px #DFE1E7, padding 12, column gap 12
+ *   others       237x122             column gap 12
+ * ```
+ *
+ * Row: `237 x h`, row layout, gap 8, padding 8/12, centred. Radius `0 8 8 0` —
+ * square on the left, because the active state is a 3px `#2B6BE2` rail drawn
+ * *inside* the box. Drawn as an overlay rather than a `border-left`, so the
+ * label does not shift 3px when a row becomes active.
+ *
+ * Type throughout is Inter: 500 18/25 for the wordmark, 400 16/26 for a section
+ * label, 400 14/22 for a row. The active row is 400 too — it is marked by fill
+ * and rail, not by weight.
  */
-export function Sidebar() {
-  const [main, trailing] = [NAV.slice(0, 3), NAV.slice(3)];
+export function Sidebar({
+  labels = "greenarc",
+  activePath,
+}: {
+  labels?: "greenarc" | "kit";
+  /** Forces a row active regardless of the route, for the comparison page. */
+  activePath?: string;
+}) {
+  const sections = labels === "kit" ? KIT_NAV : NAV;
+  const [overview, facility, reports, others] = sections;
 
   return (
-    <aside className="flex w-[261px] shrink-0 flex-col bg-white px-3 pb-4 pt-4">
-      <div className="mb-6 flex items-center justify-between px-3">
-        <div className="flex items-center gap-2">
-          <img src="/mark.svg" alt="" className="size-[26px]" />
-          <span className="text-[18px] font-bold tracking-tight text-[#0D0D12]">
-            GreenArc
-          </span>
-        </div>
-        <PanelLeft className="size-[18px] text-[#A4ACB9]" strokeWidth={1.8} />
+    <aside
+      className="flex h-[1024px] w-[261px] shrink-0 flex-col gap-5 bg-white pb-5 pl-3 pr-3 pt-4 font-sans"
+    >
+      {/* Frame 14 — heading and the three upper sections, column gap 32 */}
+      <div className="flex flex-col gap-8">
+        <header className="flex h-9 items-center justify-between">
+          <div className="flex items-center">
+            {/* Icon box is 42x36 with 6px of vertical padding; mark is 38x24. */}
+            <span className="flex h-9 w-[42px] items-center justify-center">
+              <img src="/mark.svg" alt="" className="h-6 w-[38px] object-contain" />
+            </span>
+            <span className="text-[18px] font-medium leading-[25px] text-black">
+              GreenArc
+            </span>
+          </div>
+          <SidebarSimple size={24} className="text-black" />
+        </header>
+
+        <nav className="flex flex-col gap-6">
+          <Section section={overview} activePath={activePath} />
+          <Section section={facility} activePath={activePath} />
+          <Section section={reports} activePath={activePath} />
+        </nav>
       </div>
 
-      <nav className="flex flex-col gap-5">
-        {main.map((section) => (
-          <Section key={section.heading} section={section} />
-        ))}
-      </nav>
+      <UpgradeCard />
 
-      {/* Upgrade card: 236x180, radius 16, 1px border, white */}
-      <div className="mt-6 rounded-2xl border border-[#DFE1E7] p-4">
-        <span className="grid size-9 place-items-center rounded-[10px] bg-[#2D71F7]">
-          <svg viewBox="0 0 20 20" className="size-4 fill-white">
-            <path d="M10 1.5 12.2 7h5.8l-4.7 3.6 1.8 5.6L10 12.8 4.9 16.2l1.8-5.6L2 7h5.8L10 1.5Z" />
-          </svg>
-        </span>
-        <p className="mt-3 text-[15px] font-bold text-[#0D0D12]">Walk-through audit</p>
-        <p className="mt-1 font-body text-[11px] leading-relaxed text-[#666D80]">
-          Derived from documents. Connect a meter to narrow the bands from
-          ±15% to ±2%.
-        </p>
-        <button className="mt-3 h-9 w-full rounded-[10px] bg-[#2D71F7] text-[13px] font-semibold text-white">
-          Connect a meter
-        </button>
-      </div>
-
-      <nav className="mt-6 flex flex-col gap-5">
-        {trailing.map((section) => (
-          <Section key={section.heading} section={section} />
-        ))}
-      </nav>
+      <Section section={others} activePath={activePath} />
     </aside>
   );
 }
 
-function Section({ section }: { section: (typeof NAV)[number] }) {
+function Section({
+  section, activePath,
+}: { section: NavSection; activePath?: string }) {
   return (
-    <div>
-      <p className="mb-1 px-3 font-body text-[12px] text-[#818898]">
+    <div className="flex flex-col gap-3">
+      <p className="text-[16px] font-normal leading-[26px] text-[#6F6F6F]">
         {section.heading}
       </p>
-      {section.items.map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.to === "/"}
-          className={({ isActive }) =>
-            cn(
-              "relative flex h-11 items-center gap-3 rounded-[10px] px-3 text-[14px]",
-              isActive
-                ? "bg-[#EFF4FF] font-semibold text-[#2D71F7]"
-                : "font-medium text-[#36394A] hover:bg-[#F6F8FA]",
-              !item.ready && "text-[#A4ACB9]",
-            )
-          }
-        >
-          {({ isActive }) => (
-            <>
-              {isActive && (
-                <span className="absolute left-0 h-5 w-[3px] rounded-r-pill bg-[#2D71F7]" />
-              )}
-              <item.icon className="size-[18px]" strokeWidth={1.8} />
-              <span className="flex-1 truncate">{item.label}</span>
-              {!item.ready && (
-                <span className="font-body text-[10px] text-[#C1C7D0]">soon</span>
-              )}
-            </>
+      <div className="flex flex-col gap-3">
+        {section.items.map((item) => (
+          <Row key={item.to} item={item} forced={activePath === item.to} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Row({ item, forced }: { item: NavItem; forced?: boolean }) {
+  const Icon = item.icon;
+  return (
+    <NavLink
+      to={item.to}
+      end={item.to === "/"}
+      style={{ height: item.h }}
+      className={({ isActive }) =>
+        cn(
+          "relative flex items-center gap-2 rounded-r-lg px-3",
+          isActive || forced ? "bg-[#F6F8FA]" : "hover:bg-[#F6F8FA]/60",
+        )
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {(isActive || forced) && (
+            <span className="absolute inset-y-0 left-0 w-[3px] bg-[#2B6BE2]" />
           )}
-        </NavLink>
-      ))}
+          <Icon size={item.iconSize} className="shrink-0 text-black" />
+          <span className="truncate text-[14px] font-normal leading-[22px] text-black">
+            {item.label}
+          </span>
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+/**
+ * Figma calls this the Pro Plan card. Same box — 236x180, radius 12, 1px
+ * `#DFE1E7` — carrying what this product actually offers to upsell: the step
+ * from a derived assessment to a metered one.
+ *
+ * The button is a vertical gradient, `#2B6BE2` to `#5589E8`, with a 1px
+ * gradient border running `#80A6EE` to `#2B6BE2`. The padding box has to be
+ * painted opaque or the border gradient shows through the middle.
+ */
+function UpgradeCard() {
+  return (
+    <div className="flex h-[180px] w-[236px] flex-col gap-3 rounded-xl border border-[#DFE1E7] bg-white p-3">
+      <div className="flex flex-col gap-2">
+        <span className="flex h-8 w-8 items-center justify-center rounded-[7px] border border-[#ECEFF3] bg-[#F6F8FA]">
+          <Sparkle size={20} weight="fill" className="text-[#2B6BE2]" />
+        </span>
+        <div className="flex flex-col gap-2">
+          <p className="text-[16px] font-medium leading-[26px] tracking-[-0.32px] text-black">
+            Walk-through audit
+          </p>
+          <p className="text-[12px] font-normal leading-[19px] text-[#6F6F6F]">
+            Derived from documents. Add a meter to narrow the bands to
+            &plusmn;2%.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        className="h-8 rounded-lg border border-transparent px-4 text-[12px] font-medium leading-[19px] text-white"
+        style={{
+          backgroundImage:
+            "linear-gradient(180deg, #2B6BE2 0%, #5589E8 100%), linear-gradient(180deg, #80A6EE 0%, #2B6BE2 100%)",
+          backgroundOrigin: "padding-box, border-box",
+          backgroundClip: "padding-box, border-box",
+        }}
+      >
+        Connect a meter
+      </button>
     </div>
   );
 }

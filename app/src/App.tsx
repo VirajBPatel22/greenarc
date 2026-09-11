@@ -5,12 +5,15 @@ import Kit from "@/routes/Kit";
 import Overview from "@/routes/Overview";
 import Compare from "@/routes/Compare";
 import Placeholder from "@/routes/Placeholder";
+import SidebarCheck from "@/routes/SidebarCheck";
 
 const SOON = ["/assets", "/trend", "/plant", "/advisor", "/actions", "/report", "/settings"];
 
 export default function App() {
   return (
     <Routes>
+      {/* Component acceptance: built sidebar beside the Figma render, 1:1. */}
+      <Route path="/check/sidebar" element={<SidebarCheck />} />
       <Route element={<Shell />}>
         <Route path="/" element={<Overview />} />
         <Route path="/kit" element={<Kit />} />

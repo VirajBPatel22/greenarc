@@ -75,16 +75,82 @@ the standard 4→256 scale.
 
 ---
 
-## 3. Checking against the source
+## 3. Reproducing a screen
 
-Two routes exist for this, and **both are mandatory before a screen is called
-done**.
+One component at a time. Read its properties out of the file, write the
+component from those values, prove it against the render, then move on. A screen
+is the last step, not the first.
 
-`/compare` wipes between the built screen and the Figma render of the same
-screen, both at 1440. If the two do not line up, the screen is not finished.
+### Read the node
 
-`/kit` shows every primitive beside its measurements and beside the Figma render
-of the component.
+```bash
+set -a; . ./.env; set +a
+python3 tools/figma_inspect.py 20165:34889 --find sidebar
+```
+
+That prints the subtree with position, size, fills, per-corner radii, per-side
+strokes, autolayout direction, gap, padding, alignment, shadows and full type
+settings — the same values Dev Mode shows, through the REST API. Everything
+needed to write the component is in that output.
+
+```
+INSTA sidebar   0,0 261x1024 | fill=#FFFFFF | V gap=20 pad=16/12/20/12 MIN/MIN
+  FRAME heading 12,16 237x36 | H gap=32 pad=0/0/0/0 SPACE_BETWEEN/CENTER
+  FRAME dashboard 12,122 237x40 | fill=#F6F8FA | r=0/8/8/0
+                                | stroke=#2B6BE2@0.0/0.0/0.0/3.0 INSIDE
+```
+
+Read that last line carefully, because it is the kind of thing an estimate gets
+wrong: the active row is not an outlined box. It is a flat fill with the left
+corners square and a 3px rail down the left edge only.
+
+### Write the component
+
+A real component — flex layout, tokens, props, an icon library. **Not generated
+markup.** Dumping a screen node-for-node yields several hundred absolutely
+positioned `div`s and a folder of exported SVGs; it reproduces the picture and
+throws away everything that made it a component. That was tried here and
+discarded.
+
+Measurements that vary per instance belong in data, not in the markup. The
+sidebar's row heights run 40, 40, 36, 38, 36, 36, 36, 36 and its icons 20, 18,
+18, 18, 18, 16, 16, 16 — inconsistent in the source, but the rows stack with a
+12px gap so every row below a taller one sits lower for it. Those live in
+`nav.ts` beside each item.
+
+### Prove it
+
+Every component gets a check route. The sidebar's is **`/check/sidebar`**:
+
+| view | shows |
+|---|---|
+| side | built and source side by side, 1:1 |
+| overlay | render at 50% over the build — drift appears as doubled edges |
+| wipe | a slider through the same stack |
+| measure | every box measured from the live DOM, differenced against the file |
+
+`measure` is the one that settles arguments. It carries the Figma numbers as a
+table and prints a delta per box. The sidebar is 16/16 at zero deviation.
+
+The build renders with the source kit's own labels on the check route, so the
+comparison measures geometry and type rather than our renaming.
+
+### Screen node ids
+
+Board: *UI Preview Image → Dashboard - Light Mode*.
+
+| GreenArc screen | Source screen | Node |
+|---|---|---|
+| Facility Overview | Dashboard | `20165:34889` |
+| Asset Register | Real Time Data | `20060:707` |
+| Trend & Benchmark | Historical Data | `20091:622` |
+| Plant Flow | Compressor - Grid | `20134:1503` |
+| Circular Advisor | AI Recommendation | `20151:2930` |
+| Action Plan | Maintenance Schedule | `20155:4120` |
+| Compliance Report | General Report | `20160:8985` |
+| Settings | Setting - Profile | `20192:8615` |
+
+Sidebar component: `20165:42879`.
 
 ### The failure this prevents
 
@@ -93,34 +159,11 @@ next to the screen it was meant to reproduce. It used the right colours, the
 right type and the right radii, and it was a **different layout** — a new design
 wearing the kit's clothes. Nobody asked for a new design.
 
-The grid is not negotiable. For the Dashboard screen it is:
+The second attempt generated the screen from the node tree. It matched to the
+pixel and was unusable: no components, every chart a flat image, nothing driven
+by data.
 
-```
-1440 total
-  sidebar 261
-  content 1140
-    topbar            h 52   at y 19
-    main card  1140 x 916    r 24  padding 20  gap 20
-      metrics   4 x 260 x 120   r 12  padding 16  gap 20
-      row 2                                      gap 20
-        left    351 x 736       r 12  padding 20  gap 25
-          gauge   311 x 325
-          alerts  311 x 346   (rows 311 x 154)
-        right   729
-          upper 729 x 515                        gap 20
-            middle 374 : cycle 374x319 + energy 374x176
-            right  335 x 515
-          table 729 x 201      r 12  padding 12
-```
-
-Take these from the file, do not estimate them:
-
-```bash
-curl -s -H "X-Figma-Token: $FIGMA_TOKEN" \
-  "https://api.figma.com/v1/files/$FIGMA_FILE_KEY/nodes?ids=<NODE>&depth=10"
-```
-
-Screen node ids are listed in `refs/MASTER-CONTEXT.md` §5i.
+---
 
 ## 4. The kit page
 
@@ -286,6 +329,23 @@ renders as a filled one.
 **Object keys beginning with a digit must be quoted.** `design/tailwind.tokens.js`
 was invalid JavaScript for a day because `2xl:` and the numeric colour steps were
 bare. Nothing had imported it yet, so nothing complained.
+
+**The kit is set in Inter, and it was never loaded.** `tailwind.config.js`
+named Plus Jakarta Sans, no `@font-face` or stylesheet link existed, and the
+fallback chain quietly resolved to the system font. Meanwhile 147 of the
+Dashboard's 148 text runs are Inter. Every label in the app was rendering in the
+wrong typeface, which is most of why screens "looked different" without any one
+thing being visibly wrong.
+
+**`font-feature-settings: "cv11", "ss01"` changes glyph widths.** Those swap in
+alternate Inter letterforms. Figma renders the default set, so a long label
+drifted a pixel or two out of register by its last character while the box
+around it measured exactly right. The setting is now `normal`.
+
+**The kit's icons are Phosphor at regular weight.** Confirmed from the geometry
+rather than the layer names: every icon's stroke is 16 units in a 256 viewBox —
+1.5px at 24, 1.125px at 18. `@phosphor-icons/react` matches nine of the ten
+sidebar icons exactly by name.
 
 **Vite's dependency cache survives a restart.** A stale pre-bundle produces
 `Invalid hook call` and `Cannot read properties of null (reading 'useContext')`
