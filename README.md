@@ -159,6 +159,7 @@ flowchart TB
 > Virajkumar · 🟡 amber = intake & evidence, Neel
 
 **Full architecture and the request path:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+**Design system, components and the rules for new screens:** [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)
 
 ---
 
@@ -191,6 +192,11 @@ from all three.
 ├── refs/                  📚 reference material and per-person working notes
 │   ├── MASTER-CONTEXT.md  ⭐ the complete project brief — read this first
 │   ├── virajkumar.md      · krushna.md · neel.md
+├── app/                   React dashboard  🚧 shell + Facility Overview built
+│   ├── src/design/        specs.json extracted from Figma + specs.ts
+│   ├── src/data/          assessment.json, real engine output
+│   └── /kit               every primitive beside its Figma reference
+├── tools/                 extract_specs.py · make_fixture.py
 ├── engine/                Python domain engine  ✅ 202 tests passing
 │   ├── domain/            units · schema · balance · factors · sec
 │   │                      routes · leaks · physics · interventions · macc
@@ -219,9 +225,15 @@ cd engine && ../.venv/bin/python -m pytest
 cd report && tectonic greenarc.tex
 ```
 
-**Design tokens** — drop [`design/tokens.css`](design/tokens.css) into the
-frontend; it maps the Figma kit onto shadcn CSS variables, so existing components
-restyle without being touched.
+**Dashboard**
+
+```bash
+cd app && npm install && npm run dev      # http://localhost:5173
+```
+
+`/` is the Facility Overview, `/kit` is the component kit. Both render real
+engine output, not invented numbers. Read
+[`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) before adding a screen.
 
 ---
 

@@ -44,3 +44,26 @@ Read `refs/MASTER-CONTEXT.md` before starting.
 ## 2026-09-12 — assignment
 
 Dashboard — information architecture and restructuring, then building out the Figma screens
+
+---
+
+## Handover — shell and Facility Overview
+
+Phases 1 to 3 are on `main`. What you have:
+
+- `npm install && npm run dev` in `app/`, then `/kit` and `/`
+- **`docs/DESIGN-SYSTEM.md`** — read this first. Components, tokens, the rules
+  for a new screen, and the traps already hit.
+- `src/design/specs.json` — measured Figma values for every button variant.
+  Re-extract with `python3 tools/extract_specs.py` after a Figma change.
+- `src/data/assessment.json` — real engine output. Regenerate with
+  `./.venv/bin/python tools/make_fixture.py`.
+- `/kit` — every primitive beside its Figma render. Build a component, open the
+  page, compare. That is the acceptance test.
+
+Routes still to build are stubbed and marked *soon* in the sidebar: Asset
+Register, Trend & Benchmark, Plant Flow, Circular Advisor, Action Plan,
+Compliance Report, Settings.
+
+Plant Flow is the demo centrepiece. `@xyflow/react` is already installed, and the
+29 machine sprites are in `design/assets/`.

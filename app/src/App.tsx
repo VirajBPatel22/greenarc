@@ -1,11 +1,23 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+
+import { Shell } from "@/components/layout/Shell";
 import Kit from "@/routes/Kit";
+import Overview from "@/routes/Overview";
+import Placeholder from "@/routes/Placeholder";
+
+const SOON = ["/assets", "/trend", "/plant", "/advisor", "/actions", "/report", "/settings"];
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/kit" element={<Kit />} />
-      <Route path="*" element={<Navigate to="/kit" replace />} />
+      <Route element={<Shell />}>
+        <Route path="/" element={<Overview />} />
+        <Route path="/kit" element={<Kit />} />
+        {SOON.map((to) => (
+          <Route key={to} path={to} element={<Placeholder to={to} />} />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
     </Routes>
   );
 }

@@ -44,6 +44,18 @@ the engine is wrong or the report is — find out which before changing the test
 | SEC vs benchmark | 1,480 vs 1,150 kWh/t → 28.7% |
 | Baseline emissions | 7,894 tCO₂e (8% electricity / 92% material) |
 
+## Dashboard
+
+`app/` is the React client. Read [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)
+before touching it. The rule that matters: **no component hardcodes a dimension,
+a colour or a type setting** — every value comes from `src/design/specs.json`
+(extracted from Figma) or from the token scales. Numbers on screen come from
+`src/data/assessment.json`, which is real engine output.
+
+Only three units may appear as a headline figure: tCO₂e, rupees, or percentage
+against benchmark. Everything else is an instrument reading, and a product that
+leads with instrument readings is answering a different problem statement.
+
 ## Brand
 
 The mark is in [`design/brand/`](design/brand/): SVG master plus PNGs at 16 to
