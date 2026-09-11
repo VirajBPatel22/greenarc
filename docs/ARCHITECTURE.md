@@ -37,7 +37,7 @@ flowchart TB
         D3["balance.py"]:::green
         D4["factors.py"]:::green
         D5["sec.py"]:::green
-        D6["leaks.py"]:::blue
+        D6["leaks.py"]:::green
         D7["interventions.py"]:::blue
         D8["macc.py"]:::blue
     end
@@ -64,7 +64,7 @@ flowchart TB
     click D3 "../engine/domain/balance.py"
     click D4 "../engine/domain/factors.py"
     click D5 "../engine/domain/sec.py"
-    click D6 "../refs/krushna.md"
+    click D6 "../engine/domain/leaks.py"
     click D7 "../refs/krushna.md"
     click D8 "../refs/krushna.md"
     click A1 "../refs/neel.md"
@@ -176,9 +176,9 @@ the one that works when the plant has no instrumentation.
 flowchart LR
     subgraph L["Loss classification"]
         direction TB
-        L1["<b>L1 Direct</b><br/>emission share out of<br/>proportion to output"]:::blue
+        L1["<b>L1 Direct</b><br/>emission share out of<br/>proportion to output"]:::green
         L2["<b>L2 Efficiency</b><br/>SEC above sector<br/>benchmark"]:::green
-        L3["<b>L3 Circularity</b><br/>stream discarded despite<br/>a recovery route"]:::blue
+        L3["<b>L3 Circularity</b><br/>stream discarded despite<br/>a recovery route"]:::green
         L4["<b>L4 Closure</b><br/>billed exceeds<br/>attributable demand"]:::red
     end
     L1 --> SC["Composite score<br/>rank and present"]:::green
@@ -188,7 +188,7 @@ flowchart LR
 
     click L2 "../engine/domain/sec.py" "Built — sec.py"
     click L4 "../engine/domain/balance.py" "Built — balance.py"
-    click SC "../refs/krushna.md"
+    click SC "../engine/domain/leaks.py"
 
     classDef blue  fill:#EAF1FE,stroke:#2D71F7,color:#132649
     classDef red   fill:#FDE8EC,stroke:#DF1C41,stroke-width:2px,color:#132649

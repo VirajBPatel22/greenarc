@@ -13,7 +13,7 @@ HackOut'26 · Circular Carbon Ecosystem · **Team Foxbat**
 
 Virajkumar Patel · Krushna Parmar · Neel Prajapati
 
-[![engine](https://img.shields.io/badge/engine-83%20tests%20passing-2ea44f?style=flat-square)](engine/)
+[![engine](https://img.shields.io/badge/engine-125%20tests%20passing-2ea44f?style=flat-square)](engine/)
 [![report](https://img.shields.io/badge/ideation-39%20pages-132649?style=flat-square)](report/greenarc.pdf)
 [![brand](https://img.shields.io/badge/brand-assets-2D71F7?style=flat-square)](design/brand/)
 
@@ -129,7 +129,7 @@ flowchart TB
     click BAL "engine/domain/balance.py" "Closure detection"
     click FACT "engine/domain/factors.py" "Built — emission factors"
     click SEC "engine/domain/sec.py" "Built — SEC and benchmark gap"
-    click LEAK "refs/krushna.md" "Not built yet — Krushna"
+    click LEAK "engine/domain/leaks.py" "Built — four-class detection and ranking"
     click INTV "refs/krushna.md" "Not built yet — Krushna"
     click MACC "refs/krushna.md" "Not built yet — Krushna"
     click UP "refs/neel.md" "Neel"
@@ -149,8 +149,8 @@ flowchart TB
     classDef ev   fill:#FDF6E3,stroke:#B8860B,color:#132649
     classDef out  fill:#F6F8FA,stroke:#666D80,color:#132649
 
-    class SCHEMA,UNITS,BAL,FACT,SEC done
-    class LEAK,INTV,MACC eng
+    class SCHEMA,UNITS,BAL,FACT,SEC,LEAK done
+    class INTV,MACC eng
     class GRAPH,PLANT,ADV,FORM ui
     class RET,VER,UP,CHAT ev
     class REP,SCHEME out
@@ -192,8 +192,9 @@ from all three.
 ├── refs/                  📚 reference material and per-person working notes
 │   ├── MASTER-CONTEXT.md  ⭐ the complete project brief — read this first
 │   ├── virajkumar.md      · krushna.md · neel.md
-├── engine/                Python domain engine  ✅ 83 tests passing
+├── engine/                Python domain engine  ✅ 125 tests passing
 │   ├── domain/            units · schema · balance · factors · sec
+│   │                      routes · leaks
 │   └── tests/
 ├── report/                ideation submission (LaTeX → PDF)
 │   ├── greenarc.tex       · greenarc.pdf  (39 pages)
@@ -234,7 +235,7 @@ restyle without being touched.
 | F10 Provenance tiers | ✅ built |
 | F1 Three-path intake | pending |
 | **F4 SEC and benchmark gap** | ✅ **built** |
-| F5 Four-class loss taxonomy | pending |
+| **F5 Four-class loss taxonomy** | ✅ **built** |
 | F6 · F7 Circular interventions and ceilings | pending |
 | F8 · F9 MACC and threshold bundling | pending |
 | F12 Source-bound recommendations | pending |

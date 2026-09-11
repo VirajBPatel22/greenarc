@@ -29,13 +29,33 @@ them exactly. If one of those fails, either the engine is wrong or the report is
 | Attributable demand | 731,808 kWh |
 | Billed | 888,000 kWh |
 | Closure gap | 156,192 kWh (17.6%) |
+| SEC vs benchmark | 1,480 vs 1,150 kWh/t, gamma 28.7% |
+| Electricity / embodied | 646 / 7,248 tCO2e, an 8/92 split |
+| Baseline | 7,894 tCO2e |
+
+## Ranking
+
+`leaks.Weights` puts half the weight on magnitude. That is deliberate: an early
+version normalised all four terms and ranked a 144 tCO2e efficiency gap above a
+7,248 tCO2e material hotspot. Magnitude and benchmark gap are unbounded and so
+are min-max normalised against the facility; recoverability and actionability are
+already fractions and are used directly. `ScoredLoss.components` exposes every
+term, so any ranking can be taken apart.
 
 ## Layout
 
 ```
-domain/      units.py schema.py balance.py     <- pure, no I/O
-tests/       fixtures.py test_units.py test_balance.py
+domain/   units.py      SI registry, dimension-safe arithmetic
+          schema.py     the contract
+          balance.py    F3  energy balance closure
+          factors.py    F4  versioned, attributed emission factors
+          sec.py        F4  specific energy consumption, benchmark gap
+          routes.py     F5  waste hierarchy and property-based routing
+          leaks.py      F5  four-class detection and composite ranking
+tests/    fixtures.py + one module per domain module
 ```
+
+125 tests, all offline, under a tenth of a second.
 
 ## Run
 
