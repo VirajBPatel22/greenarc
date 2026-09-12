@@ -30,12 +30,18 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       }}
     >
       <div className="flex h-16 shrink-0 items-center border-b border-neutral-200 px-3">
-        <img src="/mark.svg" alt="" width={24} height={21} className="shrink-0" />
-        {!collapsed && (
-          <span className="ml-3 truncate text-[18px] font-medium tracking-tight text-black">
-            GreenArc
-          </span>
-        )}
+        <a
+          href={(import.meta.env.VITE_LANDING_URL as string | undefined) ?? "/"}
+          title="Back to landing page"
+          className="flex min-w-0 shrink-0 items-center gap-0 hover:opacity-75 transition-opacity"
+        >
+          <img src="/mark.svg" alt="GreenArc" width={24} height={21} className="shrink-0" />
+          {!collapsed && (
+            <span className="ml-3 truncate text-[18px] font-medium tracking-tight text-black">
+              GreenArc
+            </span>
+          )}
+        </a>
         <button
           type="button"
           onClick={onToggle}

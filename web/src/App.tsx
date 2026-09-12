@@ -5,7 +5,7 @@ import { Footer29 } from '@/components/footer';
 import Hero22 from '@/components/hero';
 import SiteHeader from '@/components/site-header';
 import MotionProvider from '@/components/ui/motion-provider';
-import { brandName, footerLinkGroups, siteNav } from '@/lib/site';
+import { brandName, footerLinkGroups, siteNav, DASHBOARD_URL } from '@/lib/site';
 
 export default function App() {
   return (
@@ -14,9 +14,9 @@ export default function App() {
         brandName={brandName}
         navLinks={siteNav}
         loginLabel="Log in"
-        loginHref="#"
-        signupLabel="Get Early Access"
-        signupHref="#get-access"
+        loginHref={DASHBOARD_URL}
+        signupLabel="Launch Dashboard"
+        signupHref={DASHBOARD_URL}
       />
 
       <main>
@@ -26,7 +26,7 @@ export default function App() {
           headingHighlight="We Find It."
           description="GreenArc identifies exactly where energy and money leak through the cracks — using only your utility bills. No sensors. No IoT. Just answers."
           primaryCtaLabel="Get Free Audit"
-          primaryCtaHref="#get-access"
+          primaryCtaHref={DASHBOARD_URL}
           secondaryCtaLabel="See How It Works"
           secondaryCtaHref="#how-it-works"
         />

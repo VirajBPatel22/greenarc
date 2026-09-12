@@ -7,6 +7,11 @@ export interface NavLink {
   href: string;
 }
 
+const DASHBOARD = (import.meta.env.VITE_DASHBOARD_URL as string | undefined) ?? '';
+
+export const DASHBOARD_URL = `${DASHBOARD}/dashboard`;
+export const PLANT_FLOW_URL = `${DASHBOARD}/plant-flow`;
+
 /** Primary navigation, shared by the header and any future menu. */
 export const siteNav: NavLink[] = [
   { label: 'How It Works', href: '#how-it-works' },
@@ -23,7 +28,7 @@ export const footerLinkGroups: FooterLinkGroup[] = [
       { label: 'How It Works', href: '#how-it-works' },
       { label: 'Features', href: '#features' },
       { label: 'Engine', href: '#features' },
-      { label: 'Get Early Access', href: '#get-access' },
+      { label: 'Launch Dashboard', href: DASHBOARD_URL },
     ],
   },
   {
