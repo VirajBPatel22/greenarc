@@ -163,7 +163,7 @@ export function Topbar() {
   ];
 
   return (
-    <header className="h-[88px] px-8 flex items-center justify-between bg-[#F4F7F9]">
+    <header className="relative z-50 h-[88px] px-8 flex items-center justify-between bg-[#F4F7F9]">
       <div>
         <h1 className="text-[22px] font-semibold text-[#132649] tracking-tight">Facility Overview</h1>
         <p className="text-[13px] text-[#666D80] mt-1">Updated from your July bill</p>
@@ -194,7 +194,11 @@ export function Topbar() {
           {/* Notification Dropdown Container */}
           <div className="relative" ref={notifRef}>
             <button 
-              onClick={() => setIsNotifOpen(!isNotifOpen)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsNotifOpen((prev) => !prev);
+                setIsProfileOpen(false); // Close other menu
+              }}
               className={cn(
                 "w-11 h-11 rounded-full bg-white border flex items-center justify-center transition-colors relative shadow-sm",
                 isNotifOpen ? "border-[#2D71F7] text-[#2D71F7] bg-blue-50/50" : "border-[#E4E7EE] text-[#666D80] hover:text-[#132649] hover:bg-gray-50"
@@ -377,7 +381,11 @@ export function Topbar() {
           {/* Profile Dropdown Container */}
           <div className="relative" ref={profileRef}>
             <button 
-              onClick={() => setIsProfileOpen(!isProfileOpen)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsProfileOpen((prev) => !prev);
+                setIsNotifOpen(false); // Close other menu
+              }}
               className={cn(
                 "w-11 h-11 rounded-full overflow-hidden border-2 shadow-sm transition-all",
                 isProfileOpen ? "border-[#2D71F7] ring-2 ring-[#2D71F7]/20" : "border-white ring-1 ring-[#E4E7EE]"
