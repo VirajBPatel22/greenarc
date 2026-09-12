@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useAssessment } from "@/api/assessment";
-import { fmtInt, fmtPct } from "@/data/assessment";
+import { fmtPct } from "@/data/assessment";
 import { useFigures } from "@/data/figures";
 
 export default function Help() {

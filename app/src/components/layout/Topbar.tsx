@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAssessment, useSource } from "@/api/assessment";
 import { useProfile } from "@/api/workspace";
-import { fmtInt, fmtT } from "@/data/assessment";
+import { fmtInt } from "@/data/assessment";
 import { clearSession, loadSession } from "@/data/session";
 import { initialsOf } from "@/data/workspace";
 import { useNotifications } from "@/data/notifications";
