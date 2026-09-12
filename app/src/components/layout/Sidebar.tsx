@@ -113,7 +113,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 transition: 'max-height 250ms ease, opacity 200ms ease',
               }}
             >
-              <span className="text-[10px] font-bold text-[#666D80]/60 uppercase tracking-widest whitespace-nowrap">
+              <span className="text-[11px] font-bold text-[#666D80]/60 uppercase tracking-widest whitespace-nowrap">
                 {group.title}
               </span>
             </div>

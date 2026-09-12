@@ -158,14 +158,14 @@ function MetricGauge({ title, subtitle, value, max, unit, color, icon: Icon }: a
               style={{ transition: 'stroke-dashoffset 1s ease-in-out' }}
             />
           </svg>
-          <div className="absolute bottom-0 left-0 w-full flex justify-between text-[10px] text-[#666D80] font-medium px-1">
+          <div className="absolute bottom-0 left-0 w-full flex justify-between text-[11px] text-[#666D80] font-medium px-1">
             <span>0</span>
             <span>{max}</span>
           </div>
         </div>
         
         <div className="flex items-baseline gap-1 relative z-10">
-          <span className="text-[24px] font-bold text-[#132649] leading-none">{value}</span>
+          <span className="text-[22px] font-bold text-[#132649] leading-none">{value}</span>
           <span className="text-[12px] text-[#666D80] font-medium">{unit}</span>
         </div>
       </div>
@@ -266,7 +266,7 @@ export default function Reports() {
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <h1 className="text-[20px] font-semibold text-[#132649] tracking-tight">{selectedUnit} - {selectedDate}</h1>
+              <h1 className="text-[18px] font-semibold text-[#132649] tracking-tight">{selectedUnit} - {selectedDate}</h1>
             </div>
           ) : (
             // General Header Controls

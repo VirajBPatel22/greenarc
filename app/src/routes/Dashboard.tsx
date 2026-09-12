@@ -10,22 +10,13 @@ export default function Dashboard() {
     <DashboardLayout>
       <KPIGrid />
       
-      {/* 3-column middle section mimicking Canva */}
-      <div className="grid grid-cols-3 gap-6 mt-6 min-h-[460px]">
-        {/* Left Column */}
-        <div className="col-span-1 h-full">
-          <SECGauge />
-        </div>
-        
-        {/* Middle Column */}
-        <div className="col-span-1 h-full">
-          <Charts />
-        </div>
-        
-        {/* Right Column */}
-        <div className="col-span-1 h-full">
-          <LeakScore />
-        </div>
+      {/* Thresholds live in index.css, on the container rather than the
+          viewport — the rail is three widths, so the same window gives three
+          different content widths. */}
+      <div className="dash-panels mt-6">
+        <SECGauge />
+        <Charts />
+        <LeakScore />
       </div>
 
       {/* Bottom Table */}

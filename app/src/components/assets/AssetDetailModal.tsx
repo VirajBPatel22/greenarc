@@ -230,7 +230,7 @@ export function AssetDetailModal({ isOpen, onClose, unitId }: AssetDetailModalPr
                       <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#2D71F7] flex items-center justify-center">
                         <Sparkles className="w-4 h-4" />
                       </div>
-                      <span className="text-[#132649] font-semibold text-[15px]">{kpi.label}</span>
+                      <span className="text-[#132649] font-semibold text-[14px]">{kpi.label}</span>
                     </div>
                     <span className="text-[#666D80]">•••</span>
                   </div>
@@ -246,7 +246,7 @@ export function AssetDetailModal({ isOpen, onClose, unitId }: AssetDetailModalPr
                     <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#2D71F7] flex items-center justify-center">
                       <BellRing className="w-4 h-4" />
                     </div>
-                    <span className="text-[#132649] font-semibold text-[15px]">Status</span>
+                    <span className="text-[#132649] font-semibold text-[14px]">Status</span>
                  </div>
                  <div className="mt-auto">
                    <div className="w-full bg-[#E3F7F2]/50 text-[#146E3C] py-2 rounded-lg font-bold text-[18px] border border-[#146E3C]/10 flex items-center justify-center tracking-wider">

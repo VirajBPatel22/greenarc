@@ -125,6 +125,24 @@ export default {
         card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
         popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
       },
+      /* The dashboard type scale. Nine steps, each with a job.
+       *
+       * Before this there were sixteen arbitrary sizes in use, including a
+       * single 8px node and fourteen at 10px — both below any legibility
+       * floor, and both a sign of sizes being picked per element instead of
+       * from a scale. Reach for a name here; do not add text-[Npx].
+       */
+      fontSize: {
+        'ui-micro':   ['11px', { lineHeight: '16px' }],  // tier badge, kbd
+        'ui-caption': ['12px', { lineHeight: '16px' }],  // sub-labels, legends
+        'ui-sm':      ['13px', { lineHeight: '18px' }],  // dense body, table cell
+        'ui':         ['14px', { lineHeight: '20px' }],  // default UI text
+        'ui-lg':      ['16px', { lineHeight: '22px' }],  // card title
+        'ui-title':   ['18px', { lineHeight: '25px' }],  // panel title
+        'ui-page':    ['22px', { lineHeight: '28px' }],  // page heading
+        'ui-metric':  ['28px', { lineHeight: '32px' }],  // KPI value
+        'ui-display': ['32px', { lineHeight: '36px' }],  // the one big number
+      },
       fontFamily: {
         // Inter, because that is what the source file sets. Plus Jakarta Sans
         // was configured here for a while and never loaded, so every label in

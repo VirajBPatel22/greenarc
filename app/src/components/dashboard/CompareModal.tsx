@@ -28,7 +28,7 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
 
             {/* Peer Benchmark */}
             <div className="flex-1 flex flex-col items-center">
-              <span className="text-[24px] font-bold text-[#666D80] leading-none mb-2">1,150</span>
+              <span className="text-[22px] font-bold text-[#666D80] leading-none mb-2">1,150</span>
               <div className="w-full h-24 bg-[#E4E7EE] rounded-t-xl" />
               <div className="mt-3 text-center">
                 <p className="text-[13px] font-semibold text-[#666D80]">Cluster Avg</p>

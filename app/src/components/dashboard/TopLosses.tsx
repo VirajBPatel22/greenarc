@@ -64,18 +64,18 @@ export function TopLosses() {
                 <p className="text-base font-bold tabular-nums text-neutral-1000">
                   {fmtT(l.t)}
                 </p>
-                <p className="font-body text-[10px] text-neutral-600">tCO₂e/yr</p>
+                <p className="font-body text-[11px] text-neutral-600">tCO₂e/yr</p>
               </div>
             </div>
 
             {/* The score is inspectable: every term is shown. */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-200 pt-2.5">
-              <span className="font-body text-[10px] font-semibold uppercase tracking-wide text-neutral-600">
+              <span className="font-body text-[11px] font-semibold uppercase tracking-wide text-neutral-600">
                 score {l.score.toFixed(3)}
               </span>
               {Object.entries(l.components).map(([k, v]) => (
                 <span key={k} className="inline-flex items-center gap-1.5">
-                  <span className="font-body text-[10px] text-neutral-600">{k}</span>
+                  <span className="font-body text-[11px] text-neutral-600">{k}</span>
                   <span className="h-1 w-10 overflow-hidden rounded-pill bg-neutral-200">
                     <span
                       className="block h-full rounded-pill bg-brand-400"

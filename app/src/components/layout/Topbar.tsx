@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { Search, Bell, Settings, Command, Check, X, Circle, Settings as SettingsIcon, User, HelpCircle, LogOut } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -105,7 +106,15 @@ const defaultItems: ActivityItem[] = [
   },
 ];
 
-export function Topbar() {
+interface TopbarProps {
+  /** Supplied only below 768, where the rail is an overlay. */
+  onOpenNav?: () => void;
+  navIcon?: LucideIcon;
+  title?: string;
+  subtitle?: string;
+}
+
+export function Topbar({ onOpenNav, navIcon: NavIcon, title, subtitle }: TopbarProps) {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
   
@@ -163,30 +172,56 @@ export function Topbar() {
   ];
 
   return (
-    <header className="relative z-50 h-[88px] px-8 flex items-center justify-between bg-[#F4F7F9]">
-      <div>
-        <h1 className="text-[22px] font-semibold text-[#132649] tracking-tight">Facility Overview</h1>
-        <p className="text-[13px] text-[#666D80] mt-1">Updated from your July bill</p>
+    <header className="relative z-50 flex min-h-[72px] items-center justify-between gap-4 bg-[#F4F7F9] px-4 py-3 sm:px-6 xl:h-[88px] xl:px-8">
+      <div className="flex min-w-0 items-center gap-3">
+        {/* Only rendered below 768, where the rail has left the layout. */}
+        {onOpenNav && NavIcon && (
+          <button
+            type="button"
+            onClick={onOpenNav}
+            aria-label="Open navigation"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E4E7EE] bg-white text-[#132649] transition-colors hover:bg-[#F6F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D71F7]/40"
+          >
+            <NavIcon className="h-[18px] w-[18px]" />
+          </button>
+        )}
+        <div className="min-w-0">
+          <h1 className="truncate text-[18px] font-semibold tracking-tight text-[#132649] xl:text-[22px]">
+            {title ?? 'Facility Overview'}
+          </h1>
+          <p className="truncate text-[13px] text-[#666D80] xl:mt-1">
+            {subtitle ?? 'Updated from your July bill'}
+          </p>
+        </div>
       </div>
 
-      <div className="flex items-center gap-6">
-        {/* Search Bar */}
-        <div className="relative group">
+      <div className="flex shrink-0 items-center gap-3 xl:gap-6">
+        {/* Search: full field on a wide screen, an icon button below lg, so it
+            never competes with the title for room. */}
+        <div className="relative group hidden lg:block">
           <Search className="w-[18px] h-[18px] text-[#666D80] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search Everything..."
-            className="w-[320px] h-11 pl-10 pr-14 bg-white border border-[#E4E7EE] rounded-xl text-[14px] text-[#132649] placeholder:text-[#666D80]/60 outline-none focus:ring-2 focus:ring-[#2D71F7]/20 focus:border-[#2D71F7] transition-all shadow-sm"
+            className="h-11 w-[240px] xl:w-[320px] pl-10 pr-14 bg-white border border-[#E4E7EE] rounded-xl text-[14px] text-[#132649] placeholder:text-[#666D80]/60 outline-none focus:ring-2 focus:ring-[#2D71F7]/20 focus:border-[#2D71F7] transition-all shadow-sm"
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
-            <kbd className="inline-flex items-center justify-center w-5 h-5 bg-[#F6F8FA] border border-[#E4E7EE] rounded text-[10px] text-[#666D80] font-sans">
+            <kbd className="inline-flex items-center justify-center w-5 h-5 bg-[#F6F8FA] border border-[#E4E7EE] rounded text-[11px] text-[#666D80] font-sans">
               <Command className="w-3 h-3" />
             </kbd>
-            <kbd className="inline-flex items-center justify-center w-5 h-5 bg-[#F6F8FA] border border-[#E4E7EE] rounded text-[10px] text-[#666D80] font-sans font-medium">
+            <kbd className="inline-flex items-center justify-center w-5 h-5 bg-[#F6F8FA] border border-[#E4E7EE] rounded text-[11px] text-[#666D80] font-sans font-medium">
               K
             </kbd>
           </div>
         </div>
+
+        <button
+          type="button"
+          aria-label="Search"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E4E7EE] bg-white text-[#132649] transition-colors hover:bg-[#F6F8FA] lg:hidden"
+        >
+          <Search className="h-[18px] w-[18px]" />
+        </button>
 
         {/* Action Icons */}
         <div className="flex items-center gap-3">
@@ -212,7 +247,7 @@ export function Topbar() {
 
             {/* Popover Panel - Watermelon UI Structure */}
             {isNotifOpen && (
-              <div className="absolute right-0 top-14 w-[420px] bg-white rounded-3xl border border-[#E4E7EE] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2">
+              <div className="absolute right-0 top-14 w-[min(420px,calc(100vw-2rem))] bg-white rounded-3xl border border-[#E4E7EE] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2">
                 {/* Header */}
                 <div className="px-5 py-4 bg-[#F9FAFB]/50 border-b border-[#E4E7EE]">
                   <div className="flex items-center justify-between mb-4">
@@ -256,7 +291,7 @@ export function Topbar() {
                         {tab.count !== undefined && tab.count > 0 && (
                           <span
                             className={cn(
-                              'flex h-4 min-w-[16px] items-center justify-center rounded-full text-[10px] font-bold px-1',
+                              'flex h-4 min-w-[16px] items-center justify-center rounded-full text-[11px] font-bold px-1',
                               activeTab === tab.id
                                 ? 'bg-white/20 text-white'
                                 : 'bg-gray-200 text-[#666D80]'
@@ -312,7 +347,7 @@ export function Topbar() {
                                   </span>
                                   <span
                                     className={cn(
-                                      'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border',
+                                      'px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border',
                                       KindColorMap[item.kind]
                                     )}
                                   >

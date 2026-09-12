@@ -66,7 +66,7 @@ export function TierBadge({ tier, className }: { tier: Tier; className?: string 
       title={TIER_LABEL[tier]}
       className={cn(
         "inline-flex items-center rounded-pill px-1.5 py-0.5",
-        "font-body text-[10px] font-semibold uppercase tracking-wide",
+        "font-body text-[11px] font-semibold uppercase tracking-wide",
         "ring-1 ring-inset", TIER_TONE[tier], className,
       )}
     >

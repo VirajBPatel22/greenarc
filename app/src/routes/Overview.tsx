@@ -75,7 +75,7 @@ function Pending() {
   return (
     <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[#DFE1E7]">
       <div className="max-w-[380px] px-6 py-10 text-center">
-        <p className="text-[15px] font-semibold leading-6 text-[#0D0D12]">
+        <p className="text-[14px] font-semibold leading-6 text-[#0D0D12]">
           The rest is still to come
         </p>
         <p className="mt-1 text-[13px] leading-5 text-[#6F6F6F]">

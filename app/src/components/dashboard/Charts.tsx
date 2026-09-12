@@ -12,7 +12,7 @@ export function Charts() {
       {/* Calendar Heatmap (Cycle Count equivalent) */}
       <div className="bg-white rounded-2xl p-6 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)] flex-1">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-[#132649] font-semibold text-[16px]">Closure Gap History</h3>
+          <h3 className="text-[#132649] font-semibold text-[16px] whitespace-nowrap">Gap History</h3>
           <div className="flex items-center gap-2">
             <select className="text-[13px] text-[#132649] border border-[#E4E7EE] rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-[#2D71F7]/20">
               <option>Weekly View</option>
@@ -76,7 +76,7 @@ export function Charts() {
       {/* Energy Consumption Bar Chart */}
       <div className="bg-white rounded-2xl p-6 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)] flex-1">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-[#132649] font-semibold text-[16px]">Attributable vs Billed Demand</h3>
+          <h3 className="text-[#132649] font-semibold text-[16px]">Attributable vs Billed</h3>
           <button 
             onClick={() => navigate('/trend')}
             className="w-8 h-8 rounded-lg border border-[#E4E7EE] flex items-center justify-center text-[#666D80] hover:text-[#132649] hover:bg-gray-50 transition-colors"

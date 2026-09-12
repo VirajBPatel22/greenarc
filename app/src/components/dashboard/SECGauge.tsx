@@ -10,7 +10,7 @@ export function SECGauge() {
     <div className="bg-white rounded-2xl p-6 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)] h-full flex flex-col">
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h3 className="text-[#132649] font-semibold text-[16px]">Specific Energy (SEC)</h3>
+          <h3 className="text-[#132649] font-semibold text-[16px]">Specific Energy</h3>
           <p className="text-[#666D80] text-[12px] mt-1">Updated from your July bill</p>
         </div>
         <div className="flex items-center gap-1.5 bg-[#E3F7F2]/50 text-[#146E3C] px-2.5 py-1 rounded-md border border-[#146E3C]/10">
@@ -29,11 +29,11 @@ export function SECGauge() {
           <path d="M 20 100 A 80 80 0 0 1 140 30" fill="none" stroke="#2D71F7" strokeWidth="12" strokeLinecap="round" />
           
           {/* Ticks and Labels (0, 500, 1000, 1500, 2000) placed OUTSIDE the arc */}
-          <text x="10" y="95" textAnchor="middle" fill="#132649" fontSize="10" fontWeight="600">0</text>
-          <text x="35" y="35" textAnchor="middle" fill="#666D80" fontSize="8">500</text>
-          <text x="100" y="12" textAnchor="middle" fill="#666D80" fontSize="8">1000</text>
-          <text x="165" y="35" textAnchor="middle" fill="#666D80" fontSize="8">1500</text>
-          <text x="190" y="95" textAnchor="middle" fill="#132649" fontSize="10" fontWeight="600">2000</text>
+          <text x="10" y="95" textAnchor="middle" fill="#132649" fontSize="11" fontWeight="600">0</text>
+          <text x="35" y="35" textAnchor="middle" fill="#666D80" fontSize="11">500</text>
+          <text x="100" y="12" textAnchor="middle" fill="#666D80" fontSize="11">1000</text>
+          <text x="165" y="35" textAnchor="middle" fill="#666D80" fontSize="11">1500</text>
+          <text x="190" y="95" textAnchor="middle" fill="#132649" fontSize="11" fontWeight="600">2000</text>
 
           {/* Needle */}
           <g transform="translate(100, 100) rotate(50)">
@@ -72,7 +72,7 @@ export function SECGauge() {
               <p className="text-[12px] text-[#666D80] leading-relaxed">
                 Your plant is operating 28.7% less efficiently than peer average. Proceed to Action Plan to view interventions.
               </p>
-              <p className="text-[10px] text-[#666D80]/60 mt-3">Updated 2 min ago</p>
+              <p className="text-[11px] text-[#666D80]/60 mt-3">Updated 2 min ago</p>
             </div>
           </div>
         </div>

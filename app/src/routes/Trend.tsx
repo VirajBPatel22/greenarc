@@ -331,7 +331,7 @@ export default function TrendBenchmark() {
             </div>
 
             <div className="flex items-baseline gap-2 my-4">
-              <span className="text-[40px] font-bold text-[#132649] leading-none">{avgValue}</span>
+              <span className="text-[32px] font-bold text-[#132649] leading-none">{avgValue}</span>
               <span className="text-[14px] text-[#666D80] font-medium">Avg {metric.unit}</span>
             </div>
 

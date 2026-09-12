@@ -82,6 +82,47 @@ reflow to cards. Verified at 320 / 375 / 414 / 768.
   badges, and any column of figures that must align (`tabular-nums`).
 - Three weights in play: 400 / 500 / 600. Scale is `--text-xs`…`--text-4xl`.
 
+## Layout — container queries, not viewport breakpoints
+
+The rail is three widths, so the same window gives the content area three
+different sizes. A viewport breakpoint that is right at 1280 with a 68px rail
+is wrong at 1280 with a 256px rail. So the dashboard grids respond to **their
+own container** (`main { container-type: inline-size }`), and the thresholds
+live in `app/src/index.css`.
+
+| rail | when |
+|---|---|
+| 256, with labels | viewport ≥ 1200 |
+| 68, icons only | 768 – 1199 |
+| out of the layout, burger opens it as an overlay | < 768 |
+
+| grid | container width | columns |
+|---|---|---|
+| KPI row | ≥ 960 / ≥ 520 / below | 4 / 2 / 1 |
+| panel row | ≥ 940 / below | 3 / 1 |
+
+**The KPI row never goes 3-up.** With four tiles, three columns orphans the
+fourth, which reads worse than two even rows. `auto-fit` with a 240px floor
+did exactly that at 1280.
+
+Verified on fresh loads at 1440 / 1280 / 1152 / 1024 / 820 / 700: no
+horizontal scroll, no wrapping heading, no wrapping figure, KPI cards never
+below 222px. They were **107px** at 820 before this, under a hardcoded
+`grid-cols-4`.
+
+## Type scale — nine steps, each with a job
+
+Registered in `tailwind.config.js` under `fontSize`. Reach for a name; do not
+add `text-[Npx]`.
+
+`ui-micro 11` · `ui-caption 12` · `ui-sm 13` · `ui 14` · `ui-lg 16` ·
+`ui-title 18` · `ui-page 22` · `ui-metric 28` · `ui-display 32`
+
+There were **sixteen** arbitrary sizes in use, including a single 8px node and
+fourteen at 10px, plus 8px SVG gauge ticks. Sizes picked per element instead of
+from a scale is the most reliable sign of a UI nobody sized on purpose. Nothing
+renders below 11px now.
+
 ## Shape and motion
 
 - Radii: card 12 · control 8 · chip 6 · surface 16 · pill full.

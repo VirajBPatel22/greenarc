@@ -64,7 +64,7 @@ export function MetricCard({
       </div>
       {valueSlot ?? (
         <p className="flex items-baseline gap-1.5">
-          <span className="text-[24px] font-bold leading-none tracking-tight text-[#0D0D12]">
+          <span className="text-[22px] font-bold leading-none tracking-tight text-[#0D0D12]">
             {value}
           </span>
           <span className="font-body text-[12px] text-[#666D80]">{unit}</span>
@@ -128,7 +128,7 @@ export function Gauge({
         const [x, y] = pt(START + (SWEEP * i) / (innerTicks.length - 1), r - 13);
         return (
           <text key={t} x={x} y={y} textAnchor="middle" dominantBaseline="middle"
-                className="fill-[#A4ACB9] font-body text-[8px]">
+                className="fill-[#A4ACB9] font-body text-[11px]">
             {t}
           </text>
         );
@@ -175,7 +175,7 @@ export function RingChart({
       </svg>
       <div className="absolute grid place-items-center">
         <p className="flex items-baseline gap-0.5">
-          <span className="text-[34px] font-bold leading-none text-[#0D0D12]">{center}</span>
+          <span className="text-[32px] font-bold leading-none text-[#0D0D12]">{center}</span>
           <span className="font-body text-[12px] text-[#666D80]">%</span>
         </p>
         <p className="font-body text-[11px] text-[#818898]">{caption}</p>
@@ -228,7 +228,7 @@ export function AlertCard({
           <p className="mt-2 border-t border-[#DFE1E7] pt-2 font-body text-[11px] leading-relaxed text-[#666D80]">
             {note}
           </p>
-          <p className="mt-1.5 font-body text-[10px] text-[#A4ACB9]">{stamp}</p>
+          <p className="mt-1.5 font-body text-[11px] text-[#A4ACB9]">{stamp}</p>
         </div>
       </div>
     </div>

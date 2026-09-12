@@ -105,7 +105,7 @@ export default function SettingsPage() {
         
         {/* Page Header */}
         <div className="mb-2">
-          <h1 className="text-[24px] font-bold text-[#132649] tracking-tight">Platform Settings</h1>
+          <h1 className="text-[22px] font-bold text-[#132649] tracking-tight">Platform Settings</h1>
           <p className="text-[14px] text-[#666D80] mt-1">Manage configurations, alerts, hardware connections, and team access.</p>
         </div>
 
@@ -289,7 +289,7 @@ export default function SettingsPage() {
                   <div className="flex justify-between items-center pt-3 border-t border-[#E4E7EE]/60 mt-auto">
                     <span className="text-[11px] text-[#666D80] font-medium">Last Sync: {conn.lastSync}</span>
                     <span className={cn(
-                      "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider",
+                      "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider",
                       conn.status === 'Online' ? "bg-[#E3F7F2] text-[#146E3C] border-[#146E3C]/20" : "bg-red-50 text-red-600 border-red-200"
                     )}>
                       <span className={cn("w-1.5 h-1.5 rounded-full", conn.status === 'Online' ? "bg-[#146E3C]" : "bg-red-500")} />
@@ -513,7 +513,7 @@ export default function SettingsPage() {
                       <span className="text-[#132649] text-[14px] font-bold">
                         {item.actor.name}
                       </span>
-                      <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border', item.colorClass)}>
+                      <span className={cn('px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border', item.colorClass)}>
                         {item.label}
                       </span>
                     </div>

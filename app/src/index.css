@@ -30,3 +30,47 @@
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Dashboard grids, on container queries rather than viewport breakpoints.
+ *
+ * Viewport breakpoints are the wrong tool here because the rail is three
+ * widths (256 / 68 / 0), so the same window gives the content area three
+ * different sizes. A `xl:grid-cols-4` that looks right at 1280 with a 68px
+ * rail is wrong at 1280 with a 256px rail.
+ *
+ * `auto-fit` was no better: with four tiles and a 240px floor it produced
+ * 3 + 1 at 1280 — an orphaned tile, which is worse than two even rows.
+ *
+ * These thresholds are the container's own width, so the rail is already
+ * accounted for, and the counts are chosen so four tiles never orphan:
+ * 4-up, 2-up, 1-up. Never 3.
+ */
+main {
+  container-type: inline-size;
+  container-name: pane;
+}
+
+.dash-kpis,
+.dash-panels {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 960 gives four tiles ~222 each, which is the practical floor for a KPI
+ * card carrying an icon, a two-line label and a 28px value. */
+@container pane (min-width: 520px) {
+  .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container pane (min-width: 960px) {
+  .dash-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Charts need more room than a KPI tile, so they stack until there is
+ * genuinely space for three. Two panels beside one reads as a mistake. */
+/* 940 is where three panels reach ~297 each, which these charts hold. At
+ * 1000 a 1280 window with the wide rail stacked them for no reason. */
+@container pane (min-width: 940px) {
+  .dash-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

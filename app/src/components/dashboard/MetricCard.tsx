@@ -87,7 +87,7 @@ export function MetricValue({
       style={{ height: METRIC.valueHeight, gap: METRIC.valueGap }}
       className="flex shrink-0 items-baseline"
     >
-      <span className="text-[24px] font-medium leading-6 tracking-[-0.01em] text-[#0D0D12]">
+      <span className="text-[22px] font-medium leading-6 tracking-[-0.01em] text-[#0D0D12]">
         {value}
       </span>
       <span className="min-w-0 flex-1 truncate text-[14px] leading-5 text-[#6F6F6F]">
