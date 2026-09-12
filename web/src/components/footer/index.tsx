@@ -3,7 +3,7 @@ import React from 'react';
 import { Button } from '@/components/base-ui/button';
 import { Input } from '@/components/base-ui/input';
 import { cn } from '@/lib/utils';
-import { footerArt } from '@/lib/tokens';
+import { footerArt, footerArtFallback } from '@/lib/tokens';
 import { motion, type Variants } from 'motion/react';
 // lucide v1 dropped brand marks, so the socials come from react-icons.
 import {
@@ -173,15 +173,19 @@ export function Footer29({
           the village is never cropped. Intrinsic size is declared to reserve
           the space before it loads; it is below the fold, so it loads late. */}
       {backgroundImage && (
-        <img
-          src={backgroundImage}
-          alt=""
-          width={6140}
-          height={1928}
-          loading="lazy"
-          decoding="async"
-          className="relative z-0 block w-full select-none"
-        />
+        <picture aria-hidden className="relative z-0 block w-full">
+          <source srcSet={backgroundImage} type="image/avif" />
+          <source srcSet={footerArtFallback} type="image/webp" />
+          <img
+            src={footerArtFallback}
+            alt=""
+            width={2048}
+            height={643}
+            loading="lazy"
+            decoding="async"
+            className="block w-full select-none"
+          />
+        </picture>
       )}
     </footer>
   );

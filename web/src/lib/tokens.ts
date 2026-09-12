@@ -8,12 +8,16 @@
 
 /** Full hero illustration. Pairs with `--surface-scene-image`. */
 export const sceneTexture = '/textures/hero-bg.avif';
+/** WebP twin: AVIF only reached Safari 16.4, and older Android cannot decode it. */
+export const sceneTextureFallback = '/textures/hero-bg.webp';
 
 /** Paper texture only, seamless tile. Pairs with `--surface-grain-image`. */
 export const grainTexture = '/textures/paper-grain.png';
 
 /** Footer illustration. Pairs with `--surface-footer-image`. */
 export const footerArt = '/textures/footer-art.avif';
+/** WebP twin of the footer art, for the same reason. */
+export const footerArtFallback = '/textures/footer-art.webp';
 
 /** Spring presets used across entrance animations. */
 export const spring = {

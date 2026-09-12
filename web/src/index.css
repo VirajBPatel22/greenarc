@@ -115,7 +115,7 @@
 
 :root {
   --surface-scene-image: url("/textures/hero-bg.avif");
-  --surface-scene-position: center;
+  --surface-scene-position: 50% 100%; /* anchor the ground line, crop the empty sky */
   --surface-scene-size: cover;
 
   --surface-grain-image: url("/textures/paper-grain.png");
@@ -194,6 +194,22 @@
     outline: 2px solid var(--color-brand-vivid);
     outline-offset: 3px;
     border-radius: var(--radius-control);
+  }
+}
+
+/* Tailwind's `min-h-svh` emits `min-height:100svh` and nothing else, so a
+   browser without `svh` support (Safari < 15.4, older Android WebViews) drops
+   the declaration entirely — the hero then has no minimum height at all and
+   its object-fit:cover image gets squeezed into whatever is left. This ships
+   the old unit first so there is always a floor. */
+@utility min-h-viewport {
+  min-height: 100vh;
+
+  /* Guarded rather than a bare second declaration: the minifier treats two
+     min-height values on one rule as redundant and deletes the first, which
+     silently removes the very fallback this exists for. */
+  @supports (min-height: 100svh) {
+    min-height: 100svh;
   }
 }
 

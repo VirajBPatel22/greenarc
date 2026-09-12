@@ -1,45 +1,48 @@
-import { motion, type Variants } from 'motion/react';
-import { sceneTexture } from '@/lib/tokens';
+import { sceneTexture, sceneTextureFallback } from '@/lib/tokens';
 
 interface TexturedSurfaceProps {
-  /** Override the shared scene for a one-off section. */
   src?: string;
-  /** Optional entrance variants, orchestrated by a parent `motion` element. */
-  variants?: Variants;
+  fallbackSrc?: string;
+  /** Classes for the layout box (the <picture>). */
   className?: string;
+  /** Classes for the image itself — fit and position. */
+  imgClassName?: string;
+  priority?: boolean;
 }
 
 /**
- * The hero illustration layer.
+ * The scene layer, served as a <picture>: AVIF first, WebP behind it.
  *
- * Drop this as the first child of any `relative isolate` section and that
- * section gets the exact same backdrop as the hero — color from
- * `--color-surface`, image from `--surface-scene-image` / `sceneTexture`.
+ * AVIF only landed in Safari 16.4 and older Android WebViews still cannot
+ * decode it. With a bare <img src="…avif"> those browsers render nothing where
+ * the hero should be, which reads as a broken or cut-off hero. The <img>'s own
+ * src is the WebP, so even a browser without <picture> gets something.
  *
- *   <section className="relative isolate overflow-hidden bg-surface">
- *     <TexturedSurface />
- *     ...
- *   </section>
- *
- * For inner pages you usually want the paper texture *without* the
- * illustration — use the `surface-grain` utility class instead. A static
- * illustration needs no component either: `surface-scene` does it in one class.
+ * Box and image are styled separately so the caller can put the art in normal
+ * flow on small screens and make it full-bleed further up — one element, one
+ * download.
  */
 export default function TexturedSurface({
   src = sceneTexture,
-  variants,
-  className = 'surface-scene-layer',
+  fallbackSrc = sceneTextureFallback,
+  className,
+  imgClassName,
+  priority = false,
 }: TexturedSurfaceProps) {
   return (
-    <motion.img
-      src={src}
-      alt=""
-      // Above the fold and full-bleed: this is the LCP element, so it is
-      // fetched eagerly at high priority and never lazily.
-      fetchPriority="high"
-      decoding="async"
-      className={className}
-      variants={variants}
-    />
+    <picture aria-hidden className={className}>
+      <source srcSet={src} type="image/avif" />
+      <source srcSet={fallbackSrc} type="image/webp" />
+      <img
+        src={fallbackSrc}
+        alt=""
+        width={2560}
+        height={1707}
+        fetchPriority={priority ? 'high' : undefined}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        className={imgClassName}
+      />
+    </picture>
   );
 }

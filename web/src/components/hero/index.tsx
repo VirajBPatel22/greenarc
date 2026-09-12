@@ -1,5 +1,6 @@
 import TexturedSurface from '@/components/ui/textured-surface';
-import { sceneTexture, spring } from '@/lib/tokens';
+import { sceneTexture } from '@/lib/tokens';
+import { spring } from '@/lib/tokens';
 import { ArrowRight } from 'lucide-react';
 import { motion, type Variants } from 'motion/react';
 
@@ -35,15 +36,6 @@ const copyVariants: Variants = {
   },
 };
 
-const imageVariants: Variants = {
-  hidden: { opacity: 0, scale: 1.08 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: spring.image,
-  },
-};
-
 /**
  * The hero.
  *
@@ -51,6 +43,12 @@ const imageVariants: Variants = {
  * illustration keeps its open sky above and its ground line below.
  * `hero-scrim` keeps a soft paper wash under the text so it stays legible
  * however the artwork crops.
+ *
+ * Below `md` the art is not a backdrop at all. A 3:2 illustration covering a
+ * 375×812 viewport shows only the middle fifth of its width — the building and
+ * the figure are cropped away and the headline ends up printed over whatever
+ * survives. So on phones the art drops below the copy in normal flow, at its
+ * own aspect ratio: nothing overlaps and nothing is cropped.
  *
  * Navigation lives in <SiteHeader>, which floats over this section.
  */
@@ -66,12 +64,9 @@ export default function Hero22({
   backgroundImage = sceneTexture,
 }: Hero22Props) {
   return (
-    <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-surface font-sans text-ink antialiased">
-      <TexturedSurface src={backgroundImage} variants={imageVariants} />
-      <div aria-hidden className="hero-scrim" />
-
+    <section className="relative isolate flex min-h-viewport flex-col overflow-hidden bg-surface font-sans text-ink antialiased">
       <motion.div
-        className="relative z-10 flex flex-1 flex-col justify-center px-7 pt-header pb-20 sm:px-12 sm:pb-24 lg:px-gutter"
+        className="relative z-10 flex flex-1 flex-col justify-center px-7 pt-header pb-12 sm:px-12 sm:pb-24 lg:px-gutter"
         initial="hidden"
         animate="visible"
         variants={sectionVariants}
@@ -117,6 +112,16 @@ export default function Hero22({
           </motion.div>
         </div>
       </motion.div>
+
+      <TexturedSurface
+        src={backgroundImage}
+        priority
+        className="relative block w-full shrink-0 md:absolute md:inset-0 md:h-full md:w-full"
+        imgClassName="block h-auto w-full md:h-full md:w-full md:object-cover md:object-bottom"
+      />
+
+      {/* Only needed where the copy is printed over the art. */}
+      <div aria-hidden className="hero-scrim hidden md:block" />
     </section>
   );
 }
