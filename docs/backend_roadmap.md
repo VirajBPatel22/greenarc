@@ -1,5 +1,10 @@
 # GreenArc — Complete Backend Scenario & Implementation Roadmap
 
+> **Superseded — 12 Sep 2026.** The ten-hour plan is [`PLAN.md`](PLAN.md);
+> the backend contract is [`BACKEND.md`](BACKEND.md); intake and RAG are
+> specified in [`EVIDENCE.md`](EVIDENCE.md). This file is kept as the original
+> scenario sketch. One factual correction is marked inline (ADEETIE).
+
 This document outlines the full scenario, tech stack, APIs, intake channels, and RAG pipeline for the **GreenArc Backend Phase**.
 
 ---
@@ -93,7 +98,7 @@ Every recommendation must be **actionable, cited, and coupled with government su
 1. **BEE PAT Scheme (Cycle VI):** Sector energy benchmarks and targets.
 2. **CPCB Environmental Norms:** Effluent and air pollution compliance clauses.
 3. **CBAM Regulation Text:** EU Carbon Border Tax articles.
-4. **MSME ZED + SIDBI Green Schemes:** Subsidy rules (e.g., ADEETIE 75% capital support up to ₹1.5 Cr).
+4. **MSME ZED + SIDBI Green Schemes:** Subsidy rules. *(Correction: the engine models ADEETIE as interest subvention — 5% for micro and small, 3% for medium — and computes ₹11,13,750 of support on the worked example, not a 75% capital grant. `macc.py` is the reference; a source that says otherwise becomes a `contradicts` binding, not a hand edit.)*
 5. **Energy Audit Case Studies:** Ground-truth savings for heat pumps, rPET feedstock, VSD retrofits.
 
 ### How RAG Works with SQLite
@@ -130,6 +135,9 @@ Every recommendation must be **actionable, cited, and coupled with government su
 ---
 
 ## 🚀 6. Next Steps Action Plan
+
+> Replaced by [`PLAN.md`](PLAN.md). Kept for the record.
+
 
 1. **Setup FastAPI Server Structure** (`backend/main.py`, `backend/db.py`).
 2. **Initialize SQLite Tables** from `backend_decision.md`.

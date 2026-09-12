@@ -1,5 +1,13 @@
 # GreenArc — Backend Architecture Decision
 
+> **Superseded in part — 12 Sep 2026.** The schema and endpoint sections below
+> are replaced by [`BACKEND.md`](BACKEND.md), which mirrors
+> `engine/domain/schema.py` column for column. This file is kept for the RAG,
+> corpus and LLM-routing notes, which [`EVIDENCE.md`](EVIDENCE.md) builds on.
+> Four corrections are marked inline: the `machines` table shape, "live" APIs
+> on the assessment path, the ADEETIE support model, and the missing
+> *unreferenced* branch in retrieval.
+
 ## Database: SQLite
 
 We are using **SQLite** as our single database for the entire project.
@@ -35,6 +43,13 @@ CREATE TABLE plants (
 ```
 
 ### 2. `machines` — Equipment on the plant floor
+
+> **Correction.** `pressure`, `temp`, `status` are the compressor kit's
+> fields. The engine needs `rated_kw`, `hours_per_year`, `load_factor`,
+> `node_class`, `factor_key` and a `Measured` quantity — Equation 1 runs on
+> them, and burying them in a `metadata` JSON blob means no constraint and no
+> validation. The table that ships is `node` in [`BACKEND.md`](BACKEND.md) § 3.
+
 ```sql
 CREATE TABLE machines (
     id          TEXT PRIMARY KEY,
@@ -144,6 +159,15 @@ CREATE TABLE interventions (
 
 ### Tier 1: Free APIs (Live Data)
 
+> **Correction.** None of these is called on the assessment path
+> (`ARCHITECTURE.md` § 2: no network on the critical path). Emission factors
+> live in `engine/domain/factors.py`, versioned and cited. Climatiq or CEA is
+> a *refresh source* — a script that edits `factors.py` and a commit that says
+> which version — not a request at assessment time. The judge-ready line is
+> therefore: *"every factor is versioned in the repo with its authority, and
+> the assessment runs with the network off."*
+
+
 | API | What It Gives Us | Free Tier | Used Where |
 |---|---|---|---|
 | **[Climatiq](https://www.climatiq.io/)** | 80+ emission factor datasets, official & versioned | ✅ Free, no card | `emission_factors` table — don't hardcode factors |
@@ -186,6 +210,14 @@ The `engine/domain/` modules are already built (202 tests passing). They compute
 ---
 
 ## How RAG Works with SQLite (No MongoDB Needed)
+
+> **Correction.** Embed → cosine → top-K → generate is the first two of four
+> stages. It has no way to say "nothing in the corpus supports this", which is
+> feature F12 (MUST) and `ARCHITECTURE.md` § 6's third branch. The full
+> pipeline — metadata filter, hybrid retrieval, closed-vocabulary
+> verification, `unreferenced` as a stored verdict — is
+> [`EVIDENCE.md`](EVIDENCE.md) § 1.
+
 
 ```
 PDF Corpus (200 pages)

@@ -248,6 +248,12 @@ Full request path and module boundaries: [`docs/ARCHITECTURE.md`](docs/ARCHITECT
 Component rules, tokens and the constraints on a new screen:
 [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md).
 
+The backend that puts an HTTP boundary and a database around the engine is
+specified in [`docs/BACKEND.md`](docs/BACKEND.md); what every screen reads and
+writes in [`docs/FRONTEND-WIRING.md`](docs/FRONTEND-WIRING.md); the build order
+in [`docs/PLAN.md`](docs/PLAN.md); evidence binding and voice intake in
+[`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+
 ---
 
 ## Repository layout
@@ -264,7 +270,8 @@ Component rules, tokens and the constraints on a new screen:
 ├── web/               the landing page
 ├── design/            tokens, 41 Figma screens, 71 assets, brand marks
 ├── report/            ideation submission — greenarc.tex → 39-page PDF
-├── docs/              ARCHITECTURE.md · DESIGN-SYSTEM.md
+├── docs/              ARCHITECTURE.md · DESIGN-SYSTEM.md · BACKEND.md
+│                      FRONTEND-WIRING.md · PLAN.md · EVIDENCE.md · PRACTICES.md
 ├── refs/              the full project brief and per-person working notes
 └── CLAUDE.md          rules for contributors and coding agents
 ```
