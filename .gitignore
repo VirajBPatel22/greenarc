@@ -34,3 +34,8 @@ Thumbs.db
 app/dist/
 app/node_modules/
 greenarc-hackout26-dist.zip
+
+# backend runtime
+backend/greenarc.db
+backend/greenarc.db-wal
+backend/greenarc.db-shm
