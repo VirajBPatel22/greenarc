@@ -1,4 +1,7 @@
-import { Button } from '@/components/ui/button';
+import { useNavigate } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { secFigures } from "@/data/figures";
 
 interface CompareModalProps {
   isOpen: boolean;
@@ -6,50 +9,45 @@ interface CompareModalProps {
 }
 
 export function CompareModal({ isOpen, onClose }: CompareModalProps) {
+  const navigate = useNavigate();
   if (!isOpen) return null;
 
+  const plantH = 128;
+  const peerH = Math.round(plantH * (secFigures.benchmark / secFigures.value));
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#132649]/20 backdrop-blur-[2px]">
-      <div className="bg-white rounded-[20px] shadow-2xl w-full max-w-[450px] overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200">
-        <div className="p-6 pb-6">
-          <h2 className="text-[18px] font-semibold text-[#132649]">SEC Benchmark Comparison</h2>
-          <p className="text-[13px] text-[#666D80] mt-1">Compare your plant's efficiency against industry peers.</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4">
+      <div className="flex w-full max-w-[450px] flex-col overflow-hidden rounded-[20px] border border-neutral-300 bg-white shadow-2xl">
+        <div className="p-6">
+          <h2 className="text-[18px] font-medium text-black">SEC Benchmark Comparison</h2>
+          <p className="mt-1 text-[13px] text-ui-muted">Your plant against the cluster benchmark.</p>
 
-          <div className="mt-8 flex gap-6 items-end">
-            {/* Current Plant */}
-            <div className="flex-1 flex flex-col items-center">
-              <span className="text-[32px] font-bold text-[#132649] leading-none mb-2">1,480</span>
-              <div className="w-full h-32 bg-[#2D71F7] rounded-t-xl" />
-              <div className="mt-3 text-center">
-                <p className="text-[13px] font-semibold text-[#132649]">Your Plant</p>
-                <p className="text-[11px] text-[#666D80]">kWh/t</p>
-              </div>
+          <div className="mt-8 flex items-end gap-6">
+            <div className="flex flex-1 flex-col items-center">
+              <span className="mb-2 text-[32px] font-medium leading-none text-black">{secFigures.display}</span>
+              <div className="w-full rounded-t-xl bg-brand-600" style={{ height: plantH }} />
+              <p className="mt-3 text-[13px] font-medium text-black">Your plant</p>
+              <p className="text-[12px] text-ui-muted">{secFigures.unit}</p>
             </div>
-
-            {/* Peer Benchmark */}
-            <div className="flex-1 flex flex-col items-center">
-              <span className="text-[22px] font-bold text-[#666D80] leading-none mb-2">1,150</span>
-              <div className="w-full h-24 bg-[#E4E7EE] rounded-t-xl" />
-              <div className="mt-3 text-center">
-                <p className="text-[13px] font-semibold text-[#666D80]">Cluster Avg</p>
-                <p className="text-[11px] text-[#666D80]">kWh/t</p>
-              </div>
+            <div className="flex flex-1 flex-col items-center">
+              <span className="mb-2 text-[22px] font-medium leading-none text-neutral-700">{secFigures.benchmarkDisplay}</span>
+              <div className="w-full rounded-t-xl bg-neutral-300" style={{ height: peerH }} />
+              <p className="mt-3 text-[13px] font-medium text-neutral-700">Cluster avg</p>
+              <p className="text-[12px] text-ui-muted">{secFigures.unit}</p>
             </div>
           </div>
-          
-          <div className="mt-8 bg-amber-50 border border-amber-200/50 rounded-xl p-4">
-             <p className="text-[13px] text-amber-800 leading-relaxed">
-               Your Specific Energy Consumption is <strong>28.7% higher</strong> than the regional cluster benchmark. An optimization intervention is highly recommended.
-             </p>
+
+          <div className="mt-8 rounded-xl border border-warning-200 bg-warning-50 p-4">
+            <p className="text-[13px] leading-relaxed text-warning-700">
+              Specific energy is <strong>{secFigures.gamma} higher</strong> than the cluster benchmark. Closing the gap recovers {secFigures.recoverable} a year.
+            </p>
           </div>
         </div>
 
-        <div className="p-4 border-t border-[#E4E7EE] bg-gray-50 flex justify-end gap-3">
-          <Button onClick={onClose} variant="stroke" className="border-[#E4E7EE] text-[#132649] font-medium px-6 hover:bg-gray-100">
-            Close
-          </Button>
-          <Button className="bg-[#2D71F7] hover:bg-blue-600 text-white font-medium px-6 shadow-sm">
-            View Interventions
+        <div className="flex justify-end gap-3 border-t border-neutral-300 bg-neutral-50 p-4">
+          <Button variant="stroke" size="medium" onClick={onClose}>Close</Button>
+          <Button variant="primary" size="medium" onClick={() => { onClose(); navigate("/advisor"); }}>
+            View interventions
           </Button>
         </div>
       </div>
