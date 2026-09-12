@@ -224,24 +224,30 @@ def input_hash(facility: Facility, tariff_inr_per_kwh: float, melted_total_t: fl
 
 def save_assessment(con: sqlite3.Connection, facility_id: str, document: dict,
                     trigger: str, trigger_ref: str | None, input_hash: str) -> str:
-    """Insert one snapshot row; return its id. The summary columns are read
-    off the document so the history endpoint never parses a blob."""
-    aid = uuid.uuid4().hex
+    """Insert one snapshot row in its own transaction; return its id."""
     with write(con):
-        con.execute(
-            """
-            INSERT INTO assessment (id, facility_id, trigger, trigger_ref, input_hash, baseline_t,
-                                    closure_rho, closure_gap_kwh, sec_value, sec_gamma, bundle_capex,
-                                    annual_saving, document)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (aid, facility_id, trigger, trigger_ref, input_hash,
-             document["emissions"]["baselineT"],
-             document["closure"]["rho"], document["closure"]["gapKwh"],
-             document["sec"]["value"], document["sec"]["gamma"],
-             document["bundle"]["capex"], document["bundle"]["annualSaving"],
-             json.dumps(document)),
-        )
+        return insert_assessment(con, facility_id, document, trigger, trigger_ref, input_hash)
+
+
+def insert_assessment(con: sqlite3.Connection, facility_id: str, document: dict,
+                      trigger: str, trigger_ref: str | None, input_hash: str) -> str:
+    """The insert alone, for callers already inside a transaction. The summary
+    columns are read off the document so the history endpoint never parses a blob."""
+    aid = uuid.uuid4().hex
+    con.execute(
+        """
+        INSERT INTO assessment (id, facility_id, trigger, trigger_ref, input_hash, baseline_t,
+                                closure_rho, closure_gap_kwh, sec_value, sec_gamma, bundle_capex,
+                                annual_saving, document)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (aid, facility_id, trigger, trigger_ref, input_hash,
+         document["emissions"]["baselineT"],
+         document["closure"]["rho"], document["closure"]["gapKwh"],
+         document["sec"]["value"], document["sec"]["gamma"],
+         document["bundle"]["capex"], document["bundle"]["annualSaving"],
+         json.dumps(document)),
+    )
     return aid
 
 
@@ -299,3 +305,125 @@ def list_assessments(con: sqlite3.Connection, facility_id: str, limit: int = 200
          "bundleCapex": r["bundle_capex"], "annualSaving": r["annual_saving"]}
         for r in reversed(rows)
     ]
+
+
+# ---------------------------------------------------------------- single-row writes (Block 2)
+# Callers wrap these in db.write(con) and validate the whole Facility before
+# committing, so a partial rating never reaches disk.
+
+_NODE_COLS = (
+    "name", "role", "node_class", "rated_kw", "hours_per_year", "load_factor", "fuel",
+    "quantity_value", "quantity_unit", "quantity_tier", "quantity_source", "destination",
+    "factor_key", "temperature_c", "moisture_pct", "contamination", "tier",
+)
+
+
+def _node_values(n: Node) -> dict:
+    qv, qu, qt, qs = _m_cols(n.quantity)
+    return {
+        "name": n.name, "role": n.role.value, "node_class": n.node_class.value,
+        "rated_kw": n.rated_kw, "hours_per_year": n.hours_per_year, "load_factor": n.load_factor,
+        "fuel": n.fuel, "quantity_value": qv, "quantity_unit": qu, "quantity_tier": qt,
+        "quantity_source": qs, "destination": n.destination.value if n.destination else None,
+        "factor_key": n.factor_key, "temperature_c": n.temperature_c,
+        "moisture_pct": n.moisture_pct, "contamination": n.contamination, "tier": n.tier.value,
+    }
+
+
+def node_exists(con: sqlite3.Connection, fid: str, nid: str) -> bool:
+    return con.execute(
+        "SELECT 1 FROM node WHERE facility_id = ? AND id = ?", (fid, nid)
+    ).fetchone() is not None
+
+
+def upsert_node(con: sqlite3.Connection, fid: str, n: Node) -> None:
+    """Insert, or update every column in place. An existing row keeps its
+    sort position; a new one goes last."""
+    vals = _node_values(n)
+    sort = con.execute(
+        "SELECT coalesce(max(sort), -1) + 1 FROM node WHERE facility_id = ?", (fid,)
+    ).fetchone()[0]
+    cols = ("facility_id", "id", *_NODE_COLS, "sort")
+    sets = ", ".join(f"{c} = excluded.{c}" for c in _NODE_COLS)
+    con.execute(
+        f"INSERT INTO node ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)}) "
+        f"ON CONFLICT(facility_id, id) DO UPDATE SET {sets}",
+        (fid, n.id, *(vals[c] for c in _NODE_COLS), sort),
+    )
+
+
+def streams_referencing(con: sqlite3.Connection, fid: str, nid: str) -> list[str]:
+    return [r["id"] for r in con.execute(
+        "SELECT id FROM stream WHERE facility_id = ? AND (source = ? OR target = ?)", (fid, nid, nid)
+    )]
+
+
+def delete_node(con: sqlite3.Connection, fid: str, nid: str) -> None:
+    con.execute("DELETE FROM node WHERE facility_id = ? AND id = ?", (fid, nid))
+    con.execute("DELETE FROM layout WHERE facility_id = ? AND node_id = ?", (fid, nid))
+
+
+def stream_exists(con: sqlite3.Connection, fid: str, sid: str) -> bool:
+    return con.execute(
+        "SELECT 1 FROM stream WHERE facility_id = ? AND id = ?", (fid, sid)
+    ).fetchone() is not None
+
+
+def upsert_stream(con: sqlite3.Connection, fid: str, s: Stream) -> None:
+    con.execute("DELETE FROM stream WHERE facility_id = ? AND id = ?", (fid, s.id))
+    _insert_stream(con, fid, s)
+
+
+def delete_stream(con: sqlite3.Connection, fid: str, sid: str) -> None:
+    con.execute("DELETE FROM stream WHERE facility_id = ? AND id = ?", (fid, sid))
+
+
+def period_exists(con: sqlite3.Connection, fid: str, label: str) -> bool:
+    return con.execute(
+        "SELECT 1 FROM billing_period WHERE facility_id = ? AND label = ?", (fid, label)
+    ).fetchone() is not None
+
+
+def upsert_period(con: sqlite3.Connection, fid: str, p: BillingPeriod,
+                  source_file: str | None = None) -> None:
+    row = con.execute(
+        "SELECT sort FROM billing_period WHERE facility_id = ? AND label = ?", (fid, p.label)
+    ).fetchone()
+    sort = row["sort"] if row else con.execute(
+        "SELECT coalesce(max(sort), -1) + 1 FROM billing_period WHERE facility_id = ?", (fid,)
+    ).fetchone()[0]
+    con.execute("DELETE FROM billing_period WHERE facility_id = ? AND label = ?", (fid, p.label))
+    _insert_period(con, fid, p, sort)
+    if source_file is not None:
+        con.execute(
+            "UPDATE billing_period SET source_file = ? WHERE facility_id = ? AND label = ?",
+            (source_file, fid, p.label),
+        )
+
+
+def delete_period(con: sqlite3.Connection, fid: str, label: str) -> None:
+    con.execute("DELETE FROM billing_period WHERE facility_id = ? AND label = ?", (fid, label))
+
+
+_FACILITY_SCALARS = ("name", "sector", "district", "contract_demand_kva", "product_unit",
+                     "tariff_inr_per_kwh", "melted_total_t")
+
+
+def update_facility(con: sqlite3.Connection, fid: str, *, product_output: Measured | None = ...,
+                    **fields) -> None:
+    """Update only the fields given. product_output=None clears it; leaving it
+    out (the Ellipsis default) leaves it alone."""
+    unknown = set(fields) - set(_FACILITY_SCALARS)
+    if unknown:
+        raise ValueError(f"unknown facility fields: {sorted(unknown)}")
+    sets, vals = [], []
+    for k, v in fields.items():
+        sets.append(f"{k} = ?"); vals.append(v)
+    if product_output is not ...:
+        pv, pu, pt, ps = _m_cols(product_output)
+        sets += ["product_value = ?", "product_unit_m = ?", "product_tier = ?", "product_source = ?"]
+        vals += [pv, pu, pt, ps]
+    if not sets:
+        return
+    sets.append("updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')")
+    con.execute(f"UPDATE facility SET {', '.join(sets)} WHERE id = ?", (*vals, fid))
