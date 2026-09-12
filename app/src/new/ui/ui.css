@@ -805,3 +805,167 @@ html:has(.ga-app), body:has(.ga-app) { overflow-x: clip; }
   @keyframes ga-slide { from { transform: translateX(-100%); } }
 }
 @media (min-width: 768px) { .ga-sheet, .ga-burger { display: none; } }
+
+/* ===========================================================================
+ * SURFACES — panel · KPI · figure · table · note
+ */
+
+.ga-panel {
+  display: grid;
+  gap: var(--ga-space-4);
+  align-content: start;
+  padding: var(--ga-space-4);
+  background: var(--ga-surface);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-card);
+  min-width: 0;
+}
+.ga-panel--flush { padding: 0; overflow: hidden; }
+
+.ga-panel__head { display: flex; align-items: flex-start; gap: var(--ga-space-3); }
+.ga-panel--flush .ga-panel__head { padding: var(--ga-space-4) var(--ga-space-4) 0; }
+.ga-panel__titles { display: grid; gap: 2px; min-width: 0; }
+.ga-panel__title {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-lg);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-tight);
+  line-height: 1.3;
+  color: var(--ga-ink);
+}
+.ga-panel__sub { margin: 0; font-size: var(--ga-text-base); line-height: 1.4; color: var(--ga-ink-3); }
+.ga-panel__aside { margin-inline-start: auto; flex: none; display: flex; align-items: center; gap: var(--ga-space-2); }
+
+/* ------------------------------------------------------------------- KPI */
+
+.ga-kpis {
+  display: grid;
+  gap: var(--ga-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.ga-kpi {
+  display: grid;
+  gap: var(--ga-space-3);
+  align-content: space-between;
+  padding: var(--ga-space-4);
+  background: var(--ga-surface);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-card);
+  min-width: 0;
+}
+.ga-kpi__top { display: flex; align-items: center; gap: var(--ga-space-2); min-width: 0; }
+.ga-kpi__icon {
+  display: grid; place-items: center;
+  width: 1.75rem; height: 1.75rem; flex: none;
+  border-radius: var(--ga-radius-chip);
+  background: var(--ga-surface-tint);
+  color: var(--ga-accent);
+}
+.ga-kpi__label {
+  margin: 0; min-width: 0;
+  font-size: var(--ga-text-base);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ga-kpi__body { display: grid; gap: 2px; }
+.ga-kpi__sub { margin: 0; font-size: var(--ga-text-sm); line-height: 1.4; color: var(--ga-ink-3); }
+
+/* ---------------------------------------------------------------- figure
+ * A number, its unit and its provenance. The tier sits beside the figure
+ * because it qualifies the figure, not the heading above it.
+ */
+.ga-figure { display: flex; align-items: baseline; gap: var(--ga-space-2); min-width: 0; }
+.ga-figure__n {
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-2xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ga-ink);
+}
+.ga-figure--lg .ga-figure__n { font-size: var(--ga-text-3xl); }
+.ga-figure--sm .ga-figure__n { font-size: var(--ga-text-lg); }
+.ga-figure__u { font-size: var(--ga-text-base); color: var(--ga-ink-3); white-space: nowrap; }
+.ga-figure__t { align-self: center; flex: none; }
+
+/* ------------------------------------------------------------------ table */
+
+.ga-tablewrap { overflow-x: auto; }
+.ga-table { width: 100%; border-collapse: collapse; font-size: var(--ga-text-base); }
+.ga-table th, .ga-table td {
+  padding: var(--ga-space-2) var(--ga-space-4);
+  text-align: left;
+  vertical-align: middle;
+}
+.ga-table thead th {
+  position: sticky; top: 0;
+  background: var(--ga-surface);
+  font-size: var(--ga-text-sm);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-3);
+  border-bottom: 1px solid var(--ga-border);
+  white-space: nowrap;
+}
+.ga-table tbody tr { border-bottom: 1px solid var(--ga-hairline); }
+.ga-table tbody tr:last-child { border-bottom: 0; }
+.ga-table tbody tr:hover { background: var(--ga-grey-25); }
+.ga-table__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ga-table__strong { font-weight: var(--ga-weight-medium); color: var(--ga-ink); }
+
+/* ------------------------------------------------------------------- note
+ * Qualifications render verbatim. A tool that hides its limits is worth less
+ * than one that states them.
+ */
+.ga-note {
+  display: flex; gap: var(--ga-space-3);
+  padding: var(--ga-space-3);
+  border: 1px solid var(--ga-warning);
+  border-radius: var(--ga-radius-chip);
+  background: var(--ga-warning-tint);
+  font-size: var(--ga-text-base);
+  line-height: var(--ga-leading-snug);
+  color: var(--ga-warning-ink);
+}
+.ga-note__icon { flex: none; margin-top: 1px; }
+.ga-note ul { margin: 0; padding-inline-start: var(--ga-space-4); display: grid; gap: var(--ga-space-1); }
+
+/* ------------------------------------------------------------------ chart */
+
+.ga-chart { width: 100%; display: block; overflow: visible; }
+.ga-chart text { font-family: var(--ga-font-sans); fill: var(--ga-ink-3); font-size: 11px; }
+.ga-chart .ga-chart__val {
+  font-family: var(--ga-font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  fill: var(--ga-ink);
+}
+
+.ga-legend { display: grid; gap: var(--ga-space-2); }
+.ga-legend__row { display: flex; align-items: center; gap: var(--ga-space-2); font-size: var(--ga-text-base); }
+.ga-legend__key { width: 0.625rem; height: 0.625rem; flex: none; border-radius: 2px; }
+.ga-legend__name { color: var(--ga-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-legend__val { margin-inline-start: auto; flex: none; font-variant-numeric: tabular-nums; color: var(--ga-ink); font-weight: var(--ga-weight-medium); }
+
+/* Stacked bar: one row per asset, widths proportional, gap carries the
+ * accent so the residual reads as the finding it is. */
+.ga-bars { display: grid; gap: var(--ga-space-3); }
+.ga-bars__row { display: grid; gap: var(--ga-space-1); }
+.ga-bars__head { display: flex; align-items: baseline; gap: var(--ga-space-2); font-size: var(--ga-text-base); }
+.ga-bars__name { color: var(--ga-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-bars__val { margin-inline-start: auto; flex: none; font-variant-numeric: tabular-nums; color: var(--ga-ink); }
+.ga-bars__track { height: 0.5rem; border-radius: var(--ga-radius-pill); background: var(--ga-grey-100); overflow: hidden; }
+.ga-bars__fill { height: 100%; border-radius: var(--ga-radius-pill); }
+
+/* -------------------------------------------------------------- two-up */
+
+.ga-split {
+  display: grid;
+  gap: var(--ga-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+}
+.ga-split--wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+@media (max-width: 1023px) { .ga-split--wide { grid-template-columns: minmax(0, 1fr); } }

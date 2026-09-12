@@ -12,6 +12,7 @@ import Specimen from "@/new/Specimen";
 import States from "@/new/ui/States";
 import { AppShell } from "@/new/shell/AppShell";
 import NewPending from "@/new/shell/Pending";
+import NewOverview from "@/new/screens/Overview";
 
 const SOON = ["/assets", "/trend", "/plant", "/advisor", "/actions", "/report", "/settings"];
 
@@ -29,7 +30,7 @@ export default function App() {
 
       {/* The rebuilt shell. Every nav route resolves; none is a blank pane. */}
       <Route path="/new/app" element={<AppShell />}>
-        <Route index element={<NewPending />} />
+        <Route index element={<NewOverview />} />
         {["assets", "trend", "plant", "advisor", "actions", "report", "settings"]
           .map((p) => <Route key={p} path={p} element={<NewPending />} />)}
         <Route path="*" element={<NewPending />} />

@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-09-12",
+    "scope": "screen",
+    "macrostructure": "n/a \u2014 screen assembled from the locked inventory, per reskin-docs/08 \u00a71",
+    "theme": "GreenArc locked (design.md)",
+    "enrichment": "none \u2014 engine data and hand-built SVG marks",
+    "brief": "Facility Overview: 4 KPIs, energy balance bars, footprint donut, SEC gauge, scheme panel, ranked findings table, warnings verbatim. All figures from assessment.json."
+  },
+  {
+    "date": "2026-09-12",
     "scope": "shell",
     "macrostructure": "n/a \u2014 app shell; nav/footer archetypes are page-scope",
     "theme": "GreenArc locked (design.md)",
