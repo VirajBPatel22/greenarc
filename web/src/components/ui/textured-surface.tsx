@@ -30,5 +30,16 @@ export default function TexturedSurface({
   variants,
   className = 'surface-scene-layer',
 }: TexturedSurfaceProps) {
-  return <motion.img src={src} alt="" className={className} variants={variants} />;
+  return (
+    <motion.img
+      src={src}
+      alt=""
+      // Above the fold and full-bleed: this is the LCP element, so it is
+      // fetched eagerly at high priority and never lazily.
+      fetchPriority="high"
+      decoding="async"
+      className={className}
+      variants={variants}
+    />
+  );
 }

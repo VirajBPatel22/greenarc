@@ -6,7 +6,12 @@ import { cn } from '@/lib/utils';
 import { footerArt } from '@/lib/tokens';
 import { motion, type Variants } from 'motion/react';
 // lucide v1 dropped brand marks, so the socials come from react-icons.
-import { FaFacebookF, FaXTwitter, FaInstagram, FaLinkedinIn } from 'react-icons/fa6';
+import {
+  FaFacebookF,
+  FaXTwitter,
+  FaInstagram,
+  FaLinkedinIn,
+} from 'react-icons/fa6';
 
 export interface FooterLink {
   label: string;
@@ -66,23 +71,18 @@ export function Footer29({
 }: Footer29Props) {
   return (
     <footer
-      className={cn('relative w-full overflow-hidden bg-footer text-ink', className)}
+      className={cn(
+        'relative w-full overflow-hidden bg-footer text-ink',
+        className,
+      )}
     >
       {/* Circular blend so the textured paper above dissolves into this
           warmer ground instead of butting against it. */}
       <div aria-hidden className="seam-fade-top" />
 
-      {backgroundImage && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-footer-art w-full bg-cover bg-bottom bg-no-repeat sm:h-footer-art-lg 2xl:h-footer-art-xl"
-          style={{ backgroundImage: `url(${backgroundImage})` }}
-        />
-      )}
-
       {/* Same gutter + max width as the sections above, so the footer's left
           edge lines up with the feature cards. */}
-      <div className="relative z-10 px-7 pt-16 pb-footer-art sm:px-12 sm:pb-footer-art-lg lg:px-gutter lg:pt-24">
+      <div className="relative z-10 px-7 pt-16 pb-12 sm:px-12 lg:px-gutter lg:pt-24">
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -91,7 +91,10 @@ export function Footer29({
           className="mx-auto flex max-w-6xl flex-col justify-between gap-12 lg:flex-row lg:gap-20"
         >
           {/* Left Column */}
-          <motion.div variants={itemVariants} className="shrink-0 space-y-8 lg:w-80">
+          <motion.div
+            variants={itemVariants}
+            className="shrink-0 space-y-8 lg:w-80"
+          >
             <div className="flex items-center gap-2">
               <div className="text-brand">{logo}</div>
               <span className="text-lg font-semibold tracking-wider uppercase">
@@ -131,7 +134,11 @@ export function Footer29({
           {/* Right Columns */}
           <div className="grid flex-1 grid-cols-2 gap-8 sm:grid-cols-4 lg:gap-12">
             {linkGroups.map((group) => (
-              <motion.div key={group.title} variants={itemVariants} className="space-y-6">
+              <motion.div
+                key={group.title}
+                variants={itemVariants}
+                className="space-y-6"
+              >
                 <h4 className="text-caption font-semibold tracking-wider text-muted-foreground uppercase">
                   {group.title}
                 </h4>
@@ -160,6 +167,22 @@ export function Footer29({
           <p className="text-caption text-ink/55">{tagline}</p>
         </div>
       </div>
+
+      {/* In flow, not absolutely positioned over the text. Its height is its
+          own aspect ratio, so it can never overlap the columns at any width and
+          the village is never cropped. Intrinsic size is declared to reserve
+          the space before it loads; it is below the fold, so it loads late. */}
+      {backgroundImage && (
+        <img
+          src={backgroundImage}
+          alt=""
+          width={6140}
+          height={1928}
+          loading="lazy"
+          decoding="async"
+          className="relative z-0 block w-full select-none"
+        />
+      )}
     </footer>
   );
 }
