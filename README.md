@@ -278,30 +278,101 @@ in [`docs/PLAN.md`](docs/PLAN.md); evidence binding and voice intake in
 
 ## Run it locally
 
-**Engine**
+**Full demo — one command from cold**
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -r engine/requirements.txt
-cd engine && ../.venv/bin/python -m pytest
+python -m venv .venv && .venv/bin/pip install -r engine/requirements.txt -r backend/requirements.txt
+cd app && npm install && cd ..
+./demo.sh --reset
 ```
 
-**Dashboard** — `/dashboard` is the Facility Overview, `/kit` shows every
-primitive beside its Figma reference.
+Then in a second terminal start the live replay so the Trend chart grows in real time:
 
 ```bash
-cd app && npm install && npm run dev
+.venv/bin/python -m backend.replay --every 8
 ```
 
-**Landing page**
+The app is at **http://localhost:5173**. The API health check is at **http://127.0.0.1:8000/api/v1/health**.
+
+**Engine only** — run the 202 physics tests:
+
+```bash
+cd engine && ../.venv/bin/python -m pytest -v
+```
+
+**Landing page** — served separately at port 5174:
 
 ```bash
 cd web && npm install && npm run dev
 ```
 
-**Ideation report**
+**Ideation report** — rebuild the 39-page PDF:
 
 ```bash
 cd report && tectonic greenarc.tex
+```
+
+---
+
+## What makes this different from a carbon calculator
+
+Most tools stop at the footprint number. Three things GreenArc does that others don't:
+
+**1 · Balance closure as a sensor substitute**
+The gap between what the declared assets *should* draw (nameplate × hours × load) and what the
+meter actually billed is consumption the enterprise cannot explain. Above a 5% materiality
+threshold that gap becomes a first-class finding — not a rounding error, not a footnote. An 18%
+gap means one-fifth of the electricity spend is invisible, and it is found without installing a
+single data logger.
+
+**2 · Recommendations that carry their own audit trail**
+Every intervention links back to the regulation clause or case study that supports it. The LLM
+composes the sentence; it does not originate the number. Where no source is retrieved the slot
+reads "unreferenced" rather than inventing a plausible-sounding citation. This is enforced at the
+engine level, not as a prompt instruction.
+
+**3 · Money-first framing throughout**
+The headline metric is *₹ at risk per year*, not tonnes. The MACC bundle leads with net capex
+after public support and payback in months, because the person making the decision is a factory
+owner, not a climate officer. The compliance paperwork (CBAM declaration, BRSR excerpt, scheme
+eligibility) is generated as a by-product, not the primary output.
+
+---
+
+## Provenance — how every figure is grounded
+
+No number on any screen is invented. Every quantity carries a provenance tier that the UI renders
+verbatim and that the report exports.
+
+| Tier | Source | Uncertainty |
+|---|---|---|
+| **T1 · Documented** | read off a bill, invoice, or nameplate | ±5% |
+| **T2 · Derived** | computed from T1 inputs by the engine | ±15% |
+| **T3 · Assumed** | drawn from cluster literature, stated per figure | stated |
+| **T4 · Metered** | a live channel, where one exists | ±2% |
+
+A result inherits the weakest tier it depends on. The engine never promotes a T3 to a T2, even
+when the computed chain is long. A single installed sub-meter on the compressor circuit upgrades
+that branch from ±15% to ±2% and the dashboard reflects the change immediately.
+
+---
+
+## The numbers in this repo are real
+
+The worked example running in the seed database is the same casting unit described in Section 4 of
+the ideation report — 600 t/yr non-ferrous casting, Rajkot, 150 kVA contract demand. The engine
+numbers match the published figures exactly, and `engine/tests/test_seed.py` checks them on every
+commit. If a test fails, either the engine is wrong or the report is — the policy is to find out
+which before changing the test.
+
+```
+attributable demand   731,808 kWh
+billed                888,000 kWh
+closure gap           156,192 kWh  (17.6 %)  ← this is the finding
+SEC                   1,480 kWh/t  vs benchmark 1,150  → 28.7 % over
+baseline emissions    7,894 tCO₂e/yr
+bundled measures      ₹14.85 L capex · ₹24.35 L/yr saving · 7.3 month payback
+scheme support        ₹11.14 L under ADEETIE → net capital ₹3.71 L
 ```
 
 ---
@@ -310,19 +381,19 @@ cd report && tectonic greenarc.tex
 
 | Owner | Stream |
 |---|---|
-| **Virajkumar Patel** | Dashboard information architecture, plant view, advisor and MACC screens |
-| **Krushna Parmar** | Domain engine — factors, SEC and benchmark gap, loss taxonomy, interventions, MACC, scheme eligibility |
-| **Neel Prajapati** | Landing page, dashboard UI, asset register, intake and evidence retrieval |
+| **Virajkumar Patel** | Dashboard architecture, plant view, advisor and MACC screens |
+| **Krushna Parmar** | Domain engine, backend API, database, SSE pipeline |
+| **Neel Prajapati** | Landing page, dashboard UI, asset register, intake and OCR |
 
-[`engine/domain/schema.py`](engine/domain/schema.py) is the integration contract.
-It is frozen, all three streams work against it, and changing it needs agreement
-from all three — which is what lets the three run in parallel without blocking
-each other.
+[`engine/domain/schema.py`](engine/domain/schema.py) is the integration contract between all three
+streams. It is frozen — changing it requires agreement from all three. **Merge to `main` every 4 hours.**
+
+**Picking this up mid-stream?** See [`refs/HANDOFF.md`](refs/HANDOFF.md) for a prioritised list
+of everything remaining, with file pointers and suggested implementations for each item.
 
 Working notes: [`refs/virajkumar.md`](refs/virajkumar.md) ·
-[`refs/krushna.md`](refs/krushna.md) · [`neel.md`](neel.md).
-The complete brief, with the research behind each decision and the list of
-approaches already ruled out, is [`refs/MASTER-CONTEXT.md`](refs/MASTER-CONTEXT.md).
+[`refs/krushna.md`](refs/krushna.md) · [`refs/krushna.md`](refs/krushna.md).
+Full brief and ruled-out approaches: [`refs/MASTER-CONTEXT.md`](refs/MASTER-CONTEXT.md).
 
 ---
 

@@ -19,8 +19,24 @@ import argparse
 import sqlite3
 from pathlib import Path
 
-from . import config, db, repo
+from . import config, db, repo, state
 from .usecases.assess import build
+
+_INIT_PIPES = [
+    {
+        "id": "loop",
+        "points": [{"x": 500, "y": 640}, {"x": 90, "y": 640},
+                   {"x": 90, "y": 56}, {"x": 500, "y": 56}, {"x": 500, "y": 640}],
+        "length": 1768,
+        "connectedTo": ["entrance"],
+    },
+    {
+        "id": "inner",
+        "points": [{"x": 228, "y": 56}, {"x": 228, "y": 640}],
+        "length": 584,
+        "connectedTo": [],
+    },
+]
 
 
 def seed(con: sqlite3.Connection) -> tuple[str, bool]:
@@ -34,6 +50,8 @@ def seed(con: sqlite3.Connection) -> tuple[str, bool]:
         return repo.latest_assessment(con, f.id)["id"], False
 
     repo.save_facility(con, f, TARIFF_INR_PER_KWH, MELTED_TOTAL_T)
+    if not state.get_pipes(con, f.id):
+        state.put_pipes(con, f.id, _INIT_PIPES)
     doc = build(f, TARIFF_INR_PER_KWH, MELTED_TOTAL_T)
     aid = repo.save_assessment(con, f.id, doc, trigger="seed", trigger_ref=None, input_hash=h)
     return aid, True
