@@ -71,6 +71,8 @@
 
   /* Semantic. Muted, not candy. Each has an ink for text on its own tint. */
   --ga-danger:        oklch(58.1% 0.221  19);
+  /* #EC778D — the kit's error ring on a focused field. */
+  --ga-danger-300:    oklch(71.0% 0.140  15);
   --ga-danger-tint:   oklch(96.5% 0.020  19);
   --ga-danger-ink:    oklch(45.0% 0.180  19);
   --ga-success:       oklch(54.3% 0.087 177);
@@ -99,6 +101,16 @@
   --ga-accent-hover:  var(--ga-blue-600);
   --ga-accent-quiet:  var(--ga-blue-50);
   --ga-focus:         var(--ga-blue-500);
+  /* The kit's field surface and focus treatment, from Figma 18:12431:
+   *   base    fill #F8FAFB · r12 · 1px #DFE1E7
+   *   focused 0 0 0 1px #2B6BE2  +  0 0 1px 3px #2D71F7 @15%
+   *   error   0 0 0 1px #EC778D  +  0 0 1px 3px #DF1C41 @15%
+   * Better than the flat halo this system first invented, so it replaces it. */
+  --ga-field:         var(--ga-grey-25);
+  --ga-ring-focus:    0 0 0 1px var(--ga-accent),
+                      0 0 1px 3px color-mix(in oklab, var(--ga-accent) 15%, transparent);
+  --ga-ring-error:    0 0 0 1px var(--ga-danger-300),
+                      0 0 1px 3px color-mix(in oklab, var(--ga-danger) 15%, transparent);
 
   /* Provenance tiers. The product's own vocabulary: how a number was arrived
    * at. T4 is deliberately unfilled — the absence of a meter is information. */

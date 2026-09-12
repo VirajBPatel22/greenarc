@@ -40,6 +40,11 @@ The shell is fixed:
 **Rail** (256, collapses to a 48 icon rail) · **header** (page title · facility
 switcher · ⌘K · findings · settings · account) · **content**.
 
+The kit ships the collapsed state itself — its `sidebar` component set has
+`size=small` at 66, `size=big` at 261 and `size=mobile` at 261&times;844. Ours
+is 48 rather than 66 because 66 is `12 + 42 + 12` around the kit's 42px logo
+box and 40px rows, and our row is 32: `8 + 32 + 8`. Same structure, our scale.
+
 Every screen has the same anatomy:
 
 > page title + provenance line → KPI row (≤ 4, real figures only) → the screen's

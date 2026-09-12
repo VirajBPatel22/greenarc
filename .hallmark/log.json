@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-09-12",
+    "scope": "shell",
+    "macrostructure": "n/a \u2014 app shell; nav/footer archetypes are page-scope",
+    "theme": "GreenArc locked (design.md)",
+    "enrichment": "none",
+    "brief": "AppShell: collapsible Rail (256/48), sticky Header, real Cmd-K command menu, mobile sheet. Every nav route resolves."
+  },
+  {
+    "date": "2026-09-12",
     "scope": "component",
     "macrostructure": "n/a \u2014 component scope, skipped per SKILL.md",
     "theme": "GreenArc locked (design.md)",

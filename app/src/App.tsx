@@ -10,6 +10,8 @@ import TopbarCheck from "@/routes/TopbarCheck";
 import MetricsCheck from "@/routes/MetricsCheck";
 import Specimen from "@/new/Specimen";
 import States from "@/new/ui/States";
+import { AppShell } from "@/new/shell/AppShell";
+import NewPending from "@/new/shell/Pending";
 
 const SOON = ["/assets", "/trend", "/plant", "/advisor", "/actions", "/report", "/settings"];
 
@@ -24,6 +26,14 @@ export default function App() {
       {/* The rebuild, on the locked system in design.md. Own shell, no Shell. */}
       <Route path="/new" element={<Specimen />} />
       <Route path="/new/states" element={<States />} />
+
+      {/* The rebuilt shell. Every nav route resolves; none is a blank pane. */}
+      <Route path="/new/app" element={<AppShell />}>
+        <Route index element={<NewPending />} />
+        {["assets", "trend", "plant", "advisor", "actions", "report", "settings"]
+          .map((p) => <Route key={p} path={p} element={<NewPending />} />)}
+        <Route path="*" element={<NewPending />} />
+      </Route>
       <Route element={<Shell />}>
         <Route path="/" element={<Overview />} />
         <Route path="/kit" element={<Kit />} />
