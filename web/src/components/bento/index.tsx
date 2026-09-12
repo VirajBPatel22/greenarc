@@ -29,41 +29,6 @@ const clusters = [
   },
 ];
 
-/** The three interventions the engine actually costs, with their own figures. */
-const interventions = [
-  {
-    name: 'Recycled aluminium substitution',
-    figure: '6.54 tCO₂e/t saved · cheaper than virgin',
-  },
-  { name: 'Compressor VFD', figure: '₹2–3L capex · ~2 yr payback' },
-  {
-    name: 'Waste heat recovery',
-    figure: '150–400°C streams · ORC or preheater',
-  },
-];
-
-/** Confidence tiers, darkest = tightest. An ordinal ramp, not four hues. */
-const trustTiers = [
-  {
-    name: 'Documented',
-    tolerance: '±5%',
-    source: 'read off your utility bill',
-    dot: 'bg-mark',
-  },
-  {
-    name: 'Estimated',
-    tolerance: '±15%',
-    source: 'from how you described the plant',
-    dot: 'bg-mark-soft',
-  },
-  {
-    name: 'Benchmarked',
-    tolerance: '±30%',
-    source: 'BEE cluster averages',
-    dot: 'bg-mark-muted',
-  },
-];
-
 export default function Bento2({ className }: Bento2Props) {
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 
@@ -97,44 +62,50 @@ export default function Bento2({ className }: Bento2Props) {
           {/* Visual Container */}
           <div className="relative z-10 flex w-full flex-1 items-start justify-center overflow-visible">
             <motion.div className="flex w-full flex-col">
-              <div className="mb-7 flex items-baseline justify-between gap-3 border-b border-border/50 pb-3">
-                <span className="text-caption font-medium text-muted-foreground">
-                  Ranked interventions
-                </span>
-                <span className="font-mono text-[0.62rem] tracking-eyebrow text-muted-foreground/70">
-                  F6·F7
-                </span>
+              {/* Dashboard Header */}
+              <div className="mb-8 flex items-center justify-between">
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    Annual saving identified
+                  </span>
+                  <span className="text-2xl font-bold tabular-nums">
+                    ₹18.4L{' '}
+                    <span className="text-sm font-medium text-muted-foreground">
+                      per year
+                    </span>
+                  </span>
+                </div>
               </div>
 
-              <p className="flex items-baseline gap-1.5">
-                <span className="text-[2.5rem] leading-none font-semibold tracking-[-0.035em] text-foreground">
-                  ~2 yr
-                </span>
-                <span className="text-sm font-medium text-muted-foreground">
-                  payback
-                </span>
-              </p>
-              <p className="mt-2.5 text-caption text-muted-foreground">
-                on the compressor VFD — ₹2–3L capex, 25–30% air-side saving
-              </p>
-
-              {/* Three heterogeneous measures cannot share one bar scale, so
-                  this is a list, not a chart. The figure is the point. */}
-              <ul className="mt-7 divide-y divide-border/50">
-                {interventions.map((item) => (
-                  <li
-                    key={item.name}
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
-                  >
-                    <span className="text-caption font-medium text-foreground">
-                      {item.name}
-                    </span>
-                    <span className="text-caption text-muted-foreground">
-                      {item.figure}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              {/* Bar Chart */}
+              <div className="flex h-30 items-end gap-1.5 overflow-hidden">
+                {[95, 88, 80, 72, 66, 58, 50, 43, 36, 28, 20, 12].map(
+                  (height, i) => (
+                    <motion.div
+                      key={i}
+                      className="w-full rounded-t-sm bg-primary"
+                      initial={{ height: `${height}%` }}
+                      animate={
+                        hoveredCard === 1
+                          ? {
+                              height: [
+                                `${height}%`,
+                                `${Math.max(15, height - 30)}%`,
+                                `${height}%`,
+                              ],
+                            }
+                          : { height: `${height}%` }
+                      }
+                      transition={{
+                        duration: 2,
+                        repeat: hoveredCard === 1 ? Infinity : 0,
+                        delay: i * 0.05,
+                        ease: 'easeInOut',
+                      }}
+                    />
+                  ),
+                )}
+              </div>
             </motion.div>
           </div>
 
@@ -176,40 +147,90 @@ export default function Bento2({ className }: Bento2Props) {
                 <span className="text-[9px] font-bold tracking-widest text-muted-foreground uppercase">
                   Trust tiers
                 </span>
-                <span className="font-mono text-[0.62rem] tracking-eyebrow text-muted-foreground/70">
-                  F9·F10
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <motion.div
+                    className="size-1.5 rounded-full bg-primary shadow-glow"
+                    animate={
+                      hoveredCard === 2
+                        ? { opacity: [1, 0.3, 1] }
+                        : { opacity: 1 }
+                    }
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                  />
+                  <span className="text-[9px] font-bold tracking-wider text-primary uppercase">
+                    Audit-grade
+                  </span>
+                </div>
               </div>
 
-              {/* Tolerance is a property, not a magnitude — a bar filling to
-                  100% for all three said nothing. Ordinal dots carry the tier,
-                  the number is written out, and each row names its source. */}
-              <ul className="flex flex-col gap-3.5">
-                {trustTiers.map((tier) => (
-                  <li key={tier.name} className="flex flex-col gap-1">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="flex items-center gap-2">
-                        <span
-                          aria-hidden
-                          className={cn(
-                            'size-2 shrink-0 rounded-full',
-                            tier.dot,
-                          )}
-                        />
-                        <span className="text-[0.7rem] font-medium text-foreground">
-                          {tier.name}
-                        </span>
+              <div className="flex flex-col gap-3">
+                {[
+                  { name: 'Documented', tolerance: '±5%', delay: 0.2 },
+                  { name: 'Estimated', tolerance: '±15%', delay: 0.5 },
+                  { name: 'Benchmarked', tolerance: '±30%', delay: 0.8 },
+                ].map((service) => (
+                  <div key={service.name} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-semibold text-foreground">
+                        {service.name}
                       </span>
-                      <span className="font-mono text-[0.7rem] tabular-nums text-foreground">
-                        {tier.tolerance}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <motion.span
+                          className="font-mono text-[9px] text-primary drop-shadow-glow"
+                          initial={{ opacity: 0, x: -5 }}
+                          animate={
+                            hoveredCard === 2
+                              ? { opacity: 1, x: 0 }
+                              : { opacity: 0, x: -5 }
+                          }
+                          transition={{
+                            type: 'spring',
+                            delay: hoveredCard === 2 ? service.delay + 0.4 : 0,
+                          }}
+                        >
+                          {service.tolerance}
+                        </motion.span>
+                        <div className="relative h-1 w-12 overflow-hidden rounded-full bg-muted">
+                          <motion.div
+                            className="absolute top-0 bottom-0 left-0 bg-primary shadow-glow"
+                            initial={{ width: '0%' }}
+                            animate={
+                              hoveredCard === 2
+                                ? { width: '100%' }
+                                : { width: '0%' }
+                            }
+                            transition={{
+                              duration: 0.6,
+                              delay: hoveredCard === 2 ? service.delay : 0,
+                              ease: 'easeOut',
+                            }}
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <span className="pl-4 text-[0.65rem] leading-snug text-muted-foreground">
-                      {tier.source}
-                    </span>
-                  </li>
+                    <div className="flex items-center gap-1">
+                      {[...Array(14)].map((_, j) => (
+                        <motion.div
+                          key={j}
+                          className="h-2 flex-1 rounded-[1px] bg-primary"
+                          initial={{ opacity: 0.2 }}
+                          animate={
+                            hoveredCard === 2
+                              ? { opacity: [0.2, 0.9, 0.2] }
+                              : { opacity: 0.2 }
+                          }
+                          transition={{
+                            duration: 0.4,
+                            delay:
+                              hoveredCard === 2 ? service.delay + j * 0.03 : 0,
+                            ease: 'easeOut',
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </motion.div>
           </div>
         </div>
