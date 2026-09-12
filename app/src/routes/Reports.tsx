@@ -215,12 +215,12 @@ export default function Reports() {
 
   // Apply filters
   const filteredData = useMemo(() => {
-    let data: any[] = selectedDate ? hourlyData : dailyData;
+    let data: any[] = dailyData;
     if (tableStatusFilter !== 'All') {
       data = data.filter(d => d.status === tableStatusFilter);
     }
     return data;
-  }, [selectedDate, hourlyData, dailyData, tableStatusFilter]);
+  }, [dailyData, tableStatusFilter]);
 
   const chartData = useMemo(() => {
     let data: any[] = selectedDate ? hourlyData : dailyData;
@@ -498,7 +498,7 @@ export default function Reports() {
             <table className="w-full text-left min-w-[900px]">
               <thead>
                 <tr className="border-y border-[#E4E7EE] bg-[#F9FAFB]">
-                  {[(selectedDate ? 'Time' : 'Date'), 'SEC (kWh/t)', 'Emissions (tCO₂e)', 'Leak Loss (kWh)', 'At Risk (₹k)', 'Efficiency (%)', 'Status', 'Action'].map(h => (
+                  {['Date', 'SEC (kWh/t)', 'Emissions (tCO₂e)', 'Leak Loss (kWh)', 'At Risk (₹k)', 'Efficiency (%)', 'Status', 'Action'].map(h => (
                     <th key={h} className="py-3.5 px-6 text-[11px] font-semibold text-[#666D80] uppercase tracking-wide whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -507,7 +507,7 @@ export default function Reports() {
                 {filteredData.map((row: any, idx: number) => (
                   <tr key={idx} className="border-b border-[#E4E7EE]/60 last:border-0 hover:bg-[#F9FAFB]/60 transition-colors">
                     <td className="py-3.5 px-6 text-[13px] text-[#666D80] font-medium">
-                      {selectedDate ? row.time : row.date}
+                      {row.date}
                     </td>
                     <td className="py-3.5 px-6 text-[13px] text-[#132649] font-medium">{row.tableSec}</td>
                     <td className="py-3.5 px-6 text-[13px] text-[#132649] font-medium">{row.tableEmissions}</td>
@@ -531,7 +531,14 @@ export default function Reports() {
                       </span>
                     </td>
                     <td className="py-3.5 px-6">
-                      {!selectedDate && (
+                      {selectedDate === row.date ? (
+                        <button 
+                          onClick={() => setSelectedDate(null)}
+                          className="text-[#666D80] hover:text-[#132649] font-medium text-[13px] inline-flex items-center gap-1 bg-white border border-[#E4E7EE] px-3 py-1 rounded-lg transition-colors hover:bg-gray-50 shadow-sm"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" /> Back
+                        </button>
+                      ) : (
                         <button 
                           onClick={() => setSelectedDate(row.date)}
                           className="text-[#2D71F7] hover:text-blue-700 font-medium text-[13px] inline-flex items-center gap-1 bg-[#EAF1FE] px-3 py-1 rounded-lg transition-colors hover:bg-blue-100"
