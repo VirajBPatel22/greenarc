@@ -1,88 +1,99 @@
-import { Factory, Wallet, Coins, ShieldAlert } from 'lucide-react';
+import { Factory, Lightning, Coins, Pulse } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 
-import { kpi } from '@/data/figures';
-import { TierBadge } from '@/components/ui/pill';
+import { kpi, secFigures, balance } from "@/data/figures";
+import type { AnalyzeTab } from "@/data/figures";
+import { TierBadge, type Tier } from "@/components/ui/pill";
 
-/* Values come from data/figures.ts, which derives them from engine output.
- * Two of these tiles used to carry numbers the engine does not produce —
- * see the header of that file for what they were and why they changed. */
+interface KPIGridProps {
+  onAnalyze: (tab?: AnalyzeTab) => void;
+}
 
-export function KPIGrid() {
+export function KPIGrid({ onAnalyze }: KPIGridProps) {
   return (
-    /* 4-up, 2-up, 1-up — never 3, so the fourth tile cannot orphan.
-       Thresholds are container-relative; see index.css. */
-    <div className="dash-kpis mt-8">
-      {/* Tile 1: Emissions */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)]">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-[#2D71F7]">
-            <Factory className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-[#132649] font-semibold text-[14px]">Annual Emissions</h3>
-            <p className="text-[#666D80] text-[12px] mt-0.5">{kpi.emissions.note}</p>
-          </div>
-        </div>
-        <div className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-[28px] font-bold text-[#132649] tracking-tight whitespace-nowrap">{kpi.emissions.value}</span>
-          <span className="text-[#666D80] text-[13px] font-medium">{kpi.emissions.unit}</span>
-          <TierBadge tier={kpi.emissions.tier} className="ml-auto self-center" />
-        </div>
-      </div>
-
-      {/* Tile 2: CBAM Exposure */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)]">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-[#2D71F7]">
-            <Wallet className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-[#132649] font-semibold text-[14px]">Capital Required</h3>
-            <p className="text-[#666D80] text-[12px] mt-0.5">{kpi.capital.note}</p>
-          </div>
-        </div>
-        <div className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-[28px] font-bold text-[#132649] tracking-tight whitespace-nowrap">{kpi.capital.value}</span>
-          <span className="text-[#666D80] text-[13px] font-medium">{kpi.capital.unit}</span>
-          <TierBadge tier={kpi.capital.tier} className="ml-auto self-center" />
-        </div>
-      </div>
-
-      {/* Tile 3: Free Abatement */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)]">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-[#2D71F7]">
-            <Coins className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-[#132649] font-semibold text-[14px]">Free Abatement</h3>
-            <p className="text-[#666D80] text-[12px] mt-0.5">{kpi.freeAbatement.note}</p>
-          </div>
-        </div>
-        <div className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-[28px] font-bold text-[#132649] tracking-tight whitespace-nowrap">{kpi.freeAbatement.value}</span>
-          <span className="text-[#666D80] text-[13px] font-medium">{kpi.freeAbatement.unit}</span>
-          <TierBadge tier={kpi.freeAbatement.tier} className="ml-auto self-center" />
-        </div>
-      </div>
-
-      {/* Tile 4: Closure Gap */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)] flex flex-col justify-between">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-[#2D71F7]">
-            <ShieldAlert className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-[#132649] font-semibold text-[14px]">Closure Gap</h3>
-            <p className="text-[#666D80] text-[12px] mt-0.5">Unexplained Demand</p>
-          </div>
-        </div>
-        <div className="mt-5">
-          <div className="inline-flex items-center justify-center w-full bg-[#E3F7F2]/50 text-[#146E3C] py-2 rounded-lg font-bold text-[14px] border border-[#146E3C]/10">
-            {kpi.closureGap.value} {kpi.closureGap.unit}
-          </div>
-        </div>
-      </div>
+    <div className="dash-kpis mt-2">
+      <Metric
+        icon={Factory}
+        label="Annual Emissions"
+        note={kpi.emissions.note}
+        value={kpi.emissions.value}
+        unit={kpi.emissions.unit}
+        tier={kpi.emissions.tier}
+        onClick={() => onAnalyze("performance")}
+      />
+      <Metric
+        icon={Lightning}
+        label="Specific Energy"
+        note="Against cluster benchmark"
+        value={secFigures.gamma}
+        unit="over"
+        tier={secFigures.tier}
+        onClick={() => onAnalyze("runtime")}
+      />
+      <Metric
+        icon={Coins}
+        label="Identified Saving"
+        note={kpi.freeAbatement.note}
+        value={kpi.freeAbatement.value}
+        unit={kpi.freeAbatement.unit}
+        tier={kpi.freeAbatement.tier}
+        onClick={() => onAnalyze("performance")}
+      />
+      <StatusCard onClick={() => onAnalyze("cycle")} />
     </div>
+  );
+}
+
+function Metric({
+  icon: Ico, label, note, value, unit, tier, onClick,
+}: {
+  icon: Icon;
+  label: string;
+  note?: string;
+  value: string;
+  unit?: string;
+  tier: Tier;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className="fig-card flex min-h-[120px] flex-col gap-5 p-4 text-left hover:border-brand-200">
+      <div className="flex items-center gap-3">
+        <span className="fig-tile">
+          <Ico size={24} />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-[18px] font-medium leading-[1.4] text-black">{label}</h3>
+          {note && <p className="truncate text-[12px] leading-[1.55] text-ui-muted">{note}</p>}
+        </div>
+      </div>
+      <div className="flex items-end gap-2">
+        <span className="text-[24px] font-medium leading-none text-black">{value}</span>
+        {unit && <span className="text-[14px] leading-[1.55] text-ui-muted">{unit}</span>}
+        <TierBadge tier={tier} className="ml-auto self-center" />
+      </div>
+    </button>
+  );
+}
+
+function StatusCard({ onClick }: { onClick: () => void }) {
+  const leaking = balance.isMaterial;
+  return (
+    <button type="button" onClick={onClick} className="fig-card flex min-h-[120px] flex-col gap-5 p-4 text-left hover:border-brand-200">
+      <div className="flex items-center gap-3">
+        <span className="fig-tile">
+          <Pulse size={24} />
+        </span>
+        <h3 className="text-[18px] font-medium leading-[1.4] text-black">Closure Gap</h3>
+      </div>
+      <div
+        className={
+          leaking
+            ? "mt-auto flex min-h-7 w-full items-center justify-center rounded-lg bg-warning-50 text-[18px] font-medium text-warning-700"
+            : "mt-auto flex min-h-7 w-full items-center justify-center rounded-lg bg-success-50 text-[18px] font-medium text-success-700"
+        }
+      >
+        {kpi.closureGap.value}
+      </div>
+    </button>
   );
 }

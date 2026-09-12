@@ -1,85 +1,133 @@
-import { useState } from 'react';
-import { ShieldCheck, AlertTriangle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { CompareModal } from './CompareModal';
+import { useState } from "react";
+import { ShieldCheck, Warning, XCircle } from "@phosphor-icons/react";
+import { useNavigate } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { secFigures, balance } from "@/data/figures";
+import { CompareModal } from "./CompareModal";
 
 export function SECGauge() {
-  const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const over = secFigures.value > secFigures.benchmark;
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)] h-full flex flex-col">
-      <div className="flex justify-between items-start mb-6">
+    <div className="fig-card flex h-full flex-col gap-6 p-5">
+      <div className="flex items-start justify-between">
         <div>
-          <h3 className="text-[#132649] font-semibold text-[16px]">Specific Energy</h3>
-          <p className="text-[#666D80] text-[12px] mt-1">Updated from your July bill</p>
+          <h3 className="text-[18px] font-medium leading-[1.4] text-black">Specific Energy</h3>
+          <p className="text-[12px] leading-[1.55] text-ui-muted">From the July bill</p>
         </div>
-        <div className="flex items-center gap-1.5 bg-[#E3F7F2]/50 text-[#146E3C] px-2.5 py-1 rounded-md border border-[#146E3C]/10">
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span className="text-[12px] font-medium">Verified</span>
-        </div>
+        <span className={`inline-flex h-8 items-center gap-2 rounded-lg px-2 text-[12px] font-medium ${
+          over ? "bg-warning-50 text-warning-700" : "bg-success-50 text-success-700"
+        }`}>
+          {over ? <Warning size={14} /> : <ShieldCheck size={14} />}
+          {over ? "Above" : "Normal"}
+        </span>
       </div>
 
-      {/* SVG Gauge Implementation matching Canva style */}
-      <div className="relative w-full aspect-[2/1] mt-4 mb-8 flex justify-center">
-        <svg viewBox="0 0 200 100" className="w-full h-full overflow-visible max-w-[240px]">
-          {/* Background Arc */}
-          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#F6F8FA" strokeWidth="12" strokeLinecap="round" />
-          
-          {/* Foreground Arc (Value) */}
-          <path d="M 20 100 A 80 80 0 0 1 140 30" fill="none" stroke="#2D71F7" strokeWidth="12" strokeLinecap="round" />
-          
-          {/* Ticks and Labels (0, 500, 1000, 1500, 2000) placed OUTSIDE the arc */}
-          <text x="10" y="95" textAnchor="middle" fill="#132649" fontSize="11" fontWeight="600">0</text>
-          <text x="35" y="35" textAnchor="middle" fill="#666D80" fontSize="11">500</text>
-          <text x="100" y="12" textAnchor="middle" fill="#666D80" fontSize="11">1000</text>
-          <text x="165" y="35" textAnchor="middle" fill="#666D80" fontSize="11">1500</text>
-          <text x="190" y="95" textAnchor="middle" fill="#132649" fontSize="11" fontWeight="600">2000</text>
+      <Gauge value={secFigures.value} max={2000} benchmark={secFigures.benchmark} />
 
-          {/* Needle */}
-          <g transform="translate(100, 100) rotate(50)">
-            <path d="M -4 0 L 0 -60 L 4 0 Z" fill="#2D71F7" />
-            <circle cx="0" cy="0" r="6" fill="#132649" />
-          </g>
-        </svg>
-      </div>
-
-      <div className="flex items-end justify-between mt-auto pb-6 border-b border-[#E4E7EE]">
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-[32px] font-bold text-[#132649] tracking-tight">1,480</span>
-          <span className="text-[#666D80] text-[13px] font-medium">kWh/t</span>
+      <div className="flex items-end justify-between border-b border-neutral-200 pb-5">
+        <div className="flex items-end gap-2">
+          <span className="text-[32px] font-medium leading-[1.4] text-black">{secFigures.display}</span>
+          <span className="pb-1 text-[16px] text-ui-muted">{secFigures.unit}</span>
         </div>
-        <Button 
-          onClick={() => setIsCompareModalOpen(true)}
-          className="bg-[#2D71F7] hover:bg-blue-600 text-white shadow-sm h-9 px-4 text-sm font-medium rounded-lg flex items-center gap-2"
-        >
-          Compare <span className="text-lg leading-none">&rarr;</span>
+        <Button variant="primary" size="medium" onClick={() => setOpen(true)}>
+          Compare
         </Button>
       </div>
 
-      {/* Alert Information Section */}
-      <div className="mt-6">
-        <h4 className="text-[14px] font-semibold text-[#132649] mb-4">Alert Information</h4>
-        
-        <div className="bg-[#F6F8FA] rounded-xl p-4 border border-[#E4E7EE] mb-3">
-          <div className="flex gap-3 items-start">
-            <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-            <div>
-              <h5 className="text-[13px] font-semibold text-[#132649]">High SEC Detected</h5>
-              <p className="text-[12px] text-[#666D80] mt-1 mb-2">
-                Current SEC: <span className="font-medium text-[#132649]">1,480 kWh/t</span><br />
-                Cluster Benchmark: <span className="font-medium text-[#132649]">1,150 kWh/t</span>
-              </p>
-              <p className="text-[12px] text-[#666D80] leading-relaxed">
-                Your plant is operating 28.7% less efficiently than peer average. Proceed to Action Plan to view interventions.
-              </p>
-              <p className="text-[11px] text-[#666D80]/60 mt-3">Updated 2 min ago</p>
-            </div>
-          </div>
-        </div>
-
+      <div>
+        <h4 className="mb-3 text-[16px] font-medium tracking-[-0.02em] text-black">Alert Information</h4>
+        <Alert
+          tone="warn"
+          title="High SEC detected"
+          lines={[
+            `Current SEC: ${secFigures.display} ${secFigures.unit}`,
+            `Cluster benchmark: ${secFigures.benchmarkDisplay} ${secFigures.unit}`,
+          ]}
+          body={`The plant is ${secFigures.gamma} less efficient than the cluster. Reaching the benchmark recovers ${secFigures.recoverable} a year.`}
+        />
+        <Alert
+          tone="warn"
+          title="Material energy-balance gap"
+          lines={[
+            `Unattributed: ${balance.gap} kWh`,
+            `Share of bill: ${balance.rho}`,
+          ]}
+          body="No declared asset explains this residual. Typical causes are idle-running plant, undeclared load, or machines well below rated efficiency."
+        />
+        <button
+          type="button"
+          onClick={() => navigate("/action-plan")}
+          className="mt-1 flex w-full items-start gap-3 rounded-xl bg-neutral-100 p-3 text-left"
+        >
+          <XCircle size={18} className="mt-1 shrink-0 text-danger" />
+          <span>
+            <span className="block text-[14px] font-medium text-black">Open the action plan</span>
+            <span className="block text-[12px] leading-[1.55] text-ui-muted">
+              Ranked measures, payback and scheme support.
+            </span>
+          </span>
+        </button>
       </div>
 
-      <CompareModal isOpen={isCompareModalOpen} onClose={() => setIsCompareModalOpen(false)} />
+      <CompareModal isOpen={open} onClose={() => setOpen(false)} />
     </div>
+  );
+}
+
+function Alert({
+  tone, title, lines, body,
+}: { tone: "warn" | "bad"; title: string; lines: string[]; body: string }) {
+  const Icon = tone === "bad" ? XCircle : Warning;
+  return (
+    <div className="mb-3 flex gap-3 rounded-xl bg-neutral-100 p-3">
+      <Icon size={18} className={`mt-1 shrink-0 ${tone === "bad" ? "text-danger" : "text-warning"}`} />
+      <div>
+        <p className="text-[14px] font-medium text-black">{title}</p>
+        {lines.map((l) => (
+          <p key={l} className="text-[12px] text-black">{l}</p>
+        ))}
+        <p className="mt-2 text-[12px] leading-[1.55] text-ui-muted">{body}</p>
+      </div>
+    </div>
+  );
+}
+
+function Gauge({ value, max, benchmark }: { value: number; max: number; benchmark: number }) {
+  const W = 292, H = 168, cx = W / 2, cy = 132, R = 96, SW = 14;
+  const START = Math.PI, SWEEP = Math.PI;
+  const at = (v: number) => START + SWEEP * Math.min(1, Math.max(0, v / max));
+  const pt = (a: number, r: number) => [cx + r * Math.cos(a), cy + r * Math.sin(a)] as const;
+  const arc = (from: number, to: number) => {
+    const [x1, y1] = pt(from, R);
+    const [x2, y2] = pt(to, R);
+    return `M ${x1} ${y1} A ${R} ${R} 0 0 1 ${x2} ${y2}`;
+  };
+  const needle = at(value);
+  const [nx, ny] = pt(needle, R - 28);
+  const ticks = [0, 500, 1000, 1500, 2000];
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto w-full max-w-[292px]" role="img" aria-label={`Specific energy ${value}`}>
+      <path d={arc(START, START + SWEEP)} fill="none" stroke="#F6F8FA" strokeWidth={SW} strokeLinecap="round" />
+      <path d={arc(START, at(Math.min(value, benchmark)))} fill="none" stroke="#2B6BE2" strokeWidth={SW} strokeLinecap="round" />
+      {value > benchmark && (
+        <path d={arc(at(benchmark), at(value))} fill="none" stroke="#FFBE4C" strokeWidth={SW} strokeLinecap="round" />
+      )}
+      {ticks.map((t) => {
+        const a = at(t);
+        const [x, y] = pt(a, R + 22);
+        return (
+          <text key={t} x={x} y={y} textAnchor="middle" fill="#000" fontSize="11" fontWeight="500" fontFamily="Inter, sans-serif">
+            {t}
+          </text>
+        );
+      })}
+      <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#2B6BE2" strokeWidth="3" strokeLinecap="round" />
+      <circle cx={cx} cy={cy} r="6" fill="#000" />
+    </svg>
   );
 }

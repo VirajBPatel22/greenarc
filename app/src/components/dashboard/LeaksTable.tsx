@@ -1,62 +1,119 @@
-import { Filter, Maximize2 } from 'lucide-react';
+import { useState } from "react";
+import { ArrowsInSimple, ArrowsOutSimple, Funnel } from "@phosphor-icons/react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
-const mockData = [
-  { unit: 'Foundry Kiln A', base: '4,200', loss: '45,200', cost: '316,400', status: 'Leaking' },
-  { unit: 'Boiler 2', base: '1,850', loss: '8,400', cost: '58,800', status: 'OK' },
-  { unit: 'Cooling Tower', base: '920', loss: '-', cost: '-', status: 'Unmeasured' },
-  { unit: 'Compressor Array', base: '640', loss: '12,500', cost: '87,500', status: 'Leaking' },
-];
+import { assessment, fmtInr, fmtT } from "@/data/assessment";
+import { Pill } from "@/components/ui/pill";
+import type { AnalyzeTab } from "@/data/figures";
 
-export function LeaksTable() {
-  return (
-    <div className="bg-white rounded-2xl p-6 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)] mt-6">
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-[#132649] font-semibold text-[16px]">Top Leak Points</h3>
-        <div className="flex items-center gap-3">
-          <button className="flex items-center gap-2 border border-[#E4E7EE] rounded-lg px-4 py-1.5 text-[13px] font-medium text-[#132649] hover:bg-gray-50 transition-colors">
-            <Filter className="w-4 h-4 text-[#666D80]" />
-            Filter
-          </button>
-          <button className="w-8 h-8 rounded-lg border border-[#E4E7EE] flex items-center justify-center text-[#666D80] hover:text-[#132649] hover:bg-gray-50 transition-colors">
-            <Maximize2 className="w-4 h-4" />
+type Filter = "all" | "L1" | "L2" | "L4";
+
+function tone(score: number) {
+  if (score >= 0.55) return "critical" as const;
+  if (score >= 0.35) return "leaking" as const;
+  if (score >= 0.2) return "info" as const;
+  return "ok" as const;
+}
+
+function label(score: number) {
+  if (score >= 0.55) return "Critical";
+  if (score >= 0.35) return "Leaking";
+  if (score >= 0.2) return "Watch";
+  return "OK";
+}
+
+interface LeaksTableProps {
+  onAnalyze: (tab?: AnalyzeTab) => void;
+}
+
+export function LeaksTable({ onAnalyze }: LeaksTableProps) {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [expanded, setExpanded] = useState(false);
+  const rows = assessment.losses.filter((row) => filter === "all" || row.class === filter);
+
+  const table = (
+    <div className={expanded ? "fig-card flex max-h-[80vh] flex-col p-5" : "fig-card mt-6 p-3"}>
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-[18px] font-medium leading-[1.4] text-black">Energy Consumption Log Table</h3>
+        <div className="flex items-center gap-2">
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 text-[14px] font-medium text-black"
+              >
+                <Funnel size={20} className="text-neutral-700" />
+                {filter === "all" ? "Filter" : filter}
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="end"
+                sideOffset={6}
+                className="z-[70] overflow-hidden rounded-xl border border-neutral-300 bg-white p-1 shadow-xl"
+              >
+                {([
+                  ["all", "All findings"],
+                  ["L1", "L1 · Material"],
+                  ["L2", "L2 · SEC"],
+                  ["L4", "L4 · Closure"],
+                ] as const).map(([id, lab]) => (
+                  <DropdownMenu.Item
+                    key={id}
+                    className="cursor-pointer rounded-lg px-3 py-2 text-[14px] outline-none hover:bg-neutral-50"
+                    onSelect={() => setFilter(id)}
+                  >
+                    {lab}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+          <button
+            type="button"
+            className="fig-iconbtn"
+            aria-label={expanded ? "Collapse table" : "Expand table"}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            {expanded ? <ArrowsInSimple size={20} /> : <ArrowsOutSimple size={20} />}
           </button>
         </div>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-left">
           <thead>
-            <tr className="border-b border-[#E4E7EE]">
-              <th className="py-3 px-4 text-[12px] font-semibold text-[#132649]">Process Unit</th>
-              <th className="py-3 px-4 text-[12px] font-semibold text-[#132649]">Base (tCO₂e)</th>
-              <th className="py-3 px-4 text-[12px] font-semibold text-[#132649]">Leak Loss (kWh)</th>
-              <th className="py-3 px-4 text-[12px] font-semibold text-[#132649]">At Risk (₹)</th>
-              <th className="py-3 px-4 text-[12px] font-semibold text-[#132649]">Status</th>
+            <tr className="border-b border-neutral-300">
+              <th className="px-2 py-2.5 text-[14px] font-medium text-black">Finding</th>
+              <th className="px-2 py-2.5 text-[14px] font-medium text-black">Class</th>
+              <th className="px-2 py-2.5 text-[14px] font-medium text-black">tCO₂e</th>
+              <th className="px-2 py-2.5 text-[14px] font-medium text-black">At risk</th>
+              <th className="px-2 py-2.5 text-[14px] font-medium text-black">Status</th>
             </tr>
           </thead>
           <tbody>
-            {mockData.map((row, idx) => (
-              <tr key={idx} className="border-b border-[#E4E7EE]/60 last:border-0 hover:bg-[#F4F7F9]/50 transition-colors">
-                <td className="py-4 px-4 text-[13px] font-medium text-[#666D80]">{row.unit}</td>
-                <td className="py-4 px-4 text-[13px] text-[#666D80]">{row.base}</td>
-                <td className="py-4 px-4 text-[13px] text-[#666D80]">{row.loss}</td>
-                <td className="py-4 px-4 text-[13px] text-[#666D80]">{row.cost}</td>
-                <td className="py-4 px-4 text-[13px]">
-                  {row.status === 'OK' && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#E3F7F2]/50 text-[#146E3C] border border-[#146E3C]/10 font-medium">
-                      <ShieldCheckIcon className="w-3 h-3" /> OK
-                    </span>
-                  )}
-                  {row.status === 'Leaking' && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 text-amber-600 border border-amber-200/50 font-medium">
-                      <AlertIcon className="w-3 h-3" /> Leaking
-                    </span>
-                  )}
-                  {row.status === 'Unmeasured' && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-gray-100 text-gray-500 border border-gray-200/50 font-medium">
-                      <UnknownIcon className="w-3 h-3" /> Unmeasured
-                    </span>
-                  )}
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                tabIndex={0}
+                role="button"
+                className="h-10 cursor-pointer border-b border-neutral-200 last:border-0 hover:bg-neutral-50 focus-visible:bg-neutral-50 focus-visible:outline-none"
+                onClick={() => onAnalyze(row.class === "L4" ? "cycle" : row.class === "L2" ? "runtime" : "performance")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onAnalyze(row.class === "L4" ? "cycle" : row.class === "L2" ? "runtime" : "performance");
+                  }
+                }}
+              >
+                <td className="px-2 text-[14px] font-medium text-black">{row.title}</td>
+                <td className="px-2 font-mono text-[13px] text-neutral-700">{row.class}</td>
+                <td className="px-2 text-[14px] tabular-nums text-neutral-700">{fmtT(row.t)}</td>
+                <td className="px-2 text-[14px] tabular-nums text-neutral-700">
+                  {row.class === "L4" ? fmtInr(assessment.closure.gapCostInr) : "—"}
+                </td>
+                <td className="px-2">
+                  <Pill tone={tone(row.score)}>{label(row.score)}</Pill>
                 </td>
               </tr>
             ))}
@@ -65,14 +122,18 @@ export function LeaksTable() {
       </div>
     </div>
   );
-}
 
-function ShieldCheckIcon(props: any) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>;
-}
-function AlertIcon(props: any) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>;
-}
-function UnknownIcon(props: any) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>;
+  if (!expanded) return table;
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center p-6">
+      <button
+        type="button"
+        aria-label="Close expanded table"
+        className="absolute inset-0 bg-[#132649]/25"
+        onClick={() => setExpanded(false)}
+      />
+      <div className="relative w-full max-w-5xl">{table}</div>
+    </div>
+  );
 }

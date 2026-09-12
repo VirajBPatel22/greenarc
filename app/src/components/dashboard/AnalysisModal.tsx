@@ -1,132 +1,239 @@
-import { useState } from 'react';
-import { ChevronDown, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, CaretDown, ShieldCheck, Warning } from "@phosphor-icons/react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+
+import { assessment, fmtInt, fmtPct } from "@/data/assessment";
+import {
+  balance,
+  explainedShare,
+  kpi,
+  secFigures,
+  type AnalyzeTab,
+} from "@/data/figures";
+import { FigModal } from "./FigModal";
+
+const TABS: { id: AnalyzeTab; label: string }[] = [
+  { id: "cycle", label: "Cycle Count" },
+  { id: "runtime", label: "Runtime Hours" },
+  { id: "performance", label: "Performance" },
+];
+
+const FACILITY = "FAC-001";
 
 interface AnalysisModalProps {
   isOpen: boolean;
+  tab: AnalyzeTab;
+  onTab: (tab: AnalyzeTab) => void;
   onClose: () => void;
+  onOptimize: () => void;
+  initialDevice?: string;
 }
 
-export function AnalysisModal({ isOpen, onClose }: AnalysisModalProps) {
-  const [activeTab, setActiveTab] = useState('emissions');
-
-  if (!isOpen) return null;
+export function AnalysisModal({
+  isOpen, tab, onTab, onClose, onOptimize, initialDevice = FACILITY,
+}: AnalysisModalProps) {
+  const [device, setDevice] = useState(initialDevice);
+  useEffect(() => {
+    if (isOpen) setDevice(initialDevice);
+  }, [isOpen, initialDevice]);
+  const devices = useMemo(
+    () => [
+      { id: FACILITY, name: assessment.facility.name, label: FACILITY },
+      ...assessment.closure.perAsset.map((a) => ({
+        id: a.nodeId,
+        name: a.name,
+        label: a.nodeId.replace("u-", "").toUpperCase(),
+      })),
+    ],
+    [],
+  );
+  const selected = devices.find((d) => d.id === device) ?? devices[0];
+  const asset = assessment.closure.perAsset.find((a) => a.nodeId === device);
+  const rows = rowsFor(tab, asset);
+  const title = titleFor(tab);
+  const ticks = 50;
+  const filled = Math.round((explainedShare.current / 100) * ticks);
+  const healthy = !balance.isMaterial;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#132649]/20 backdrop-blur-[2px]">
-      <div 
-        className="bg-white rounded-[20px] shadow-2xl w-full max-w-[500px] overflow-hidden flex flex-col animate-in fade-in zoom-in duration-200"
-      >
-        <div className="p-6 pb-4">
-          <h2 className="text-[18px] font-semibold text-[#132649]">Deep Analysis</h2>
-          <p className="text-[13px] text-[#666D80] mt-1">
-            Track plant operations and efficiency gaps.
+    <FigModal open={isOpen} onClose={onClose} labelledBy="analyze-title">
+      <div className="flex flex-col gap-5">
+        <div>
+          <h2 id="analyze-title" className="text-[20px] font-medium leading-[1.4] text-black">
+            Performance Analyze
+          </h2>
+          <p className="mt-1.5 text-[14px] leading-[1.55] text-ui-muted">
+            {blurbFor(tab)}
           </p>
+        </div>
 
-          <div className="flex bg-[#F6F8FA] rounded-xl p-1 mt-6 border border-[#E4E7EE]/50">
-            {[
-              { id: 'emissions', label: 'Emissions' },
-              { id: 'energy', label: 'Energy Usage' },
-              { id: 'financial', label: 'Financial' }
-            ].map(tab => (
+        <div className="flex gap-1.5 rounded-xl border border-neutral-300 bg-neutral-100 p-2">
+          {TABS.map((t) => {
+            const active = tab === t.id;
+            return (
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "flex-1 text-[13px] font-medium py-1.5 rounded-lg transition-all",
-                  activeTab === tab.id
-                    ? "bg-[#2D71F7] text-white shadow-sm"
-                    : "text-[#666D80] hover:text-[#132649] hover:bg-white/50"
-                )}
+                key={t.id}
+                type="button"
+                onClick={() => onTab(t.id)}
+                className={
+                  active
+                    ? "h-8 flex-1 rounded-lg bg-gradient-to-b from-brand-600 to-brand-400 px-3 text-[14px] font-medium text-white"
+                    : "h-8 flex-1 rounded-lg px-3 text-[14px] font-medium text-black hover:bg-white/70"
+                }
               >
-                {tab.label}
+                {t.label}
               </button>
+            );
+          })}
+        </div>
+
+        <div>
+          <p className="mb-1.5 text-[16px] font-medium tracking-[-0.02em] text-black">Device</p>
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                className="flex h-12 w-full items-center gap-2 rounded-lg border border-neutral-300 bg-brand-50 px-3 text-left text-[14px] font-medium text-black"
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  {selected.label} · {selected.name}
+                </span>
+                <CaretDown size={24} className="shrink-0 text-neutral-700" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="start"
+                sideOffset={6}
+                className="z-[60] w-[var(--radix-dropdown-menu-trigger-width)] overflow-hidden rounded-xl border border-neutral-300 bg-white p-1 shadow-xl"
+              >
+                {devices.map((d) => (
+                  <DropdownMenu.Item
+                    key={d.id}
+                    className="cursor-pointer rounded-lg px-3 py-2 text-[14px] font-medium text-black outline-none hover:bg-neutral-50"
+                    onSelect={() => setDevice(d.id)}
+                  >
+                    {d.label} · {d.name}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        </div>
+
+        <div className="rounded-r-xl border-l-[3px] border-brand-600 bg-neutral-100 p-3">
+          <p className="text-[16px] font-medium tracking-[-0.02em] text-black">{title}</p>
+          <p className="mb-3 text-[14px] leading-[1.55] text-neutral-600">{selected.label}</p>
+          <div className="flex flex-col gap-1 rounded-lg border border-neutral-300 bg-white p-3">
+            {rows.map((row) => (
+              <div key={row.label} className="flex items-center justify-between gap-3">
+                <span className="text-[14px] font-medium text-black">{row.label}</span>
+                <span className="text-[18px] leading-[1.55] text-ui-muted">{row.value}</span>
+              </div>
             ))}
           </div>
+        </div>
 
-          <div className="mt-6">
-            <label className="text-[13px] font-medium text-[#132649] mb-2 block">Process Unit</label>
-            <div className="relative">
-              <select className="w-full appearance-none bg-white border border-[#E4E7EE] rounded-xl px-4 py-2.5 text-[14px] text-[#132649] font-medium focus:outline-none focus:ring-2 focus:ring-[#2D71F7]/20">
-                <option>Foundry Kiln A</option>
-                <option>Boiler 2</option>
-                <option>Compressor Array</option>
-              </select>
-              <ChevronDown className="w-4 h-4 text-[#666D80] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="rounded-xl border border-neutral-300 bg-neutral-100 p-3">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[16px] font-medium tracking-[-0.02em] text-black">Balance explained</p>
+              <p className="text-[14px] leading-[1.55] text-ui-muted">
+                Share of billed kWh the asset register accounts for
+              </p>
             </div>
+            <span className={`inline-flex h-6 items-center gap-1 rounded-lg px-2 text-[12px] font-medium ${
+              healthy ? "bg-success-50 text-success-700" : "bg-warning-50 text-warning-700"
+            }`}>
+              {healthy ? <ShieldCheck size={14} /> : <Warning size={14} />}
+              {healthy ? "In band" : "Material gap"}
+            </span>
           </div>
-
-          <div className="mt-6 border border-[#E4E7EE] rounded-xl overflow-hidden bg-gray-50/30">
-            <div className="p-4 border-b border-[#E4E7EE]">
-              <h4 className="text-[14px] font-semibold text-[#132649]">
-                {activeTab === 'emissions' && 'Emissions Summary'}
-                {activeTab === 'energy' && 'Energy Usage Summary'}
-                {activeTab === 'financial' && 'Financial Exposure'}
-              </h4>
-              <p className="text-[12px] text-[#666D80] mt-0.5">Foundry Kiln A</p>
+          <div className="flex items-center gap-3">
+            <div className="flex h-[26px] min-w-0 flex-1 gap-0.5">
+              {Array.from({ length: ticks }, (_, i) => (
+                <span
+                  key={i}
+                  className={
+                    i < filled
+                      ? "min-w-px flex-1 rounded-sm bg-gradient-to-r from-brand-600 to-brand-200"
+                      : "min-w-px flex-1 rounded-sm bg-white"
+                  }
+                />
+              ))}
             </div>
-            
-            <div className="p-4 bg-white space-y-3">
-              <div className="flex justify-between items-center text-[13px]">
-                <span className="text-[#666D80] font-medium">MAX. Allowed</span>
-                <span className="text-[#132649] font-semibold">12,000</span>
-              </div>
-              <div className="flex justify-between items-center text-[13px]">
-                <span className="text-[#666D80] font-medium">Total Registered</span>
-                <span className="text-[#132649] font-semibold">2,600</span>
-              </div>
-              <div className="flex justify-between items-center text-[13px]">
-                <span className="text-[#666D80] font-medium">Avg. Daily Output</span>
-                <span className="text-[#132649] font-semibold">6</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <div className="flex justify-between items-end mb-3">
-              <div>
-                <h4 className="text-[14px] font-semibold text-[#132649]">Leak Score</h4>
-                <p className="text-[12px] text-[#666D80] mt-0.5">Current Estimated Operational Condition</p>
-              </div>
-              <div className="flex items-center gap-1.5 bg-[#E3F7F2]/50 text-[#146E3C] px-2.5 py-1 rounded-md border border-[#146E3C]/10">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span className="text-[11px] font-semibold">Normal</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <div className="flex-1 flex gap-1 h-3">
-                {[...Array(30)].map((_, i) => (
-                  <div 
-                    key={i} 
-                    className={cn(
-                      "flex-1 rounded-sm",
-                      i < 23 ? "bg-[#2D71F7]" : "bg-[#E4E7EE]"
-                    )}
-                  />
-                ))}
-              </div>
-              <span className="text-[14px] font-bold text-[#132649]">78%</span>
-            </div>
+            <span className="shrink-0 text-[20px] font-medium leading-[1.4] text-black">
+              {explainedShare.current}%
+            </span>
           </div>
         </div>
 
-        <div className="p-4 border-t border-[#E4E7EE] bg-gray-50 flex gap-3 justify-end">
-          <Button 
+        <div className="flex gap-6">
+          <button
+            type="button"
             onClick={onClose}
-            variant="stroke" 
-            className="border-[#E4E7EE] text-[#132649] font-medium px-6 hover:bg-gray-100"
+            className="flex h-12 flex-1 items-center justify-center rounded-xl border border-neutral-300 bg-neutral-100 text-[16px] text-black hover:bg-neutral-50"
           >
             Cancel
-          </Button>
-          <Button 
-            className="bg-[#2D71F7] hover:bg-blue-600 text-white font-medium px-8 shadow-sm flex items-center gap-2"
+          </button>
+          <button
+            type="button"
+            onClick={onOptimize}
+            className="flex h-12 flex-1 items-center justify-center gap-3 rounded-xl border-[1.5px] border-brand-400 bg-gradient-to-b from-brand-600 to-brand-400 text-[16px] font-medium tracking-[-0.02em] text-white hover:from-brand-600 hover:to-brand-500"
           >
-            &larr; Optimize
-          </Button>
+            <ArrowLeft size={18} />
+            Optimize
+            <ArrowRight size={18} />
+          </button>
         </div>
       </div>
-    </div>
+    </FigModal>
   );
+}
+
+function blurbFor(tab: AnalyzeTab) {
+  if (tab === "cycle") return "Billed vs attributable demand — the residual is the leak the bill cannot name.";
+  if (tab === "runtime") return "Specific energy against the cluster benchmark, and kWh that would come back if the gap closed.";
+  return "What the ranked findings and the MACC bundle do to emissions and rupees.";
+}
+
+function titleFor(tab: AnalyzeTab) {
+  if (tab === "cycle") return "Energy balance";
+  if (tab === "runtime") return "SEC vs cluster";
+  return "Facility performance";
+}
+
+function rowsFor(
+  tab: AnalyzeTab,
+  asset?: { name: string; kwh: number },
+): { label: string; value: string }[] {
+  if (tab === "cycle") {
+    if (asset) {
+      const share = asset.kwh / assessment.closure.attributableKwh;
+      return [
+        { label: "This asset", value: `${fmtInt(asset.kwh)} kWh` },
+        { label: "Share of attributable", value: fmtPct(share) },
+        { label: "Facility residual", value: `${balance.gap} kWh` },
+      ];
+    }
+    return [
+      { label: "Billed", value: `${balance.billed} kWh` },
+      { label: "Attributable", value: `${balance.attributable} kWh` },
+      { label: "Residual", value: `${balance.gap} kWh` },
+    ];
+  }
+  if (tab === "runtime") {
+    return [
+      { label: "SEC", value: `${secFigures.display} ${secFigures.unit}` },
+      { label: "Cluster benchmark", value: `${secFigures.benchmarkDisplay} ${secFigures.unit}` },
+      { label: "Recoverable", value: secFigures.recoverable },
+    ];
+  }
+  return [
+    { label: "Balance explained", value: `${explainedShare.current}%` },
+    { label: "SEC vs benchmark", value: secFigures.gamma },
+    { label: "Baseline emissions", value: `${kpi.emissions.value} tCO₂e` },
+    { label: "Annual output", value: explainedShare.output },
+    { label: "Identified saving", value: kpi.freeAbatement.value },
+  ];
 }
