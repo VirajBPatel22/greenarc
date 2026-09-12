@@ -4,7 +4,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
 } from 'recharts';
 import { 
-  ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal, ArrowUpRight, ArrowLeft, Download, Check
+  ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal, ArrowUpRight, ArrowLeft, Download, Check, Settings, HelpCircle, Database
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -215,7 +215,7 @@ export default function Reports() {
 
   // Apply filters
   const filteredData = useMemo(() => {
-    let data = selectedDate ? hourlyData : dailyData;
+    let data: any[] = selectedDate ? hourlyData : dailyData;
     if (tableStatusFilter !== 'All') {
       data = data.filter(d => d.status === tableStatusFilter);
     }
@@ -223,7 +223,7 @@ export default function Reports() {
   }, [selectedDate, hourlyData, dailyData, tableStatusFilter]);
 
   const chartData = useMemo(() => {
-    let data = selectedDate ? hourlyData : dailyData;
+    let data: any[] = selectedDate ? hourlyData : dailyData;
     if (chartStatusFilter !== 'All') {
       data = data.filter(d => d.status === chartStatusFilter);
     }
