@@ -1,489 +1,247 @@
-import { useState, useMemo } from 'react';
-import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
-} from 'recharts';
-import { 
-  ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal, ArrowUpRight, ArrowLeft, Download, Check, Settings, HelpCircle, Database
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import {
+  ArrowLeft, ArrowUpRight, CaretLeft, CaretRight, Check, DownloadSimple,
+  FadersHorizontal, Lightning, SlidersHorizontal, Thermometer, Waveform,
+} from "@phosphor-icons/react";
+import {
+  CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from "recharts";
 
-// ─── Domain Data & Generators ─────────────────────────────────────────────
-const UNITS = [
-  { id: 'COMP-01', label: 'COMP-01' },
-  { id: 'KILN-01', label: 'KILN-01' },
-  { id: 'BOILER-02', label: 'BOILER-02' },
-];
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { FigSelect } from "@/components/chrome/FigSelect";
+import { Button } from "@/components/ui/button";
+import { Pill } from "@/components/ui/pill";
+import { cn } from "@/lib/utils";
+import { assessment, fmtInt } from "@/data/assessment";
+import {
+  METRICS, addDays, formatMetric, fmtDateShort, metricValue, seriesFor,
+  statusTone, trendUnits, unitRow, type MetricId,
+} from "@/data/period";
 
-const METRICS = [
-  { id: 'sec', label: 'SEC', unit: 'kWh/t', color: '#2D71F7' },
-  { id: 'emissions', label: 'Emissions', unit: 'tCO₂e', color: '#F5A623' },
-  { id: 'leak', label: 'Leak Loss', unit: 'kWh', color: '#146E3C' },
-  { id: 'cost', label: 'At Risk', unit: '₹k', color: '#D0021B' },
-];
+const UNITS = trendUnits();
 
-function seedRand(seed: number) {
-  let s = seed;
-  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
-}
-
-// Generate daily report data
-function generateDailyData(unitId: string, days: number, dateStart: Date) {
-  const rand = seedRand(unitId.charCodeAt(0) * 17 + dateStart.getTime());
-  return Array.from({ length: days }, (_, i) => {
-    const date = new Date(dateStart);
-    date.setDate(date.getDate() + i);
-    const dateStr = date.toISOString().slice(0, 10);
-    const label = `${date.getDate()} ${date.toLocaleString('default', { month: 'short' })}`;
-    
-    // Values scaled for the chart (0-100 range roughly)
-    const sec = +(60 + rand() * 30).toFixed(1);
-    const emissions = +(40 + rand() * 40).toFixed(1);
-    const leak = +(10 + rand() * 20).toFixed(1);
-    const cost = +(20 + rand() * 15).toFixed(1);
-    
-    // Actual table values
-    const tableSec = +(1150 + rand() * 600 - 100).toFixed(0);
-    const tableEmissions = +(320 + rand() * 120 - 40).toFixed(1);
-    const tableLeak = +(3000 + rand() * 4000).toFixed(0);
-    const tableCost = +(60 + rand() * 80).toFixed(0);
-    const efficiency = +(75 + rand() * 20).toFixed(0);
-    const status = tableSec > 1600 ? 'Leaking' : tableSec < 1250 ? 'OK' : 'Warning';
-
-    return { 
-      date: dateStr, label, 
-      sec, emissions, leak, cost,
-      tableSec, tableEmissions, tableLeak, tableCost, efficiency, status
-    };
-  });
-}
-
-// Generate hourly report data for a specific day
-function generateHourlyData(unitId: string, dateStr: string) {
-  const rand = seedRand(unitId.charCodeAt(0) + new Date(dateStr).getTime());
-  return Array.from({ length: 12 }, (_, i) => {
-    const hour = 8 + i; // 8 AM to 7 PM
-    const timeStr = `${hour.toString().padStart(2, '0')}:00`;
-    
-    // Values scaled for the chart
-    const sec = +(60 + Math.sin(i) * 15 + rand() * 10).toFixed(1);
-    const emissions = +(40 + Math.cos(i) * 20 + rand() * 10).toFixed(1);
-    const leak = +(10 + rand() * 5).toFixed(1);
-    const cost = +(20 + rand() * 8).toFixed(1);
-
-    // Actual table values
-    const tableSec = +(1150 + rand() * 600 - 100).toFixed(0);
-    const tableEmissions = +(320 + rand() * 120 - 40).toFixed(1);
-    const tableLeak = +(3000 + rand() * 4000).toFixed(0);
-    const tableCost = +(60 + rand() * 80).toFixed(0);
-    const efficiency = +(75 + rand() * 20).toFixed(0);
-    const status = tableSec > 1600 ? 'Leaking' : tableSec < 1250 ? 'OK' : 'Warning';
-
-    return { 
-      time: timeStr, label: timeStr,
-      sec, emissions, leak, cost,
-      tableSec, tableEmissions, tableLeak, tableCost, efficiency, status
-    };
-  });
-}
-
-// Date format helper
-function fmtDate(d: Date) {
-  return `${d.getDate().toString().padStart(2, '0')} ${d.toLocaleString('default', { month: 'short' })} ${d.getFullYear().toString().slice(2)}`;
-}
-
-function addDays(d: Date, n: number) {
-  const r = new Date(d);
-  r.setDate(r.getDate() + n);
-  return r;
-}
-
-// ─── Custom Tooltip ────────────────────────────────────────────────────────────
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="bg-white border border-[#E4E7EE] rounded-xl p-3 shadow-[0_8px_30px_rgb(0,0,0,0.12)] text-[12px] min-w-[180px]">
-      <p className="font-semibold text-[#132649] mb-3">{label}</p>
-      {payload.map((p: any, i: number) => {
-        const metric = METRICS.find(m => m.id === p.dataKey);
-        return (
-          <div key={i} className="flex justify-between items-center gap-4 mb-2 last:mb-0">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }}></span>
-              <span className="text-[#666D80]">{metric?.label}</span>
-            </div>
-            <span className="font-bold text-[#132649]">{p.value} {metric?.unit}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
-
-// ─── Simple SVG Gauge Component ───────────────────────────────────────────────
-function MetricGauge({ title, subtitle, value, max, unit, color, icon: Icon }: any) {
-  const radius = 40;
-  const circumference = 2 * Math.PI * radius;
-  // Make it a semi-circle (half circumference)
-  const arcLength = circumference / 2;
-  const strokeDasharray = `${arcLength} ${circumference}`;
-  const strokeDashoffset = arcLength - (value / max) * arcLength;
-
-  return (
-    <div className="bg-white border border-[#E4E7EE] rounded-2xl p-5 shadow-sm flex flex-col relative h-[140px]">
-      <div className="flex justify-between items-start mb-2">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-[#F4F7F9] flex items-center justify-center text-[#2D71F7]">
-            <Icon className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-[14px] font-semibold text-[#132649]">{title}</h3>
-            <p className="text-[11px] text-[#666D80]">{subtitle}</p>
-          </div>
-        </div>
-        <button className="text-[#666D80] hover:text-[#132649]">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-        </button>
-      </div>
-
-      <div className="absolute bottom-4 left-0 w-full flex items-end justify-between px-6">
-        <div className="w-24 h-12 relative overflow-hidden -ml-2">
-          <svg viewBox="0 0 100 50" className="w-full h-full overflow-visible">
-            {/* Background arc */}
-            <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#F0F2F5" strokeWidth="12" strokeLinecap="round" />
-            {/* Value arc */}
-            <path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke={color} strokeWidth="12" strokeLinecap="round"
-              strokeDasharray={strokeDasharray} strokeDashoffset={strokeDashoffset}
-              style={{ transition: 'stroke-dashoffset 1s ease-in-out' }}
-            />
-          </svg>
-          <div className="absolute bottom-0 left-0 w-full flex justify-between text-[11px] text-[#666D80] font-medium px-1">
-            <span>0</span>
-            <span>{max}</span>
-          </div>
-        </div>
-        
-        <div className="flex items-baseline gap-1 relative z-10">
-          <span className="text-[22px] font-bold text-[#132649] leading-none">{value}</span>
-          <span className="text-[12px] text-[#666D80] font-medium">{unit}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Main Component ────────────────────────────────────────────────────────────
 export default function Reports() {
-  const [selectedUnit, setSelectedUnit] = useState('COMP-01');
-  const [dateStart, setDateStart] = useState(new Date('2026-07-01'));
-  const [granularity, setGranularity] = useState<'Daily' | 'Weekly' | 'Monthly'>('Monthly');
-  
-  const days = granularity === 'Monthly' ? 31 : granularity === 'Weekly' ? 7 : 1;
-  const dateEnd = addDays(dateStart, days - 1);
-  
-  const [activeMetrics, setActiveMetrics] = useState<Record<string, boolean>>({
-    sec: true, emissions: false, leak: true, cost: true
+  const [params, setParams] = useSearchParams();
+  const unitParam = params.get("unit");
+  const selected = UNITS.find((u) => u.id === unitParam) ?? null;
+
+  const [unitId, setUnitId] = useState(selected?.id ?? UNITS[0].id);
+  const [granularity, setGranularity] = useState<"Daily" | "Weekly" | "Monthly">("Monthly");
+  const [dateStart, setDateStart] = useState(new Date("2025-07-01"));
+  const [active, setActive] = useState<Record<MetricId, boolean>>({
+    demand: true, share: false, sec: true, emissions: true, saving: false,
   });
+  const [chartFilter, setChartFilter] = useState("All");
+  const [tableFilter, setTableFilter] = useState("All");
+  const [chartOpen, setChartOpen] = useState(false);
+  const [tableOpen, setTableOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
 
-  // State for drill-down
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  // Filters
-  const [chartStatusFilter, setChartStatusFilter] = useState('All');
-  const [isChartDropdownOpen, setIsChartDropdownOpen] = useState(false);
-  
-  const [tableStatusFilter, setTableStatusFilter] = useState('All');
-  const [isTableDropdownOpen, setIsTableDropdownOpen] = useState(false);
-
-  const toggleMetric = (id: string) => {
-    setActiveMetrics(prev => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  // Generate data
-  const dailyData = useMemo(
-    () => generateDailyData(selectedUnit, days, dateStart),
-    [selectedUnit, days, dateStart]
-  );
-
-  const hourlyData = useMemo(
-    () => selectedDate ? generateHourlyData(selectedUnit, selectedDate) : [],
-    [selectedUnit, selectedDate]
-  );
-
-  // Apply filters
-  const filteredData = useMemo(() => {
-    let data: any[] = dailyData;
-    if (tableStatusFilter !== 'All') {
-      data = data.filter(d => d.status === tableStatusFilter);
-    }
-    return data;
-  }, [dailyData, tableStatusFilter]);
+  const ticks = granularity === "Monthly" ? 12 : granularity === "Weekly" ? 7 : 14;
+  const dateEnd = addDays(dateStart, granularity === "Monthly" ? 364 : granularity === "Weekly" ? 6 : 13);
+  const focusId = selected?.id ?? unitId;
 
   const chartData = useMemo(() => {
-    let data: any[] = selectedDate ? hourlyData : dailyData;
-    if (chartStatusFilter !== 'All') {
-      data = data.filter(d => d.status === chartStatusFilter);
-    }
-    return data;
-  }, [selectedDate, hourlyData, dailyData, chartStatusFilter]);
+    const base = seriesFor(focusId, "demand", dateStart, ticks);
+    return base.map((p, i) => {
+      const t = addDays(dateStart, granularity === "Monthly" ? i * 30 : i);
+      return {
+        label: granularity === "Monthly"
+          ? t.toLocaleString("en-GB", { month: "short" })
+          : p.label,
+        demand: metricValue(focusId, "demand") / (granularity === "Monthly" ? 12 : granularity === "Weekly" ? 52 : 365),
+        share: metricValue(focusId, "share"),
+        sec: metricValue(focusId, "sec"),
+        emissions: metricValue(focusId, "emissions") / (granularity === "Monthly" ? 12 : 365),
+        saving: metricValue(focusId, "saving") / (granularity === "Monthly" ? 12 : 365),
+      };
+    });
+  }, [focusId, dateStart, ticks, granularity]);
 
-  // Averages for the gauges in drill-down
-  const averages = useMemo(() => {
-    if (!hourlyData.length) return { sec: 0, emissions: 0, leak: 0, cost: 0 };
-    const sums = hourlyData.reduce((acc, row) => ({
-      sec: acc.sec + row.sec,
-      emissions: acc.emissions + row.emissions,
-      leak: acc.leak + row.leak,
-      cost: acc.cost + row.cost,
-    }), { sec: 0, emissions: 0, leak: 0, cost: 0 });
-    const len = hourlyData.length;
-    return {
-      sec: (sums.sec / len).toFixed(1),
-      emissions: (sums.emissions / len).toFixed(1),
-      leak: (sums.leak / len).toFixed(1),
-      cost: (sums.cost / len).toFixed(1),
-    };
-  }, [hourlyData]);
+  const rows = UNITS.map(unitRow).filter((r) => tableFilter === "All" || r.status === tableFilter);
+  const measures = assessment.macc.filter((m) => !selected || m.nodeId === selected.id || selected.id === "fac-001");
 
-  // Navigate date range (only applies to general view)
-  const navigate = (dir: 1 | -1) => {
-    setDateStart(prev => addDays(prev, dir * days));
+  const exportCsv = () => {
+    const header = "Unit,Name,Demand_kWh,Share_pct,SEC_kWh_t,Emissions_t,Saving_INR,Status";
+    const body = rows.map((r) =>
+      [r.label, r.name, r.demand, r.share.toFixed(1), r.sec, r.emissions.toFixed(2), r.saving, r.status].join(","),
+    ).join("\n");
+    const blob = new Blob([`${header}\n${body}\n`], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = selected ? `greenarc-${selected.label}.csv` : "greenarc-compliance.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
 
+  const gaugeUnit = selected ?? UNITS.find((u) => u.id === unitId)!;
+
   return (
-    <DashboardLayout title="Compliance Report">
-      <div className="flex flex-col gap-6 pb-10">
-        
-        {/* ── Header ── */}
-        <div className="flex items-center justify-between pt-2">
-          {selectedDate ? (
-            // Drill-down Header
-            <div className="flex items-center gap-4">
-              <button 
-                onClick={() => setSelectedDate(null)}
-                className="w-10 h-10 rounded-xl border border-[#E4E7EE] bg-white flex items-center justify-center text-[#132649] hover:bg-gray-50 transition-colors shadow-sm"
-              >
-                <ArrowLeft className="w-5 h-5" />
+    <DashboardLayout
+      title={selected ? selected.label : "Compliance Report"}
+      subtitle="Annual assessment allocated across the window · export is the same figures"
+    >
+      <div className="flex flex-col gap-4 pb-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {selected ? (
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => setParams({})} className="fig-iconbtn-sm" aria-label="Back">
+                <ArrowLeft size={16} />
               </button>
-              <h1 className="text-[18px] font-semibold text-[#132649] tracking-tight">{selectedUnit} - {selectedDate}</h1>
+              <h2 className="text-[18px] font-medium text-black">{selected.label}</h2>
             </div>
           ) : (
-            // General Header Controls
-            <div className="flex items-center gap-4">
-              {/* Unit Dropdown */}
-              <div className="relative">
-                <select 
-                  value={selectedUnit}
-                  onChange={e => setSelectedUnit(e.target.value)}
-                  className="appearance-none bg-white border border-[#E4E7EE] rounded-xl pl-4 pr-10 py-2.5 text-[14px] font-semibold text-[#132649] shadow-sm hover:bg-gray-50 transition-colors outline-none cursor-pointer min-w-[140px]"
-                >
-                  {UNITS.map(u => <option key={u.id} value={u.id}>{u.label}</option>)}
-                </select>
-                <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#666D80] pointer-events-none" />
-              </div>
-            </div>
+            <FigSelect
+              ariaLabel="Select unit"
+              value={unitId}
+              onChange={setUnitId}
+              options={UNITS.map((u) => ({ id: u.id, label: u.label, hint: u.name }))}
+            />
           )}
-
-          {/* Right Header Controls */}
-          <div className="flex items-center gap-4">
-            {/* Granularity Toggle */}
-            <div className="flex items-center bg-white border border-[#E4E7EE] rounded-xl p-1 shadow-sm">
-              {(['Daily', 'Weekly', 'Monthly'] as const).map(g => (
-                <button 
-                  key={g} 
-                  onClick={() => setGranularity(g)}
-                  className={cn(
-                    "px-4 py-1.5 text-[13px] font-medium rounded-lg transition-colors",
-                    g === granularity ? "bg-gray-100 text-[#132649]" : "text-[#666D80] hover:text-[#132649]"
-                  )}
-                >
-                  {g}
-                </button>
-              ))}
-            </div>
-
-            {/* Date Navigator */}
-            <div className="flex items-center gap-2 bg-white border border-[#E4E7EE] rounded-xl px-4 py-2 shadow-sm">
-              <button onClick={() => navigate(-1)} className="text-[#666D80] hover:text-[#132649] transition-colors">
-                <ChevronLeft className="w-4 h-4" />
+          <div className="flex flex-wrap items-center gap-2">
+            {!selected && (
+              <div className="flex rounded-xl border border-neutral-300 bg-white p-1">
+                {(["Daily", "Weekly", "Monthly"] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setGranularity(g)}
+                    className={cn(
+                      "rounded-lg px-3 py-1.5 text-[13px] font-medium",
+                      granularity === g ? "bg-brand-600 text-white" : "text-ui-muted hover:text-black",
+                    )}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex h-10 items-center gap-1 rounded-xl border border-neutral-300 bg-white px-2">
+              <button type="button" className="grid size-7 place-items-center text-neutral-700" onClick={() => setDateStart((d) => addDays(d, -30))} aria-label="Previous">
+                <CaretLeft size={16} />
               </button>
-              <span className="text-[13px] font-semibold text-[#132649] whitespace-nowrap px-2">
-                {fmtDate(dateStart)} – {fmtDate(dateEnd)}
+              <span className="min-w-[10rem] px-1 text-center text-[13px] font-medium">
+                {fmtDateShort(dateStart)} – {fmtDateShort(dateEnd)}
               </span>
-              <button onClick={() => navigate(1)} className="text-[#666D80] hover:text-[#132649] transition-colors">
-                <ChevronRight className="w-4 h-4" />
+              <button type="button" className="grid size-7 place-items-center text-neutral-700" onClick={() => setDateStart((d) => addDays(d, 30))} aria-label="Next">
+                <CaretRight size={16} />
               </button>
             </div>
-
-            <Button className="bg-[#2D71F7] hover:bg-blue-600 text-white rounded-xl h-10 px-5 text-[13px] font-semibold shadow-sm gap-2">
-              <Download className="w-4 h-4" /> Export
+            <Button variant="primary" size="small" className="gap-2" onClick={exportCsv}>
+              <DownloadSimple size={14} /> Export
             </Button>
           </div>
         </div>
 
-        {/* ── Drill-down Gauges (Only visible when a date is selected) ── */}
-        {selectedDate && (
-          <div className="grid grid-cols-4 gap-6 mb-2 animate-in fade-in duration-200">
-            <MetricGauge title="Avg. SEC" subtitle="Total Runtime" value={averages.sec} max={100} unit="kWh/t" color="#2D71F7" icon={LineChart} />
-            <MetricGauge title="Avg. Emissions" subtitle="Power Performance" value={averages.emissions} max={100} unit="tCO₂e" color="#F5A623" icon={Settings} />
-            <MetricGauge title="Avg. Leak Loss" subtitle="Current Loss" value={averages.leak} max={100} unit="kWh" color="#146E3C" icon={HelpCircle} />
-            <MetricGauge title="Avg. At Risk" subtitle="Current Flow Rate" value={averages.cost} max={100} unit="₹k" color="#D0021B" icon={Database} />
+        {selected && (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Gauge title="Demand" subtitle="Attributable" value={formatMetric("demand", metricValue(selected.id, "demand"))} unit={selected.plant ? selected.plant.kwhDisplay === "unmeasured" ? "" : "kWh" : "kWh"} max={assessment.closure.attributableKwh} raw={metricValue(selected.id, "demand")} color="#2B6BE2" icon={Waveform} />
+            <Gauge title="Share" subtitle="Of attributable" value={formatMetric("share", metricValue(selected.id, "share"))} unit="%" max={100} raw={metricValue(selected.id, "share")} color="#F5A623" icon={Lightning} />
+            <Gauge title="SEC" subtitle="Facility figure" value={formatMetric("sec", metricValue(selected.id, "sec"))} unit="kWh/t" max={2000} raw={metricValue(selected.id, "sec")} color="#146E3C" icon={Thermometer} />
+            <Gauge title="₹ at stake" subtitle="MACC on this node" value={formatMetric("saving", metricValue(selected.id, "saving"))} unit="" max={assessment.bundle.annualSaving} raw={metricValue(selected.id, "saving")} color="#E11D48" icon={SlidersHorizontal} />
           </div>
         )}
 
-        {/* ── Middle Section: Graphic (Main View) ── */}
-        <div className="flex gap-6 h-[400px]">
-          {/* Left: Graphic Selector */}
-          <div className="w-[200px] shrink-0 bg-white border border-[#E4E7EE] rounded-2xl p-5 shadow-sm flex flex-col">
-            <h3 className="text-[14px] font-semibold text-[#132649] mb-5">Select Graphic</h3>
-            <div className="flex flex-col gap-4">
-              {METRICS.map(m => {
-                const isActive = activeMetrics[m.id];
-                return (
-                  <label key={m.id} className="flex items-center gap-3 cursor-pointer group">
-                    <div className={cn(
-                      "w-[18px] h-[18px] rounded flex items-center justify-center transition-colors border",
-                      isActive ? "bg-[#2D71F7] border-[#2D71F7]" : "border-[#E4E7EE] bg-gray-50 group-hover:border-[#2D71F7]/50"
+        <div className="flex flex-col gap-4 xl:flex-row">
+          <aside className="fig-card h-fit w-full shrink-0 p-5 xl:w-[200px]">
+            <h3 className="mb-4 text-[14px] font-medium text-black">Select Graphic</h3>
+            <ul className="flex flex-col gap-3">
+              {METRICS.map((m) => (
+                <li key={m.id}>
+                  <label className="flex cursor-pointer items-center gap-3">
+                    <span className={cn(
+                      "grid size-[18px] place-items-center rounded border",
+                      active[m.id] ? "border-brand-600 bg-brand-600" : "border-neutral-300 bg-neutral-50",
                     )}>
-                      {isActive && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
-                    </div>
-                    <span className="text-[13px] font-medium text-[#132649]">{m.label}</span>
-                    <input 
-                      type="checkbox" 
-                      className="sr-only" 
-                      checked={isActive} 
-                      onChange={() => toggleMetric(m.id)}
-                    />
+                      {active[m.id] && <Check size={12} weight="bold" className="text-white" />}
+                    </span>
+                    <span className="text-[13px] font-medium text-black">{m.label}</span>
+                    <input type="checkbox" className="sr-only" checked={active[m.id]} onChange={() => setActive((p) => ({ ...p, [m.id]: !p[m.id] }))} />
                   </label>
-                );
-              })}
-            </div>
-          </div>
+                </li>
+              ))}
+            </ul>
+          </aside>
 
-          {/* Right: Line Chart */}
-          <div className="flex-1 bg-white border border-[#E4E7EE] rounded-2xl p-6 shadow-sm flex flex-col relative">
-            <div className="flex justify-between items-start mb-6">
+          <section className="fig-card min-h-[360px] flex-1 p-5">
+            <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#132649]">Performance Graphic</h2>
-                <p className="text-[12px] text-[#666D80] mt-0.5">
-                  {selectedDate ? selectedDate : `${fmtDate(dateStart)} - ${fmtDate(dateEnd)}`}
-                </p>
+                <h2 className="text-[18px] font-medium text-black">Performance Graphic</h2>
+                <p className="text-[12px] text-ui-muted">{fmtDateShort(dateStart)} – {fmtDateShort(dateEnd)} · allocated annual figures</p>
               </div>
-              
-              <div className="flex gap-3">
+              <div className="flex gap-2">
                 <div className="relative">
-                  <button 
-                    onClick={() => setIsChartDropdownOpen(!isChartDropdownOpen)}
-                    className="flex items-center gap-2 border border-[#E4E7EE] rounded-lg px-3 py-1.5 text-[12px] font-medium text-[#132649] hover:bg-gray-50"
-                  >
-                    {chartStatusFilter} <ChevronDown className="w-3.5 h-3.5 text-[#666D80]" />
+                  <button type="button" onClick={() => setChartOpen((v) => !v)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-neutral-300 px-3 text-[12px] font-medium">
+                    {chartFilter}
                   </button>
-                  {isChartDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-1 w-32 bg-white border border-[#E4E7EE] rounded-xl shadow-lg z-10 py-1 overflow-hidden">
-                      {['All', 'OK', 'Warning', 'Leaking'].map(f => (
-                        <button
-                          key={f}
-                          onClick={() => { setChartStatusFilter(f); setIsChartDropdownOpen(false); }}
-                          className={cn(
-                            "w-full text-left px-4 py-2 text-[12px] hover:bg-gray-50 transition-colors",
-                            chartStatusFilter === f ? "font-semibold text-[#132649] bg-gray-50" : "text-[#666D80]"
-                          )}
-                        >
+                  {chartOpen && (
+                    <div className="absolute right-0 top-10 z-10 w-32 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                      {["All", "Running", "Warning", "Unmeasured"].map((f) => (
+                        <button key={f} type="button" className="block w-full px-3 py-2 text-left text-[12px] hover:bg-neutral-50" onClick={() => { setChartFilter(f); setChartOpen(false); }}>
                           {f}
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
-                <button className="w-8 h-8 flex items-center justify-center border border-[#E4E7EE] rounded-lg text-[#666D80] hover:text-[#132649] hover:bg-gray-50">
-                  <SlidersHorizontal className="w-4 h-4" />
+                <button type="button" onClick={() => setLayersOpen((v) => !v)} className="fig-iconbtn-sm" aria-label="Layers">
+                  <SlidersHorizontal size={16} />
                 </button>
               </div>
             </div>
-
-            <div className="flex-1 min-h-0">
+            {layersOpen && (
+              <p className="mb-3 text-[12px] text-ui-muted">
+                {gaugeUnit.label} · {gaugeUnit.name}. Toggles above choose which published series to draw. {chartFilter !== "All" ? `Chart filter is ${chartFilter} (applies to the table).` : ""}
+              </p>
+            )}
+            <div className="h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F0F2F5" />
-                  <XAxis 
-                    dataKey="label" 
-                    axisLine={false} 
-                    tickLine={false}
-                    tick={{ fill: '#666D80', fontSize: 11 }} 
-                    dy={12}
-                    interval={selectedDate ? 1 : Math.floor(chartData.length / 8)}
-                  />
-                  <YAxis 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{ fill: '#666D80', fontSize: 11 }}
-                    domain={[0, 100]} 
-                    ticks={[10, 20, 40, 60, 80, 100]}
-                  />
-                  <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#2D71F7', strokeWidth: 1, strokeDasharray: '4 4' }} />
-                  
-                  {METRICS.map(m => activeMetrics[m.id] && (
-                    <Line 
-                      key={m.id}
-                      type="stepAfter" 
-                      dataKey={m.id} 
-                      stroke={m.color} 
-                      strokeWidth={1.5}
-                      dot={false}
-                      activeDot={{ r: 4, fill: m.color, stroke: '#fff', strokeWidth: 2 }}
-                      isAnimationActive={false}
-                    />
+                <LineChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
+                  <CartesianGrid vertical={false} stroke="#ECEFF3" />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#666D80", fontSize: 11 }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: "#666D80", fontSize: 11 }} />
+                  <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E4E7EE" }} />
+                  {METRICS.map((m) => active[m.id] && (
+                    <Line key={m.id} type="stepAfter" dataKey={m.id} stroke={m.color} strokeWidth={1.5} dot={false} isAnimationActive={false} />
                   ))}
                 </LineChart>
               </ResponsiveContainer>
             </div>
-
-            {/* Custom Chart Legend matching Figma */}
-            <div className="flex items-center gap-6 mt-4 pl-4">
-              {METRICS.map(m => (
-                <div key={m.id} className={cn("flex items-center gap-2 transition-opacity", !activeMetrics[m.id] && "opacity-40")}>
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: m.color }}></span>
-                  <span className="text-[12px] font-medium text-[#132649]">{m.label}</span>
-                </div>
+            <div className="mt-3 flex flex-wrap gap-4">
+              {METRICS.map((m) => (
+                <span key={m.id} className={cn("flex items-center gap-2 text-[12px]", !active[m.id] && "opacity-40")}>
+                  <span className="size-2.5 rounded-full" style={{ backgroundColor: m.color }} />
+                  {m.label}
+                </span>
               ))}
             </div>
-          </div>
+          </section>
         </div>
 
-        {/* ── Bottom Section: Report Table ── */}
-        <div className="bg-white rounded-2xl border border-[#E4E7EE] shadow-sm overflow-hidden">
-          <div className="flex justify-between items-center p-6 pb-4">
+        <section className="fig-card overflow-hidden">
+          <div className="flex items-center justify-between p-5 pb-3">
             <div>
-              <h2 className="text-[16px] font-semibold text-[#132649]">Performance Report</h2>
-              <p className="text-[12px] text-[#666D80] mt-0.5">
-                {selectedDate ? selectedDate : `${fmtDate(dateStart)} - ${fmtDate(dateEnd)}`}
+              <h2 className="text-[18px] font-medium text-black">Performance Report</h2>
+              <p className="text-[12px] text-ui-muted">
+                {selected ? `${selected.label} · MACC rows from the engine` : `${fmtDateShort(dateStart)} – ${fmtDateShort(dateEnd)}`}
               </p>
             </div>
             <div className="relative">
-              <button 
-                onClick={() => setIsTableDropdownOpen(!isTableDropdownOpen)}
+              <button
+                type="button"
+                onClick={() => setTableOpen((v) => !v)}
                 className={cn(
-                  "flex items-center gap-2 border rounded-xl px-4 py-2 text-[13px] font-medium transition-colors",
-                  tableStatusFilter !== 'All' 
-                    ? "border-[#2D71F7] bg-[#EAF1FE] text-[#2D71F7]" 
-                    : "border-[#E4E7EE] text-[#132649] hover:bg-gray-50"
+                  "inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-[13px] font-medium",
+                  tableFilter === "All" ? "border-neutral-300 hover:bg-neutral-50" : "border-brand-600 bg-ui-tint text-brand-600",
                 )}
               >
-                <SlidersHorizontal className="w-4 h-4" /> 
-                {tableStatusFilter === 'All' ? 'Filter' : tableStatusFilter}
+                <FadersHorizontal size={16} /> {tableFilter === "All" ? "Filter" : tableFilter}
               </button>
-              {isTableDropdownOpen && (
-                <div className="absolute right-0 top-full mt-1 w-32 bg-white border border-[#E4E7EE] rounded-xl shadow-lg z-10 py-1 overflow-hidden">
-                  {['All', 'OK', 'Warning', 'Leaking'].map(f => (
-                    <button
-                      key={f}
-                      onClick={() => { setTableStatusFilter(f); setIsTableDropdownOpen(false); }}
-                      className={cn(
-                        "w-full text-left px-4 py-2 text-[12px] hover:bg-gray-50 transition-colors",
-                        tableStatusFilter === f ? "font-semibold text-[#132649] bg-gray-50" : "text-[#666D80]"
-                      )}
-                    >
+              {tableOpen && (
+                <div className="absolute right-0 top-12 z-10 w-36 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                  {["All", "Running", "Warning", "Unmeasured"].map((f) => (
+                    <button key={f} type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setTableFilter(f); setTableOpen(false); }}>
                       {f}
                     </button>
                   ))}
@@ -491,68 +249,101 @@ export default function Reports() {
               )}
             </div>
           </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left min-w-[900px]">
-              <thead>
-                <tr className="border-y border-[#E4E7EE] bg-[#F9FAFB]">
-                  {['Date', 'SEC (kWh/t)', 'Emissions (tCO₂e)', 'Leak Loss (kWh)', 'At Risk (₹k)', 'Efficiency (%)', 'Status', 'Action'].map(h => (
-                    <th key={h} className="py-3.5 px-6 text-[11px] font-semibold text-[#666D80] uppercase tracking-wide whitespace-nowrap">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredData.map((row: any, idx: number) => (
-                  <tr key={idx} className="border-b border-[#E4E7EE]/60 last:border-0 hover:bg-[#F9FAFB]/60 transition-colors">
-                    <td className="py-3.5 px-6 text-[13px] text-[#666D80] font-medium">
-                      {row.date}
-                    </td>
-                    <td className="py-3.5 px-6 text-[13px] text-[#132649] font-medium">{row.tableSec}</td>
-                    <td className="py-3.5 px-6 text-[13px] text-[#132649] font-medium">{row.tableEmissions}</td>
-                    <td className="py-3.5 px-6 text-[13px] text-[#132649] font-medium">{row.tableLeak.toLocaleString()}</td>
-                    <td className="py-3.5 px-6 text-[13px] text-[#132649] font-medium">₹{row.tableCost}k</td>
-                    <td className="py-3.5 px-6 text-[13px] text-[#132649] font-medium">{row.efficiency}%</td>
-                    <td className="py-3.5 px-6">
-                      <span className={cn(
-                        "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border",
-                        row.status === 'OK' && "bg-[#E3F7F2] text-[#146E3C] border-[#146E3C]/10",
-                        row.status === 'Leaking' && "bg-amber-50 text-amber-700 border-amber-200",
-                        row.status === 'Warning' && "bg-blue-50 text-blue-600 border-blue-100"
-                      )}>
-                        <span className={cn(
-                          "w-1.5 h-1.5 rounded-full",
-                          row.status === 'OK' && "bg-[#146E3C]",
-                          row.status === 'Leaking' && "bg-amber-500",
-                          row.status === 'Warning' && "bg-blue-500"
-                        )}></span>
-                        {row.status}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-6">
-                      {selectedDate === row.date ? (
-                        <button 
-                          onClick={() => setSelectedDate(null)}
-                          className="text-[#666D80] hover:text-[#132649] font-medium text-[13px] inline-flex items-center gap-1 bg-white border border-[#E4E7EE] px-3 py-1 rounded-lg transition-colors hover:bg-gray-50 shadow-sm"
-                        >
-                          <ArrowLeft className="w-3.5 h-3.5" /> Back
-                        </button>
-                      ) : (
-                        <button 
-                          onClick={() => setSelectedDate(row.date)}
-                          className="text-[#2D71F7] hover:text-blue-700 font-medium text-[13px] inline-flex items-center gap-1 bg-[#EAF1FE] px-3 py-1 rounded-lg transition-colors hover:bg-blue-100"
-                        >
-                          View <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </td>
+          {selected ? (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left">
+                <thead>
+                  <tr className="border-y border-neutral-200 bg-neutral-50">
+                    {["Measure", "Energy (kWh)", "Abatement (tCO₂e)", "Saving", "Payback", "Tier"].map((h) => (
+                      <th key={h} className="px-4 py-3 text-[11px] font-medium uppercase tracking-wide text-ui-muted">{h}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
+                </thead>
+                <tbody>
+                  {measures.map((m) => (
+                    <tr key={m.key} className="border-b border-neutral-200 last:border-0">
+                      <td className="px-4 py-3 text-[13px] font-medium text-black">{m.label}</td>
+                      <td className="px-4 py-3 text-[13px]">{m.energyKwh ? fmtInt(m.energyKwh) : "—"}</td>
+                      <td className="px-4 py-3 text-[13px]">{m.t.toFixed(1)}</td>
+                      <td className="px-4 py-3 text-[13px]">{formatMetric("saving", m.annualSaving)}</td>
+                      <td className="px-4 py-3 text-[13px]">{m.paybackMonths.toFixed(1)} mo</td>
+                      <td className="px-4 py-3 text-[13px]">{m.tier}</td>
+                    </tr>
+                  ))}
+                  {measures.length === 0 && (
+                    <tr><td colSpan={6} className="px-4 py-8 text-center text-[13px] text-ui-muted">No MACC row on this node.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[900px] text-left">
+                <thead>
+                  <tr className="border-y border-neutral-200 bg-neutral-50">
+                    {["Unit", "Demand (kWh)", "Share", "SEC (kWh/t)", "Emissions", "₹ at stake", "Status", ""].map((h) => (
+                      <th key={h} className="px-4 py-3 text-[11px] font-medium uppercase tracking-wide text-ui-muted">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.id} className="border-b border-neutral-200 last:border-0 hover:bg-neutral-50/60">
+                      <td className="px-4 py-3 text-[13px] font-medium">{row.label}</td>
+                      <td className="px-4 py-3 text-[13px]">{row.demand ? fmtInt(row.demand) : "unmeasured"}</td>
+                      <td className="px-4 py-3 text-[13px]">{row.demand ? `${row.share.toFixed(1)}%` : "—"}</td>
+                      <td className="px-4 py-3 text-[13px]">{fmtInt(row.sec)}</td>
+                      <td className="px-4 py-3 text-[13px]">{formatMetric("emissions", row.emissions)}</td>
+                      <td className="px-4 py-3 text-[13px]">{row.saving ? formatMetric("saving", row.saving) : "—"}</td>
+                      <td className="px-4 py-3"><Pill tone={statusTone(row.status)}>{row.status}</Pill></td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => setParams({ unit: row.id })}
+                          className="inline-flex items-center gap-1 rounded-lg bg-ui-tint px-3 py-1 text-[13px] font-medium text-brand-600 hover:bg-brand-50"
+                        >
+                          View <ArrowUpRight size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
       </div>
     </DashboardLayout>
+  );
+}
+
+function Gauge({
+  title, subtitle, value, unit, max, raw, color, icon: Icon,
+}: {
+  title: string; subtitle: string; value: string; unit: string;
+  max: number; raw: number; color: string; icon: typeof Waveform;
+}) {
+  const t = max > 0 ? Math.min(1, raw / max) : 0;
+  return (
+    <div className="fig-card relative flex h-[140px] flex-col p-4">
+      <div className="flex items-start gap-2">
+        <span className="fig-tile size-8"><Icon size={16} /></span>
+        <div>
+          <h3 className="text-[14px] font-medium text-black">{title}</h3>
+          <p className="text-[11px] text-ui-muted">{subtitle}</p>
+        </div>
+      </div>
+      <div className="mt-auto flex items-end justify-between">
+        <svg viewBox="0 0 100 50" className="h-12 w-24">
+          <path d="M 10 48 A 40 40 0 0 1 90 48" fill="none" stroke="#ECEFF3" strokeWidth="10" strokeLinecap="round" />
+          <path d="M 10 48 A 40 40 0 0 1 90 48" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
+            strokeDasharray={`${t * 126} 126`} />
+        </svg>
+        <div className="text-right">
+          <span className="text-[22px] font-medium text-black">{value}</span>
+          {unit && <span className="ml-1 text-[12px] text-ui-muted">{unit}</span>}
+        </div>
+      </div>
+    </div>
   );
 }
