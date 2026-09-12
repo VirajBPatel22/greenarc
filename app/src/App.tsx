@@ -6,6 +6,7 @@ import AssetRegister from "@/routes/AssetRegister";
 import Trend from "@/routes/Trend";
 import Reports from "@/routes/Reports";
 import SettingsPage from "@/routes/Settings";
+import PlantFlow from "@/routes/PlantFlow";
 
 export default function App() {
   return (
@@ -14,7 +15,7 @@ export default function App() {
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/asset-register" element={<AssetRegister />} />
       <Route path="/trend" element={<Trend />} />
-      <Route path="/plant-flow" element={<Placeholder />} />
+      <Route path="/plant-flow" element={<PlantFlow />} />
       <Route path="/advisor" element={<Placeholder />} />
       <Route path="/action-plan" element={<Placeholder />} />
       <Route path="/reports" element={<Reports />} />
