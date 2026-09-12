@@ -162,3 +162,34 @@ export const context = {
   output: `${facility.productOutput.value} ${facility.productOutput.unit}`,
   contractDemand: `${facility.contractDemandKva} kVA`,
 };
+
+/**
+ * Figures for the Figma Performance Analyze / Optimize panes.
+ *
+ * The kit labels a 0–100 bar "Health Score". That field does not exist in
+ * the engine — see the leak-score note above. What we do have is the share
+ * of billed kWh the asset register explains, and the same share after the
+ * MACC bundle's recovered energy is credited. Those are closure ratios,
+ * not a compressor health index.
+ */
+export const explainedShare = {
+  current: Math.round((closure.attributableKwh / closure.billedKwh) * 100),
+  afterBundle: Math.round(
+    Math.min(
+      1,
+      (closure.attributableKwh + bundle.energySavedKwh) / closure.billedKwh,
+    ) * 100,
+  ),
+  energySaving: fmtPct(bundle.energySavingFraction),
+  abatement: `${fmtT(bundle.abatementT)} tCO₂e`,
+  energySaved: `${fmtInt(bundle.energySavedKwh)} kWh`,
+  annualSaving: fmtInr(bundle.annualSaving),
+  output: `${facility.productOutput.value} ${facility.productOutput.unit}`,
+  measures: assessment.macc.slice(0, 3).map((m) => ({
+    key: m.key,
+    label: m.label,
+    detail: m.relation,
+  })),
+};
+
+export type AnalyzeTab = "cycle" | "runtime" | "performance";
