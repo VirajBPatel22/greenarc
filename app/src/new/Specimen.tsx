@@ -219,7 +219,7 @@ function Box({ label, style }: { label: string; style: React.CSSProperties }) {
     <div
       style={{
         width: 200, height: 96, background: "var(--ga-surface)",
-        border: "1px solid var(--ga-border)",
+        borderWidth: 1, borderStyle: "solid", borderColor: "var(--ga-border)",
         display: "grid", placeItems: "center",
         color: "var(--ga-ink-3)", fontSize: "var(--ga-text-sm)",
         ...style,

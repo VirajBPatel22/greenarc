@@ -24,6 +24,10 @@
  *    body is an anti-slop failure, so display splits to Space Grotesk and a
  *    mono joins for codes and figures. Inter keeps all UI and body text.
  *
+ * Contrast is measured, not assumed. `--ga-grey-500` is 55% and not a rounder
+ * 58% because 58 measured 4.30:1 on white and 56 still only reached 4.36:1 on
+ * the slightly darker page. The floor is 4.5 against both surfaces.
+ *
  * Nothing in this system hardcodes a value. Every colour, face, step, radius,
  * duration and easing below is referenced by name.
  *
@@ -58,8 +62,8 @@
   --ga-grey-100: oklch(95.1% 0.006 265);
   --ga-grey-200: oklch(91.0% 0.008 265);
   --ga-grey-300: oklch(85.0% 0.009 265);
-  --ga-grey-400: oklch(72.0% 0.012 265);
-  --ga-grey-500: oklch(58.0% 0.014 265);
+  --ga-grey-400: oklch(72.0% 0.012 265);   /* decorative only — never text */
+  --ga-grey-500: oklch(55.0% 0.014 265);   /* 4.5:1 on page AND surface — measured */
   --ga-grey-600: oklch(50.0% 0.016 265);
   --ga-grey-700: oklch(40.0% 0.014 265);
   --ga-grey-800: oklch(29.0% 0.012 265);
@@ -88,6 +92,9 @@
   --ga-ink-2:         var(--ga-grey-600);
   --ga-ink-3:         var(--ga-grey-500);
   --ga-ink-on-accent: var(--ga-grey-0);
+  /* The kit's disabled pair, exactly: ink #818898 on fill #ECEFF3. */
+  --ga-ink-disabled:     oklch(60.0% 0.020 265);
+  --ga-surface-disabled: var(--ga-grey-100);
   --ga-accent:        var(--ga-blue-500);
   --ga-accent-hover:  var(--ga-blue-600);
   --ga-accent-quiet:  var(--ga-blue-50);
@@ -98,7 +105,10 @@
   --ga-tier-1: var(--ga-success);
   --ga-tier-2: var(--ga-accent);
   --ga-tier-3: var(--ga-warning-ink);
-  --ga-tier-4: var(--ga-grey-400);
+  /* T4 reads as absent through its dashed border, not through low contrast.
+   * At grey-400 the label measured 2.47:1 on white, which is illegible. Quiet
+   * is a treatment; it is not an excuse to fail a contrast floor. */
+  --ga-tier-4: var(--ga-grey-500);
 
   /* Severity. Four steps, monotone-to-hot — a meaning ramp, not a rainbow. */
   --ga-sev-none:     var(--ga-grey-300);

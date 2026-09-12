@@ -1,12 +1,20 @@
 [
   {
     "date": "2026-09-12",
+    "scope": "component",
+    "macrostructure": "n/a \u2014 component scope, skipped per SKILL.md",
+    "theme": "GreenArc locked (design.md)",
+    "enrichment": "none",
+    "brief": "Component inventory: Button (5 variants x 3 sizes x 8 states), Tier, Pill, Sev, Field, Kbd, Skeleton, Empty, ErrorState + 8-state demo at /new/states"
+  },
+  {
+    "date": "2026-09-12",
     "scope": "system",
-    "macrostructure": "n/a — app shell, not a page",
+    "macrostructure": "n/a \u2014 app shell, not a page",
     "theme": "custom (licensed-kit palette + Cobalt-family type voice)",
     "theme_axes": "light / grotesk-sans / cool-261",
     "vibe": "audit report, not monitoring console",
-    "enrichment": "none — typography and engine data only",
-    "brief": "GreenArc · industrial emission assessment dashboard · forged once per reskin-docs/08 §1"
+    "enrichment": "none \u2014 typography and engine data only",
+    "brief": "GreenArc \u00b7 industrial emission assessment dashboard \u00b7 forged once per reskin-docs/08 \u00a71"
   }
 ]

@@ -9,6 +9,7 @@ import SidebarCheck from "@/routes/SidebarCheck";
 import TopbarCheck from "@/routes/TopbarCheck";
 import MetricsCheck from "@/routes/MetricsCheck";
 import Specimen from "@/new/Specimen";
+import States from "@/new/ui/States";
 
 const SOON = ["/assets", "/trend", "/plant", "/advisor", "/actions", "/report", "/settings"];
 
@@ -22,6 +23,7 @@ export default function App() {
 
       {/* The rebuild, on the locked system in design.md. Own shell, no Shell. */}
       <Route path="/new" element={<Specimen />} />
+      <Route path="/new/states" element={<States />} />
       <Route element={<Shell />}>
         <Route path="/" element={<Overview />} />
         <Route path="/kit" element={<Kit />} />

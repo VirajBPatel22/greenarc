@@ -1,0 +1,477 @@
+/* Hallmark · component inventory for GreenArc
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * contrast: pass
+ *
+ * Plain CSS against the --ga-* tokens rather than Tailwind, for two reasons:
+ * the token system IS custom properties, so a stylesheet consumes it directly;
+ * and /new must stay portable to root without dragging the old Tailwind config
+ * with it.
+ *
+ * Every `:hover` / `:focus-visible` / `:active` rule is paired with an
+ * `.is-hover` / `.is-focus` / `.is-active` class so the 8-state demo page can
+ * render all of them at once. The forcing classes are demo-only; nothing in
+ * the product sets them.
+ *
+ * BUTTON — geometry and paint are the kit's, from Figma component set
+ * 4189:92759 via tools/extract_specs.py:
+ *
+ *   size   h   pad      gap  radius  text
+ *   sm     32  0/10     6    6       13/18   ← ours; the kit has no dense size
+ *   md     36  10/16    12   8       14/20   ← the kit's "Small"
+ *   lg     44  12/16    12   12      14/20   ← the kit's "Medium"
+ *
+ *   variant     default fill                         hover fill
+ *   primary     grad 180° #2B6BE2 → #5589E8          grad #80A6EE → #5589E8
+ *   secondary   grad 180° #565657 → #2C2C2D          grad #808081 → #565657
+ *   stroke      none, gradient border #80A6EE→#2B6BE2  solid #2B6BE2
+ *   ghost       none                                  #F4F7FF, ink → accent
+ *   disabled    #ECEFF3, ink #818898                   (all variants)
+ *
+ * The kit ships only default / hover / disabled. focus-visible, active,
+ * loading, error and success are ours, derived from the same palette — a
+ * control with five missing states is not shippable in a product.
+ */
+
+/* ------------------------------------------------------------------ button */
+
+.ga-btn {
+  --h: var(--ga-control-height);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ga-space-3);
+  height: var(--h);
+  padding-inline: var(--ga-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--ga-radius-control);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+  font-weight: var(--ga-weight-medium);
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--ga-dur-1) var(--ga-ease-out),
+    color var(--ga-dur-1) var(--ga-ease-out),
+    transform var(--ga-dur-1) var(--ga-ease-out),
+    box-shadow var(--ga-dur-1) var(--ga-ease-out);
+}
+
+/* Sizes */
+.ga-btn--sm { --h: 2rem;    padding-inline: var(--ga-space-3); gap: var(--ga-space-2);
+              border-radius: var(--ga-radius-chip); font-size: var(--ga-text-base); }
+.ga-btn--md { --h: 2.25rem; }
+.ga-btn--lg { --h: 2.75rem; border-radius: var(--ga-radius-card); }
+
+/* The focus ring never animates and never moves the button. */
+.ga-btn:focus-visible,
+.ga-btn.is-focus {
+  outline: 2px solid var(--ga-focus);
+  outline-offset: 2px;
+  transition-property: background-color, color, transform;
+}
+
+/* A 1px nudge, not a bounce. */
+.ga-btn:active:not(:disabled),
+.ga-btn.is-active { transform: translateY(1px); }
+
+.ga-btn:disabled,
+.ga-btn[aria-disabled="true"] {
+  background: var(--ga-surface-disabled);
+  background-image: none;
+  border-color: transparent;
+  color: var(--ga-ink-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Primary — the kit's gradient fill inside a gradient border. The padding box
+ * has to be painted opaque or the border gradient shows through the middle. */
+.ga-btn--primary {
+  background-image:
+    linear-gradient(180deg, var(--ga-blue-500) 0%, var(--ga-blue-400) 100%),
+    linear-gradient(180deg, var(--ga-blue-400) 0%, var(--ga-blue-500) 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: var(--ga-ink-on-accent);
+}
+.ga-btn--primary:hover:not(:disabled),
+.ga-btn--primary.is-hover {
+  background-image:
+    linear-gradient(180deg, var(--ga-blue-300) 0%, var(--ga-blue-400) 100%),
+    linear-gradient(180deg, var(--ga-blue-200) 0%, var(--ga-blue-700) 100%);
+}
+
+/* Secondary — the kit's graphite gradient. */
+.ga-btn--secondary {
+  background-image:
+    linear-gradient(180deg, var(--ga-grey-600) 0%, var(--ga-grey-800) 100%),
+    linear-gradient(180deg, var(--ga-grey-400) 0%, var(--ga-grey-900) 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: var(--ga-ink-on-accent);
+}
+.ga-btn--secondary:hover:not(:disabled),
+.ga-btn--secondary.is-hover {
+  background-image:
+    linear-gradient(180deg, var(--ga-grey-500) 0%, var(--ga-grey-700) 100%),
+    linear-gradient(180deg, var(--ga-grey-400) 0%, var(--ga-grey-900) 100%);
+}
+
+/* Stroke — gradient border over the surface, accent ink. Hover fills solid. */
+.ga-btn--stroke {
+  background-image:
+    linear-gradient(var(--ga-surface), var(--ga-surface)),
+    linear-gradient(180deg, var(--ga-blue-300) 0%, var(--ga-blue-500) 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: var(--ga-accent);
+}
+.ga-btn--stroke:hover:not(:disabled),
+.ga-btn--stroke.is-hover {
+  background-image: none;
+  background-color: var(--ga-accent);
+  color: var(--ga-ink-on-accent);
+}
+
+/* Ghost — nothing until touched. */
+.ga-btn--ghost { background: transparent; color: var(--ga-ink); }
+.ga-btn--ghost:hover:not(:disabled),
+.ga-btn--ghost.is-hover { background: var(--ga-surface-tint); color: var(--ga-accent); }
+
+/* Danger — ours. A data product needs a destructive action and the kit has none. */
+.ga-btn--danger { background: var(--ga-danger); color: var(--ga-ink-on-accent); }
+.ga-btn--danger:hover:not(:disabled),
+.ga-btn--danger.is-hover { background: var(--ga-danger-ink); }
+.ga-btn--danger:focus-visible,
+.ga-btn--danger.is-focus { outline-color: var(--ga-danger); }
+
+/* Loading — the label stays in place so the button does not resize, and the
+ * control is genuinely inert. A spinner that lets you click twice is a bug. */
+.ga-btn[data-state="loading"] { cursor: progress; pointer-events: none; }
+.ga-btn[data-state="loading"] .ga-btn__label { opacity: 0.55; }
+
+/* Error and success are transient result states, not variants: the button
+ * keeps its shape and swaps its skin for a moment. */
+.ga-btn[data-state="error"] {
+  background: var(--ga-danger-tint);
+  background-image: none;
+  border-color: var(--ga-danger);
+  color: var(--ga-danger-ink);
+}
+.ga-btn[data-state="success"] {
+  background: var(--ga-success-tint);
+  background-image: none;
+  border-color: var(--ga-success);
+  color: var(--ga-success-ink);
+}
+
+.ga-btn__label { display: inline-flex; align-items: center; gap: inherit; }
+
+/* ----------------------------------------------------------------- spinner */
+
+.ga-spin {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--ga-radius-pill);
+  animation: ga-spin var(--ga-dur-3) linear infinite;
+}
+@keyframes ga-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Spinning is the information here, so it survives — just slower. */
+  .ga-spin { animation-duration: 900ms; }
+}
+
+/* -------------------------------------------------------------------- tier
+ * Provenance. Sits beside the number it qualifies, never in a footnote.
+ * T4 is an unfilled dashed slot: the absence of a meter is information.
+ */
+
+.ga-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  padding: 0 var(--ga-space-1);
+  border: 1px solid currentColor;
+  border-radius: var(--ga-radius-chip);
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-xs);
+  font-weight: var(--ga-weight-medium);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.ga-tier--t1 { color: var(--ga-tier-1); }
+.ga-tier--t2 { color: var(--ga-tier-2); }
+.ga-tier--t3 { color: var(--ga-tier-3); }
+.ga-tier--t4 { color: var(--ga-tier-4); border-style: dashed; }
+
+/* -------------------------------------------------------------------- pill */
+
+.ga-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  height: 1.5rem;
+  padding-inline: var(--ga-space-2);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-chip);
+  background: var(--ga-surface);
+  font-size: var(--ga-text-base);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-2);
+  white-space: nowrap;
+}
+.ga-pill__dot {
+  width: 0.5rem; height: 0.5rem; flex: none;
+  border-radius: var(--ga-radius-pill);
+  background: currentColor;
+}
+.ga-pill--ok       { background: var(--ga-success-tint); border-color: transparent; color: var(--ga-success-ink); }
+.ga-pill--warn     { background: var(--ga-warning-tint); border-color: transparent; color: var(--ga-warning-ink); }
+.ga-pill--bad      { background: var(--ga-danger-tint);  border-color: transparent; color: var(--ga-danger-ink); }
+.ga-pill--info     { background: var(--ga-surface-tint);  border-color: transparent; color: var(--ga-accent); }
+.ga-pill--unmeasured {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ga-ink-3);
+}
+
+/* --------------------------------------------------------------- severity */
+
+.ga-sev { display: inline-flex; align-items: center; gap: var(--ga-space-2); font-size: var(--ga-text-base); color: var(--ga-ink-2); }
+.ga-sev__mark { width: 0.625rem; height: 0.625rem; flex: none; border-radius: 2px; }
+.ga-sev--none     .ga-sev__mark { background: var(--ga-sev-none); }
+.ga-sev--low      .ga-sev__mark { background: var(--ga-sev-low); }
+.ga-sev--moderate .ga-sev__mark { background: var(--ga-sev-moderate); }
+.ga-sev--high     .ga-sev__mark { background: var(--ga-sev-high); }
+.ga-sev--critical .ga-sev__mark { background: var(--ga-sev-critical); }
+
+/* ------------------------------------------------------------------- field */
+
+.ga-field { display: grid; gap: var(--ga-space-2); }
+.ga-field__label {
+  font-size: var(--ga-text-base);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink);
+}
+.ga-field__req { color: var(--ga-danger); margin-inline-start: 2px; }
+
+.ga-input {
+  height: var(--ga-control-height);
+  width: 100%;
+  padding-inline: var(--ga-space-3);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-control);
+  background: var(--ga-surface);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+  color: var(--ga-ink);
+  transition: border-color var(--ga-dur-1) var(--ga-ease-out),
+              box-shadow var(--ga-dur-1) var(--ga-ease-out);
+}
+.ga-input::placeholder { color: var(--ga-ink-3); }
+.ga-input:hover:not(:disabled), .ga-input.is-hover { border-color: var(--ga-border-strong); }
+.ga-input:focus-visible, .ga-input.is-focus {
+  outline: none;
+  border-color: var(--ga-accent);
+  box-shadow: 0 0 0 3px var(--ga-accent-quiet);
+  transition-property: border-color;
+}
+.ga-input.is-active { border-color: var(--ga-accent); }
+.ga-input:disabled {
+  background: var(--ga-surface-disabled);
+  color: var(--ga-ink-disabled);
+  cursor: not-allowed;
+}
+.ga-field[data-state="loading"] .ga-input { color: transparent; }
+.ga-field[data-state="error"] .ga-input   { border-color: var(--ga-danger); }
+.ga-field[data-state="error"] .ga-input:focus-visible { box-shadow: 0 0 0 3px var(--ga-danger-tint); }
+.ga-field[data-state="success"] .ga-input { border-color: var(--ga-success); }
+
+.ga-field__note { font-size: var(--ga-text-base); color: var(--ga-ink-3); }
+.ga-field[data-state="error"]   .ga-field__note { color: var(--ga-danger-ink); }
+.ga-field[data-state="success"] .ga-field__note { color: var(--ga-success-ink); }
+
+/* --------------------------------------------------------------------- kbd */
+
+.ga-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: var(--ga-space-1);
+  border: 1px solid var(--ga-border);
+  border-radius: 4px;
+  background: var(--ga-grey-25);
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-xs);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-3);
+}
+
+/* ---------------------------------------------------------------- skeleton
+ * Mirrors the real layout it replaces. Never a bare spinner, never a blank
+ * flash. The shimmer is opacity only, and reduced motion holds it still.
+ */
+
+.ga-skel {
+  background: var(--ga-grey-100);
+  border-radius: var(--ga-radius-chip);
+  animation: ga-pulse 1.4s var(--ga-ease-in-out) infinite;
+}
+@keyframes ga-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .ga-skel { animation: none; opacity: 0.85; }
+}
+
+/* --------------------------------------------------------- empty and error */
+
+.ga-state {
+  display: grid;
+  gap: var(--ga-space-3);
+  justify-items: center;
+  text-align: center;
+  padding: var(--ga-space-10) var(--ga-space-6);
+  border: 1px dashed var(--ga-border);
+  border-radius: var(--ga-radius-card);
+}
+.ga-state__icon {
+  display: grid; place-items: center;
+  width: 2.5rem; height: 2.5rem;
+  border-radius: var(--ga-radius-control);
+  background: var(--ga-surface-sunk);
+  color: var(--ga-ink-3);
+}
+.ga-state--error .ga-state__icon { background: var(--ga-danger-tint); color: var(--ga-danger); }
+.ga-state__title {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-lg);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-tight);
+  color: var(--ga-ink);
+}
+.ga-state__body {
+  margin: 0;
+  max-width: 34rem;
+  font-size: var(--ga-text-md);
+  line-height: var(--ga-leading-body);
+  color: var(--ga-ink-2);
+}
+
+/* ---------------------------------------------------------------------------
+ * Demo-page chrome. Only the 8-state pages use these; no product screen does.
+ * Kept in this file so the components and the page that proves them travel
+ * together — delete both when the kit is settled.
+ */
+
+/* Gate 34: clip, never hidden — `hidden` on the root kills position:sticky in
+ * every descendant, which the rail depends on. */
+html:has(.ga-doc), body:has(.ga-doc) { overflow-x: clip; }
+
+.ga-doc {
+  min-height: 100vh;
+  background: var(--ga-page);
+  color: var(--ga-ink);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+  padding: var(--ga-space-10) var(--ga-space-6) var(--ga-space-16);
+  display: grid;
+  gap: var(--ga-space-10);
+  justify-items: stretch;
+}
+.ga-doc > * { width: 100%; max-width: 72rem; margin-inline: auto; }
+
+.ga-doc__head { display: grid; gap: var(--ga-space-2); }
+.ga-doc__eyebrow {
+  margin: 0;
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-sm);
+  letter-spacing: var(--ga-tracking-caps);
+  text-transform: uppercase;
+  color: var(--ga-ink-3);
+}
+.ga-doc__h1 {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-4xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  line-height: var(--ga-leading-tight);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ga-doc__lede {
+  margin: 0;
+  max-width: 46rem;
+  line-height: var(--ga-leading-body);
+  color: var(--ga-ink-2);
+}
+
+.ga-doc__section { display: grid; gap: var(--ga-space-4); }
+.ga-doc__section-head { display: grid; gap: var(--ga-space-1); }
+.ga-doc__h2 {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-tight);
+}
+.ga-doc__note { margin: 0; max-width: 52rem; font-size: var(--ga-text-base); line-height: var(--ga-leading-snug); color: var(--ga-ink-3); }
+.ga-doc__hint { font-size: var(--ga-text-base); color: var(--ga-ink-3); display: inline-flex; align-items: center; gap: var(--ga-space-1); }
+.ga-doc__hint code { font-family: var(--ga-font-mono); color: var(--ga-accent); }
+
+.ga-doc__row   { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-4); }
+.ga-doc__stack { display: grid; gap: var(--ga-space-4); }
+.ga-doc__grid  { display: grid; gap: var(--ga-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.ga-doc__pair  { display: grid; gap: var(--ga-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+
+/* The matrix is wide by nature, so it scrolls inside itself — the page never
+ * scrolls sideways. */
+.ga-doc__scroll { overflow-x: auto; padding-bottom: var(--ga-space-2); }
+.ga-doc__table { border-collapse: collapse; font-size: var(--ga-text-base); }
+.ga-doc__table th,
+.ga-doc__table td { padding: var(--ga-space-2) var(--ga-space-3); text-align: left; }
+.ga-doc__table thead th {
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-xs);
+  font-weight: var(--ga-weight-regular);
+  letter-spacing: var(--ga-tracking-caps);
+  text-transform: uppercase;
+  color: var(--ga-ink-3);
+  border-bottom: 1px solid var(--ga-border);
+}
+.ga-doc__table tbody th {
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-2);
+  white-space: nowrap;
+}
+.ga-doc__table tbody tr + tr th,
+.ga-doc__table tbody tr + tr td { border-top: 1px solid var(--ga-hairline); }
+
+.ga-doc__figure { display: inline-flex; align-items: baseline; gap: var(--ga-space-2); }
+.ga-doc__figure-value {
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-2xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  font-variant-numeric: tabular-nums;
+}
+.ga-doc__figure-unit { font-size: var(--ga-text-base); color: var(--ga-ink-3); }
+
+.ga-doc__skel-row { display: grid; gap: var(--ga-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.ga-doc__skel-card {
+  display: grid; gap: var(--ga-space-5);
+  padding: var(--ga-space-4);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-card);
+  background: var(--ga-surface);
+}
