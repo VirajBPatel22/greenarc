@@ -1,12 +1,119 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, Settings, Command, AlertTriangle, FileText, ServerOff, Sparkles, Check, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Search, Bell, Settings, Command, Check, X, Circle, Settings as SettingsIcon } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+
+export type ActivityKind = 'alert' | 'offline' | 'insight' | 'report' | 'invite' | 'comment';
+export type ActivityTab = 'all' | 'new' | 'alerts' | 'insights';
+
+export interface ActivityItem {
+  id: string;
+  kind: ActivityKind;
+  actor: { name: string; initials: string; avatar?: string };
+  workspace: string;
+  summary: string;
+  timestamp: string;
+  isNew: boolean;
+  isAlert: boolean;
+  isInsight: boolean;
+}
+
+const KindColorMap: Record<ActivityKind, string> = {
+  alert: 'bg-red-50 text-red-600 border-red-200',
+  offline: 'bg-amber-50 text-amber-600 border-amber-200',
+  insight: 'bg-blue-50 text-[#2D71F7] border-blue-200',
+  report: 'bg-[#E3F7F2] text-[#146E3C] border-[#146E3C]/30',
+  invite: 'bg-gray-100 text-[#132649] border-[#E4E7EE]',
+  comment: 'bg-gray-100 text-[#132649] border-[#E4E7EE]',
+};
+
+const KindLabelMap: Record<ActivityKind, string> = {
+  alert: 'Critical',
+  offline: 'Offline',
+  insight: 'Advisor',
+  report: 'Report',
+  invite: 'Invite',
+  comment: 'Comment',
+};
+
+const defaultItems: ActivityItem[] = [
+  {
+    id: '1',
+    kind: 'alert',
+    actor: { name: 'Compressor C-4', initials: 'C4' },
+    workspace: 'Pneumatic System',
+    summary: 'Air Leak Detected: Asset is losing >10 kWh/hr. Flagged as Leaking.',
+    timestamp: '10 min ago',
+    isNew: true,
+    isAlert: true,
+    isInsight: false,
+  },
+  {
+    id: '2',
+    kind: 'offline',
+    actor: { name: 'Legacy Pump', initials: 'LP' },
+    workspace: 'Water Intake',
+    summary: 'MQTT connection lost for 4 hours. No live data incoming.',
+    timestamp: '4 hours ago',
+    isNew: true,
+    isAlert: true,
+    isInsight: false,
+  },
+  {
+    id: '3',
+    kind: 'insight',
+    actor: { name: 'Circular Advisor', initials: 'AI', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=Insight&backgroundColor=2D71F7' },
+    workspace: 'Optimization Engine',
+    summary: 'Replacing Valve B seals could lower scope 2 emissions by 2.4%.',
+    timestamp: '1 day ago',
+    isNew: true,
+    isAlert: false,
+    isInsight: true,
+  },
+  {
+    id: '4',
+    kind: 'invite',
+    actor: { name: 'Sarah Connor', initials: 'SC', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Sarah&backgroundColor=e3f7f2' },
+    workspace: 'Team Management',
+    summary: 'Accepted your invitation to join as Sustainability Officer.',
+    timestamp: '2 days ago',
+    isNew: false,
+    isAlert: false,
+    isInsight: false,
+  },
+  {
+    id: '5',
+    kind: 'report',
+    actor: { name: 'System Auto-Gen', initials: 'SYS' },
+    workspace: 'Compliance',
+    summary: 'Monthly BRSR Core compliance PDF is ready for download.',
+    timestamp: '2 days ago',
+    isNew: false,
+    isAlert: false,
+    isInsight: false,
+  },
+  {
+    id: '6',
+    kind: 'comment',
+    actor: { name: 'Vikram Singh', initials: 'VS' },
+    workspace: 'Action Plan',
+    summary: '"I have ordered the replacement seals for Valve B. Arriving tomorrow."',
+    timestamp: '3 days ago',
+    isNew: false,
+    isAlert: false,
+    isInsight: false,
+  },
+];
 
 export function Topbar() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(3);
   const notifRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  // Watermelon UI States
+  const [items, setItems] = useState<ActivityItem[]>(defaultItems);
+  const [activeTab, setActiveTab] = useState<ActivityTab>('all');
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
   // Close dropdown if clicked outside
   useEffect(() => {
@@ -19,52 +126,34 @@ export function Topbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const notifications = [
-    {
-      id: 1,
-      title: 'Air Leak Detected',
-      desc: 'Compressor C-4 is losing >10 kWh/hr. Asset flagged as Leaking.',
-      time: '10 min ago',
-      icon: AlertTriangle,
-      color: 'text-red-600',
-      bg: 'bg-red-50 border-red-100',
-      unread: true,
-    },
-    {
-      id: 2,
-      title: 'Legacy Pump Offline',
-      desc: 'MQTT connection lost for 4 hours. No live data incoming.',
-      time: '4 hours ago',
-      icon: ServerOff,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50 border-amber-100',
-      unread: true,
-    },
-    {
-      id: 3,
-      title: 'Circular Advisor Insight',
-      desc: 'Replacing Valve B seals could lower scope 2 emissions by 2.4%.',
-      time: '1 day ago',
-      icon: Sparkles,
-      color: 'text-[#2D71F7]',
-      bg: 'bg-blue-50 border-blue-100',
-      unread: true,
-    },
-    {
-      id: 4,
-      title: 'BRSR Report Generated',
-      desc: 'Your monthly compliance PDF is ready for download.',
-      time: '2 days ago',
-      icon: FileText,
-      color: 'text-[#146E3C]',
-      bg: 'bg-[#E3F7F2] border-[#146E3C]/20',
-      unread: false,
-    }
-  ];
-
-  const handleMarkAllRead = () => {
-    setUnreadCount(0);
+  const handleDismiss = (id: string) => {
+    setDismissed((prev) => new Set(prev).add(id));
   };
+
+  const handleClearNew = () => {
+    setItems(items.map(item => ({ ...item, isNew: false })));
+  };
+
+  const visible = items.filter((i) => !dismissed.has(i.id));
+  const newCount = visible.filter((i) => i.isNew).length;
+  const alertCount = visible.filter((i) => i.isAlert).length;
+  const insightCount = visible.filter((i) => i.isInsight).length;
+
+  const filtered =
+    activeTab === 'all'
+      ? visible
+      : activeTab === 'new'
+        ? visible.filter((i) => i.isNew)
+        : activeTab === 'alerts'
+          ? visible.filter((i) => i.isAlert)
+          : visible.filter((i) => i.isInsight);
+
+  const tabs: { id: ActivityTab; label: string; count?: number }[] = [
+    { id: 'all', label: 'All', count: visible.length },
+    { id: 'new', label: 'New', count: newCount },
+    { id: 'alerts', label: 'Alerts', count: alertCount },
+    { id: 'insights', label: 'Insights', count: insightCount },
+  ];
 
   return (
     <header className="h-[88px] px-8 flex items-center justify-between bg-[#F4F7F9]">
@@ -105,73 +194,170 @@ export function Topbar() {
               )}
             >
               <Bell className="w-[18px] h-[18px]" />
-              {unreadCount > 0 && (
+              {newCount > 0 && (
                 <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
               )}
             </button>
 
-            {/* Popover Panel */}
+            {/* Popover Panel - Watermelon UI Structure */}
             {isNotifOpen && (
-              <div className="absolute right-0 top-14 w-[380px] bg-white rounded-2xl border border-[#E4E7EE] shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2">
+              <div className="absolute right-0 top-14 w-[420px] bg-white rounded-3xl border border-[#E4E7EE] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2">
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-[#E4E7EE] bg-[#F9FAFB]/50">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-[14px] font-bold text-[#132649]">Notifications</h3>
-                    {unreadCount > 0 && (
-                      <span className="px-2 py-0.5 bg-[#2D71F7] text-white text-[10px] font-bold rounded-full">
-                        {unreadCount} New
-                      </span>
-                    )}
+                <div className="px-5 py-4 bg-[#F9FAFB]/50 border-b border-[#E4E7EE]">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="bg-blue-100/50 text-[#2D71F7] flex h-10 w-10 items-center justify-center rounded-xl">
+                        <Bell className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-[#132649] text-[16px] font-bold tracking-tight">
+                          Activity
+                        </h2>
+                        <p className="text-[#666D80] text-[12px] font-medium mt-0.5">
+                          {newCount > 0 ? `${newCount} new` : 'All caught up'} ·{' '}
+                          {visible.length} total
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      className="text-[#2D71F7] hover:bg-blue-50 h-8 flex items-center gap-1.5 rounded-lg px-3 text-[12px] font-bold transition-colors"
+                      onClick={handleClearNew}
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      Clear new
+                    </button>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button onClick={handleMarkAllRead} className="text-[12px] font-semibold text-[#2D71F7] hover:text-blue-700 transition-colors">
-                      Mark all as read
-                    </button>
-                    <div className="w-px h-3 bg-[#E4E7EE]"></div>
-                    <button onClick={() => setIsNotifOpen(false)} className="text-[#666D80] hover:text-[#132649]">
-                      <X className="w-4 h-4" />
-                    </button>
+
+                  {/* Tabs */}
+                  <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-hide">
+                    {tabs.map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={cn(
+                          'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors',
+                          activeTab === tab.id
+                            ? 'bg-[#132649] text-white shadow-sm'
+                            : 'text-[#666D80] hover:bg-gray-100 hover:text-[#132649]'
+                        )}
+                      >
+                        {tab.label}
+                        {tab.count !== undefined && tab.count > 0 && (
+                          <span
+                            className={cn(
+                              'flex h-4 min-w-[16px] items-center justify-center rounded-full text-[10px] font-bold px-1',
+                              activeTab === tab.id
+                                ? 'bg-white/20 text-white'
+                                : 'bg-gray-200 text-[#666D80]'
+                            )}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 {/* List */}
-                <div className="max-h-[400px] overflow-y-auto">
-                  {notifications.map((notif, idx) => (
-                    <div 
-                      key={notif.id}
-                      className={cn(
-                        "p-4 border-b border-[#E4E7EE]/60 last:border-0 hover:bg-gray-50/50 transition-colors cursor-pointer flex gap-4",
-                        notif.unread && unreadCount > 0 ? "bg-blue-50/20" : ""
-                      )}
-                    >
-                      <div className={cn("w-10 h-10 rounded-full border flex items-center justify-center shrink-0", notif.bg, notif.color)}>
-                        <notif.icon className="w-4 h-4" />
+                <div className="h-[360px] overflow-y-auto w-full">
+                  {filtered.length === 0 ? (
+                    <div className="flex h-full flex-col items-center justify-center gap-3">
+                      <div className="bg-gray-100 flex h-14 w-14 items-center justify-center rounded-full">
+                        <Bell className="text-[#666D80] h-6 w-6 opacity-40" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between mb-0.5">
-                          <h4 className={cn("text-[13px] font-bold text-[#132649] truncate", notif.unread && unreadCount > 0 && "text-[#2D71F7]")}>
-                            {notif.title}
-                          </h4>
-                          <span className="text-[11px] font-medium text-[#666D80] shrink-0 ml-2">
-                            {notif.time}
-                          </span>
-                        </div>
-                        <p className="text-[12px] text-[#666D80] leading-snug">
-                          {notif.desc}
-                        </p>
-                      </div>
-                      {notif.unread && unreadCount > 0 && (
-                        <div className="w-2 h-2 rounded-full bg-[#2D71F7] mt-1.5 shrink-0"></div>
-                      )}
+                      <p className="text-[#666D80] text-[13px] font-medium">
+                        Nothing here
+                      </p>
                     </div>
-                  ))}
+                  ) : (
+                    <div className="py-2">
+                      {filtered.map((item, idx) => (
+                        <div key={item.id}>
+                          <div className="group relative flex gap-3 px-5 py-4 transition-colors duration-150 hover:bg-gray-50/60">
+                            
+                            {/* Avatar */}
+                            <div className="relative shrink-0">
+                              <div className="h-10 w-10 rounded-full bg-gray-100 border border-[#E4E7EE] overflow-hidden flex items-center justify-center shadow-sm">
+                                {item.actor.avatar ? (
+                                  <img src={item.actor.avatar} alt={item.actor.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  <span className="text-[#666D80] text-[13px] font-bold">
+                                    {item.actor.initials}
+                                  </span>
+                                )}
+                              </div>
+                              {item.isNew && (
+                                <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-[#2D71F7] border-2 border-white rounded-full"></div>
+                              )}
+                            </div>
+
+                            {/* Content */}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                  <span className="text-[#132649] text-[13px] font-bold">
+                                    {item.actor.name}
+                                  </span>
+                                  <span
+                                    className={cn(
+                                      'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border',
+                                      KindColorMap[item.kind]
+                                    )}
+                                  >
+                                    {KindLabelMap[item.kind]}
+                                  </span>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-2">
+                                  <span className="text-[#666D80] text-[11px] font-medium">
+                                    {item.timestamp}
+                                  </span>
+                                  <button
+                                    onClick={() => handleDismiss(item.id)}
+                                    className="text-gray-300 hover:text-red-500 rounded opacity-0 transition-opacity group-hover:opacity-100"
+                                    aria-label="Dismiss"
+                                  >
+                                    <X className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              </div>
+
+                              <p className="text-[#666D80] mt-0.5 text-[11px] font-bold uppercase tracking-wider">
+                                {item.workspace}
+                              </p>
+
+                              <p className="text-[#132649] mt-1.5 text-[13px] font-medium leading-relaxed">
+                                {item.summary}
+                              </p>
+                            </div>
+                          </div>
+                          {idx < filtered.length - 1 && (
+                            <div className="mx-5 border-t border-[#E4E7EE]/60" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Footer */}
-                <div className="p-3 border-t border-[#E4E7EE] bg-[#F9FAFB]/50 text-center">
-                  <button className="text-[12px] font-bold text-[#132649] hover:text-[#2D71F7] transition-colors">
-                    View All Activity History →
-                  </button>
+                <div className="border-t border-[#E4E7EE] px-5 py-3.5 bg-[#F9FAFB]/50">
+                  <div className="flex w-full items-center justify-between">
+                    <div className="text-[#666D80] flex items-center gap-1.5 text-[12px] font-medium">
+                      <Circle className="text-[#2D71F7] h-2 w-2 fill-current" />
+                      <span>{newCount > 0 ? `${newCount} unread` : 'Up to date'}</span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setIsNotifOpen(false);
+                        navigate('/settings');
+                      }}
+                      className="text-[#666D80] hover:text-[#132649] flex items-center gap-1 rounded-lg px-2 text-[12px] font-bold transition-colors"
+                    >
+                      <SettingsIcon className="h-3.5 w-3.5" />
+                      Manage History
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

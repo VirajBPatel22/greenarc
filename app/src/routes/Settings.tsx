@@ -426,6 +426,113 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        {/* ── 5. Activity & Notification History ── */}
+        <div className="bg-white rounded-3xl border border-[#E4E7EE] shadow-sm flex flex-col overflow-hidden">
+          <div className="p-6 border-b border-[#E4E7EE] bg-[#F9FAFB]/50 flex items-center justify-between">
+            <div>
+              <h3 className="text-[16px] font-bold text-[#132649]">Activity & Notification History</h3>
+              <p className="text-[13px] text-[#666D80] mt-1">Audit log of all system alerts, machine status changes, and team activities.</p>
+            </div>
+            <Button className="bg-white border border-[#E4E7EE] hover:bg-gray-50 text-[#132649] rounded-lg h-9 px-4 text-[12px] font-bold shadow-sm transition-all">
+              Export Log (CSV)
+            </Button>
+          </div>
+
+          <div className="divide-y divide-[#E4E7EE]/60">
+            {[
+              {
+                kind: 'alert',
+                actor: { name: 'Compressor C-4', initials: 'C4' },
+                workspace: 'Pneumatic System',
+                summary: 'Air Leak Detected: Asset is losing >10 kWh/hr. Flagged as Leaking.',
+                timestamp: '10 min ago',
+                colorClass: 'bg-red-50 text-red-600 border-red-200',
+                label: 'Critical'
+              },
+              {
+                kind: 'offline',
+                actor: { name: 'Legacy Pump', initials: 'LP' },
+                workspace: 'Water Intake',
+                summary: 'MQTT connection lost for 4 hours. No live data incoming.',
+                timestamp: '4 hours ago',
+                colorClass: 'bg-amber-50 text-amber-600 border-amber-200',
+                label: 'Offline'
+              },
+              {
+                kind: 'insight',
+                actor: { name: 'Circular Advisor', initials: 'AI', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=Insight&backgroundColor=2D71F7' },
+                workspace: 'Optimization Engine',
+                summary: 'Replacing Valve B seals could lower scope 2 emissions by 2.4%.',
+                timestamp: '1 day ago',
+                colorClass: 'bg-blue-50 text-[#2D71F7] border-blue-200',
+                label: 'Advisor'
+              },
+              {
+                kind: 'invite',
+                actor: { name: 'Sarah Connor', initials: 'SC', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Sarah&backgroundColor=e3f7f2' },
+                workspace: 'Team Management',
+                summary: 'Accepted your invitation to join as Sustainability Officer.',
+                timestamp: '2 days ago',
+                colorClass: 'bg-gray-100 text-[#132649] border-[#E4E7EE]',
+                label: 'Invite'
+              },
+              {
+                kind: 'report',
+                actor: { name: 'System Auto-Gen', initials: 'SYS' },
+                workspace: 'Compliance',
+                summary: 'Monthly BRSR Core compliance PDF is ready for download.',
+                timestamp: '2 days ago',
+                colorClass: 'bg-[#E3F7F2] text-[#146E3C] border-[#146E3C]/30',
+                label: 'Report'
+              },
+              {
+                kind: 'comment',
+                actor: { name: 'Vikram Singh', initials: 'VS' },
+                workspace: 'Action Plan',
+                summary: '"I have ordered the replacement seals for Valve B. Arriving tomorrow."',
+                timestamp: '3 days ago',
+                colorClass: 'bg-gray-100 text-[#132649] border-[#E4E7EE]',
+                label: 'Comment'
+              },
+            ].map((item, idx) => (
+              <div key={idx} className="flex gap-4 p-5 hover:bg-gray-50/50 transition-colors">
+                <div className="relative shrink-0">
+                  <div className="h-10 w-10 rounded-full bg-gray-100 border border-[#E4E7EE] overflow-hidden flex items-center justify-center shadow-sm">
+                    {item.actor.avatar ? (
+                      <img src={item.actor.avatar} alt={item.actor.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-[#666D80] text-[13px] font-bold">
+                        {item.actor.initials}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-[#132649] text-[14px] font-bold">
+                        {item.actor.name}
+                      </span>
+                      <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border', item.colorClass)}>
+                        {item.label}
+                      </span>
+                    </div>
+                    <span className="text-[#666D80] text-[12px] font-medium shrink-0">
+                      {item.timestamp}
+                    </span>
+                  </div>
+                  <p className="text-[#666D80] mt-0.5 text-[11px] font-bold uppercase tracking-wider">
+                    {item.workspace}
+                  </p>
+                  <p className="text-[#132649] mt-1.5 text-[13px] font-medium leading-relaxed">
+                    {item.summary}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
       </div>
     </DashboardLayout>
   );
