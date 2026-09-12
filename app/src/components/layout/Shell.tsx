@@ -1,9 +1,11 @@
+/* DEAD CODE. Superseded by `DashboardLayout` in the merge that made Neel's
+ * dashboard live (3331bfa); imported by nothing. Kept compiling only so the
+ * build passes — it should be deleted once someone confirms nothing on the
+ * other branches still wants it. */
 import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 
-import { assessment, fmtInt } from "@/data/assessment";
 import { PAGE } from "@/design/layout";
-import { NAV } from "./nav";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
 
@@ -32,7 +34,6 @@ import { Topbar } from "./Topbar";
  */
 export function Shell() {
   const [collapsed, setCollapsed] = useState(false);
-  const { pathname } = useLocation();
 
   useEffect(() => {
     const fit = () => setCollapsed(window.innerWidth < PAGE.collapseBelow);
@@ -40,8 +41,6 @@ export function Shell() {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
-
-  const item = NAV.flatMap((s) => s.items).find((i) => i.to === pathname);
 
   return (
     <div className="flex min-h-screen bg-[#F6F8FA]">
@@ -54,16 +53,10 @@ export function Shell() {
         style={{ padding: PAGE.padding, gap: PAGE.gap }}
         className="flex min-w-0 flex-1 flex-col"
       >
-        <Topbar title={item?.label ?? "GreenArc"} sub={SUBTITLE} />
+        <Topbar />
         <Outlet />
       </div>
     </div>
   );
 }
 
-/**
- * Never "live", "real-time" or "12s ago". The assessment is computed from a
- * bill, and saying otherwise invites the one question this product least wants
- * asked.
- */
-const SUBTITLE = `From a billed ${fmtInt(assessment.closure.billedKwh)} kWh`;

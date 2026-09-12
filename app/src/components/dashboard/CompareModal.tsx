@@ -1,4 +1,3 @@
-import React from 'react';
 import { Button } from '@/components/ui/button';
 
 interface CompareModalProps {
@@ -46,7 +45,7 @@ export function CompareModal({ isOpen, onClose }: CompareModalProps) {
         </div>
 
         <div className="p-4 border-t border-[#E4E7EE] bg-gray-50 flex justify-end gap-3">
-          <Button onClick={onClose} variant="outline" className="border-[#E4E7EE] text-[#132649] font-medium px-6 hover:bg-gray-100">
+          <Button onClick={onClose} variant="stroke" className="border-[#E4E7EE] text-[#132649] font-medium px-6 hover:bg-gray-100">
             Close
           </Button>
           <Button className="bg-[#2D71F7] hover:bg-blue-600 text-white font-medium px-6 shadow-sm">

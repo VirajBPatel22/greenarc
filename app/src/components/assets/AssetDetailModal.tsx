@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Download, BellRing, BellOff, Sparkles, AlertTriangle } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Download, BellRing, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SECGauge } from '../dashboard/SECGauge';
 import { cn } from '@/lib/utils';

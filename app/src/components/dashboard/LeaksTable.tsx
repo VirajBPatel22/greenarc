@@ -1,4 +1,3 @@
-import React from 'react';
 import { Filter, Maximize2 } from 'lucide-react';
 
 const mockData = [

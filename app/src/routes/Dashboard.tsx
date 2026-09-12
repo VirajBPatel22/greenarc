@@ -1,4 +1,3 @@
-import React from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { KPIGrid } from '@/components/dashboard/KPIGrid';
 import { SECGauge } from '@/components/dashboard/SECGauge';

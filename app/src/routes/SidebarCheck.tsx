@@ -48,7 +48,7 @@ export default function SidebarCheck() {
   return (
     <Check spec={SPEC}>
       {/* Kit labels, so the comparison reads against the source's own words. */}
-      <Sidebar labels="kit" activePath="/" />
+      <Sidebar collapsed={false} onToggle={() => undefined} />
     </Check>
   );
 }

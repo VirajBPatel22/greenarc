@@ -39,7 +39,7 @@ export default function TopbarCheck() {
   return (
     <Check spec={SPEC}>
       <div className="w-[1140px] bg-[#F6F8FA] py-2">
-        <Topbar title="Facility Overview" sub="From a billed 8,88,000 kWh" />
+        <Topbar />
       </div>
     </Check>
   );

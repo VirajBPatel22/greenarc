@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -115,7 +115,7 @@ export function AnalysisModal({ isOpen, onClose }: AnalysisModalProps) {
         <div className="p-4 border-t border-[#E4E7EE] bg-gray-50 flex gap-3 justify-end">
           <Button 
             onClick={onClose}
-            variant="outline" 
+            variant="stroke" 
             className="border-[#E4E7EE] text-[#132649] font-medium px-6 hover:bg-gray-100"
           >
             Cancel
