@@ -22,7 +22,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         }}
       >
         <Topbar />
-        <main className="flex-1 overflow-y-auto px-8 pb-8">
+        <main className="flex-1 overflow-y-auto px-8 pb-8 scrollbar-none">
           {children}
         </main>
       </div>
