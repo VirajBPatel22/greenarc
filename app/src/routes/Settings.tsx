@@ -100,7 +100,7 @@ export default function SettingsPage() {
   );
 
   return (
-    <DashboardLayout>
+    <DashboardLayout title="Settings">
       <div className="flex flex-col gap-8 pb-16 animate-in fade-in duration-200 w-full max-w-[1000px] mx-auto pt-6">
         
         {/* Page Header */}

@@ -2,29 +2,32 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/brand/greenarc-mark-white-256.png">
-  <img src="design/brand/greenarc-mark-256.png" width="96" alt="GreenArc">
+  <img src="design/brand/greenarc-mark-256.png" width="88" alt="GreenArc">
 </picture>
 
 # GreenArc
 
-**Industrial carbon diagnostics for small and medium enterprises**
+**Industrial emission leak-point detector and circular alternative recommender**
 
-HackOut'26 · Circular Carbon Ecosystem · **Team Foxbat**
+HackOut'26 · Circular Carbon Ecosystem · Gujarat Energy Development Agency
 
-Virajkumar Patel · Krushna Parmar · Neel Prajapati
+### [hackout26.maverickspectrum.com →](https://hackout26.maverickspectrum.com)
 
-[![engine](https://img.shields.io/badge/engine-202%20tests%20passing-2ea44f?style=flat-square)](engine/)
-[![report](https://img.shields.io/badge/ideation-39%20pages-132649?style=flat-square)](report/greenarc.pdf)
-[![brand](https://img.shields.io/badge/brand-assets-2D71F7?style=flat-square)](design/brand/)
+<sub>Team Foxbat — Virajkumar Patel · Krushna Parmar · Neel Prajapati</sub>
+
+[![engine](https://img.shields.io/badge/engine-202%20tests-2ea44f?style=flat-square)](engine/)
+[![ideation](https://img.shields.io/badge/ideation-39%20pages-132649?style=flat-square)](report/greenarc.pdf)
+[![architecture](https://img.shields.io/badge/docs-architecture-2D71F7?style=flat-square)](docs/ARCHITECTURE.md)
+[![brand](https://img.shields.io/badge/design-system-666D80?style=flat-square)](docs/DESIGN-SYSTEM.md)
 
 </div>
+
+![GreenArc landing page](docs/media/landing.jpg)
 
 ---
 
 ## The problem
 
-> **Industrial Emission Leak-Point Detector & Circular Alternative Recommender**
->
 > Small and medium industries often don't know exactly where their carbon
 > footprint originates or what circular alternatives are available. Build a tool
 > where a business inputs process data (energy source, materials, waste streams)
@@ -35,182 +38,238 @@ A small factory receives **one electricity bill for the whole plant**. It cannot
 tell which machine earned which part of it. Without attribution there is no basis
 for deciding what to fix first, so in most cases nothing is fixed.
 
-The scale of the blind spot is documented: across 429 enterprises in 11 Indian
-industrial clusters, only **56%** record their energy use in any form and only
-**35%** had been audited in three years.
+The blind spot is documented: across 429 enterprises in 11 Indian industrial
+clusters, only **56%** record their energy use in any form, and only **35%** had
+been audited in three years.
 
-Existing remedies do not reach this segment. A manual energy audit gives the right
-answer but is expensive and rationed. Enterprise sustainability software is priced
-for listed companies. Industrial energy-management platforms assume a sensor
-network the unit does not have.
+The existing remedies do not reach this segment. A manual energy audit gives the
+right answer but is expensive and rationed. Enterprise sustainability software is
+priced for listed companies. Industrial energy-management platforms assume a
+sensor network the unit does not have.
 
 ## The approach
 
-**GreenArc works from documents the factory already holds.** The operator lists
-what the plant runs, buys and discards, and uploads twelve months of bills. The
-system then:
+GreenArc works from documents the factory already holds. The operator lists what
+the plant runs, buys and discards, and uploads twelve months of bills. From that
+alone the system:
 
 1. computes emissions from a **versioned, cited** emission-factor set
 2. derives **specific energy consumption** per tonne of product
 3. compares that against published **sector benchmarks**
 4. **reconciles** attributable demand against what the meter actually billed
 
-That fourth step is the differentiator. The residual — the **closure gap** — is
-consumption the enterprise cannot explain, and it is obtained **without a single
-sensor**.
+Step four is the part no carbon calculator does. Nameplate rating × running hours
+× load factor gives what the declared assets *should* draw. The bill says what was
+paid for. The residual is consumption the enterprise cannot explain — and it is
+obtained **without installing a single sensor**.
 
 ```
-attributable 731,808 kWh    billed 888,000 kWh    gap 156,192 kWh  (17.6%)
+attributable 731,808 kWh     billed 888,000 kWh     unexplained 156,192 kWh  (17.6%)
 ```
 
-Detected losses are classified, ranked, and turned into circular interventions
-that are quantified, costed, ordered by marginal abatement cost, and bundled until
-they clear the savings threshold that public support schemes require.
+Above a 5% materiality threshold that residual is reported as a finding rather
+than smoothed into an average. Detected losses are then classified, ranked,
+and turned into circular interventions that are quantified, costed, ordered by
+marginal abatement cost, and bundled until they clear the savings threshold that
+public support schemes require.
 
 ---
 
-## 🗺️ System map — click any box
+## The dashboard
 
-Every node below links to the code or document that owns it. Colour indicates
-who is responsible.
+Every figure on screen is engine output. No component on any screen originates a
+number of its own.
+
+**Facility Overview** — the four headline quantities, specific energy against the
+cluster benchmark, and the loss profile ranked by abatement.
+
+![Facility Overview](docs/media/dashboard.png)
+
+**Ranked findings** — each loss carries its class, its abatement in tCO₂e, the
+money at risk, and a provenance tier. The advisor slot proposes the single
+largest measure with its capex and payback, not a generic suggestion.
+
+![Ranked findings and the circular advisor](docs/media/findings.png)
+
+**Plant Flow** — the process graph. Each unit carries its derived demand and its
+share of the plant total, so the attribution behind the closure gap is inspectable
+rather than asserted.
+
+![Plant Flow](docs/media/plant-flow.png)
+
+**Asset Register** — what the plant runs: rating, location, annual hours, and
+whether the unit is metered, estimated or unmeasured.
+
+![Asset Register](docs/media/asset-register.png)
+
+**Trend & Benchmark** — specific energy over time against the benchmark band, and
+one unit compared against another.
+
+![Trend and benchmark](docs/media/trend.png)
+
+**Compliance Report** — the period record an auditor or a lender reads, exportable.
+
+![Compliance report](docs/media/reports.png)
+
+Circular Advisor and Action Plan are the two screens still being built out; they
+resolve against the same MACC output already driving the advisor slot above.
+
+### Responsiveness
+
+The rail is three states, not two: labelled at 1200 and above, an icon rail from
+768 to 1199, and off-canvas below 768 behind a burger. The content area is a
+container query rather than a viewport breakpoint, because a 256px rail and a 68px
+rail give the same window two different content widths.
+
+<table>
+<tr>
+<td align="center" width="64%"><img src="docs/media/dashboard-narrow.png" alt="The dashboard at 900px"></td>
+<td align="center" width="36%"><img src="docs/media/landing-mobile.png" width="235" alt="The landing page at 390px"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>900 px</b> — icon rail, two-column KPI row</sub></td>
+<td align="center"><sub><b>390 px</b> — the landing page</sub></td>
+</tr>
+</table>
+
+---
+
+## The landing page
+
+Live at **[hackout26.maverickspectrum.com](https://hackout26.maverickspectrum.com)**.
+
+![The five engine modules](docs/media/landing-engine.png)
+
+![Answers you can take to a lender](docs/media/landing-how.png)
+
+---
+
+## Inside the engine
+
+Pure Python, no I/O, deterministic — identical input yields an identical
+assessment. 2,449 lines across ten modules, 202 tests.
+
+| Module | Responsibility |
+|---|---|
+| [`schema.py`](engine/domain/schema.py) | the frozen integration contract between all three work streams |
+| [`units.py`](engine/domain/units.py) | unit registry; every internal quantity is SI |
+| [`factors.py`](engine/domain/factors.py) | versioned, cited emission factors |
+| [`balance.py`](engine/domain/balance.py) | energy balance closure — the residual against the bill |
+| [`sec.py`](engine/domain/sec.py) | specific energy consumption and the benchmark gap |
+| [`leaks.py`](engine/domain/leaks.py) | four-class loss taxonomy, scored and ranked |
+| [`physics.py`](engine/domain/physics.py) | the thermodynamic ceilings a measure cannot beat |
+| [`interventions.py`](engine/domain/interventions.py) | circular measure catalogue, costing, applicability |
+| [`macc.py`](engine/domain/macc.py) | marginal abatement cost, bundling, scheme eligibility |
+| [`routes.py`](engine/domain/routes.py) | material and waste routing |
+
+On the worked example — an illustrative 600 t/yr non-ferrous casting unit in
+Rajkot, 150 kVA contract demand:
+
+| | |
+|---|---|
+| Baseline emissions | **7,894 tCO₂e/yr** — 7,248 embodied material, 646 purchased electricity |
+| Specific energy | **1,480 kWh/t** against a cluster benchmark of 1,150 — 28.7% over |
+| Closure gap | **156,192 kWh** — 17.6% of the bill, ₹11.71 L a year at the facility tariff |
+| Bundled measures | 5 measures, **₹14.85 L** capex, **₹24.35 L/yr** saving, 7.3 month payback |
+| Scheme support | **₹11.14 L** under ADEETIE, taking net capital to ₹3.71 L |
+
+### Honesty is a feature, not a disclaimer
+
+The bundle above ships with the engine's own qualifications attached, and the UI
+renders them verbatim rather than summarising them away — for instance that two
+of the measures act on the same compressor and so are not fully additive, and
+that the measure carrying 94% of the abatement saves no *energy*, which means it
+does not count toward the 10% savings test a scheme requires.
+
+**Every reported quantity carries a provenance tier, and a result inherits the
+weakest tier it depends on.**
+
+| Tier | Meaning | Band |
+|---|---|---|
+| **T1** | documented — read off a bill, an invoice, or a nameplate | ±5% |
+| **T2** | derived from documented inputs | ±15% |
+| **T3** | assumed, from cluster literature | stated per figure |
+| **T4** | metered | ±2% |
+
+No screen fabricates a T4. Where a branch has no meter, the slot is rendered
+unfilled, and a single installed meter narrows that branch from ±15% to ±2%.
+
+---
+
+## Architecture
 
 ```mermaid
-flowchart TB
-    subgraph INTAKE["📥 Intake"]
-        UP["Document upload<br/>+ OCR"]
-        CHAT["Conversational<br/>extraction"]
-        FORM["Direct entry<br/>+ templates"]
+flowchart LR
+    subgraph IN["Intake"]
+        direction TB
+        A["Documents<br/>+ OCR"]
+        B["Conversational<br/>extraction"]
+        C["Direct entry"]
+    end
+    subgraph ENG["Domain engine — pure, no I/O"]
+        direction TB
+        S["schema · units"]
+        BAL["balance<br/>closure gap"]
+        SEC["factors · sec<br/>benchmark gap"]
+        LEAK["leaks<br/>ranked findings"]
+        MACC["interventions · macc<br/>cost, payback, bundle"]
+    end
+    subgraph OUT["Output"]
+        direction TB
+        D["Dashboard"]
+        R["Audit-grade report"]
+        SCH["Scheme eligibility"]
     end
 
-    subgraph CORE["⚙️ Domain engine — pure, no I/O"]
-        SCHEMA["schema.py<br/><b>THE CONTRACT</b>"]
-        UNITS["units.py<br/>unit registry"]
-        BAL["balance.py<br/><b>F3 closure</b>"]
-        FACT["factors.py<br/>emission factors"]
-        SEC["sec.py<br/>F4 benchmark gap"]
-        LEAK["leaks.py<br/>F5 taxonomy"]
-        INTV["interventions.py<br/>F6 · F7"]
-        MACC["macc.py<br/>F8 · F9"]
-    end
+    A --> S
+    B --> S
+    C --> S
+    S --> BAL --> LEAK
+    S --> SEC --> LEAK
+    LEAK --> MACC
+    MACC --> D
+    MACC --> R
+    MACC --> SCH
+    R -.->|next bill, next period| BAL
 
-    subgraph EVID["🔎 Evidence"]
-        RET["Hybrid retrieval"]
-        VER["Verification<br/>F12"]
-    end
-
-    subgraph UI["🖥️ Interface"]
-        GRAPH["Graph editor<br/>F2"]
-        PLANT["Plant view"]
-        ADV["Advisor + MACC"]
-    end
-
-    subgraph OUT["📄 Output"]
-        REP["Audit-grade report<br/>F13"]
-        SCHEME["Scheme eligibility<br/>F9"]
-    end
-
-    UP --> SCHEMA
-    CHAT --> SCHEMA
-    FORM --> SCHEMA
-    SCHEMA --> UNITS --> BAL
-    SCHEMA --> FACT --> SEC
-    BAL --> LEAK
-    SEC --> LEAK
-    LEAK --> INTV --> MACC
-    MACC --> RET --> VER --> REP
-    MACC --> SCHEME
-    GRAPH --> SCHEMA
-    SCHEMA --> PLANT
-    MACC --> ADV
-    REP -.->|next bill · F14| BAL
-
-    click SCHEMA "engine/domain/schema.py" "The shared contract"
-    click UNITS "engine/domain/units.py" "Unit registry"
-    click BAL "engine/domain/balance.py" "Closure detection"
-    click FACT "engine/domain/factors.py" "Built — emission factors"
-    click SEC "engine/domain/sec.py" "Built — SEC and benchmark gap"
-    click LEAK "engine/domain/leaks.py" "Built — four-class detection and ranking"
-    click INTV "engine/domain/interventions.py" "Built — catalogue, ceilings, costing"
-    click MACC "engine/domain/macc.py" "Built — abatement cost, bundling, schemes"
-    click UP "refs/neel.md" "Neel"
-    click CHAT "refs/neel.md" "Neel"
-    click FORM "refs/virajkumar.md" "Virajkumar"
-    click RET "refs/neel.md" "Neel"
-    click VER "refs/neel.md" "Neel"
-    click GRAPH "refs/virajkumar.md" "Virajkumar"
-    click PLANT "refs/virajkumar.md" "Virajkumar"
-    click ADV "refs/virajkumar.md" "Virajkumar"
-    click REP "refs/neel.md" "Neel"
-    click SCHEME "refs/krushna.md" "Krushna"
-
-    classDef done fill:#E3F7F2,stroke:#146E3C,stroke-width:2px,color:#132649
-    classDef eng  fill:#EAF1FE,stroke:#2D71F7,color:#132649
-    classDef ui   fill:#E6F4F4,stroke:#006E73,color:#132649
-    classDef ev   fill:#FDF6E3,stroke:#B8860B,color:#132649
-    classDef out  fill:#F6F8FA,stroke:#666D80,color:#132649
-
-    class SCHEMA,UNITS,BAL,FACT,SEC,LEAK,INTV,MACC done
-    class GRAPH,PLANT,ADV,FORM ui
-    class RET,VER,UP,CHAT ev
-    class REP,SCHEME out
+    classDef eng fill:#EAF1FE,stroke:#2D71F7,color:#132649
+    classDef io fill:#FFFFFF,stroke:#666D80,color:#132649
+    class S,BAL,SEC,LEAK,MACC eng
+    class A,B,C,D,R,SCH io
+    style IN fill:#F6F8FA,stroke:#DFE1E7,color:#666D80
+    style ENG fill:#FBFCFE,stroke:#2D71F7,color:#2D71F7
+    style OUT fill:#F6F8FA,stroke:#DFE1E7,color:#666D80
 ```
 
-> 🟢 green = built and tested · 🔵 blue = engine, Krushna · 🟦 teal = interface,
-> Virajkumar · 🟡 amber = intake & evidence, Neel
+The loop back from the report to the balance is the point: the next bill tests
+whether a measure actually delivered, so a claimed saving becomes a measured one.
 
-**Full architecture and the request path:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-**Design system, components and the rules for new screens:** [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)
-
----
-
-## Who owns what
-
-| | Owner | Current focus | Working notes |
-|---|---|---|---|
-| 🟦 | **Virajkumar Patel** | Dashboard — information architecture and restructuring, ahead of building the Figma screens out | [`refs/virajkumar.md`](refs/virajkumar.md) |
-| 🔵 | **Krushna Parmar** | Domain engine — factors, SEC and benchmark gap, loss taxonomy, interventions, MACC | [`refs/krushna.md`](refs/krushna.md) |
-| 🟡 | **Neel Prajapati** | Landing Page (✅ Done) · Dashboard UI (✅ Done) · Asset Register (✅ Done) | [`refs/neel.md`](refs/neel.md) |
-
-Once the engine is complete and the dashboard structure is settled, all three
-converge on building the dashboard out from the Figma screens in
-[`design/`](design/).
-
-**The integration contract is [`engine/domain/schema.py`](engine/domain/schema.py).**
-It is frozen. All three work against it, which is what lets the three streams
-proceed in parallel without blocking each other. Changing it requires agreement
-from all three.
+Full request path and module boundaries: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Component rules, tokens and the constraints on a new screen:
+[`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md).
 
 ---
 
 ## Repository layout
 
 ```
-├── README.md              ← you are here
-├── CLAUDE.md              rules for contributors and coding agents
-├── docs/
-│   └── ARCHITECTURE.md    full system design, interactive
-├── refs/                  📚 reference material and per-person working notes
-│   ├── MASTER-CONTEXT.md  ⭐ the complete project brief — read this first
-│   ├── virajkumar.md      · krushna.md · neel.md
-├── app/                   React dashboard  🚧 shell + Facility Overview built
-│   ├── src/design/        specs.json extracted from Figma + specs.ts
-│   ├── src/data/          assessment.json, real engine output
-│   └── /kit               every primitive beside its Figma reference
-├── tools/                 extract_specs.py · make_fixture.py
-├── engine/                Python domain engine  ✅ 202 tests passing
-│   ├── domain/            units · schema · balance · factors · sec
-│   │                      routes · leaks · physics · interventions · macc
-│   └── tests/
-├── report/                ideation submission (LaTeX → PDF)
-│   ├── greenarc.tex       · greenarc.pdf  (39 pages)
-│   └── figs/
-└── design/                design tokens + 41 screens + 71 assets from Figma
-    ├── brand/             🎨 the mark, 16 → 1024 px, light and dark, + SVG
-    ├── tokens.css         shadcn variables, light and dark
-    └── INDEX.html         browsable contact sheet
+├── engine/            Python domain engine — pure, deterministic, tested
+│   ├── domain/        units · schema · balance · factors · sec · routes
+│   │                  leaks · physics · interventions · macc
+│   └── tests/         the worked example from the ideation report
+├── app/               React dashboard
+│   ├── src/routes/    the screens above
+│   ├── src/data/      assessment.json — real engine output
+│   └── src/design/    specs.json, extracted from Figma
+├── web/               the landing page
+├── design/            tokens, 41 Figma screens, 71 assets, brand marks
+├── report/            ideation submission — greenarc.tex → 39-page PDF
+├── docs/              ARCHITECTURE.md · DESIGN-SYSTEM.md
+├── refs/              the full project brief and per-person working notes
+└── CLAUDE.md          rules for contributors and coding agents
 ```
 
-## Quick start
+## Run it locally
 
 **Engine**
 
@@ -219,58 +278,49 @@ python -m venv .venv && .venv/bin/pip install -r engine/requirements.txt
 cd engine && ../.venv/bin/python -m pytest
 ```
 
-**Report**
+**Dashboard** — `/dashboard` is the Facility Overview, `/kit` shows every
+primitive beside its Figma reference.
+
+```bash
+cd app && npm install && npm run dev
+```
+
+**Landing page**
+
+```bash
+cd web && npm install && npm run dev
+```
+
+**Ideation report**
 
 ```bash
 cd report && tectonic greenarc.tex
 ```
 
-**Dashboard**
-
-```bash
-cd app && npm install && npm run dev      # http://localhost:5173
-```
-
-`/` is the Facility Overview, `/kit` is the component kit. Both render real
-engine output, not invented numbers. Read
-[`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) before adding a screen.
-
 ---
 
-## Current state
+## Who works on what
 
-| Feature | Status |
+| Owner | Stream |
 |---|---|
-| F2 Process graph with quantified edges | schema done, editor pending |
-| **F3 Energy balance closure** | ✅ **built, 53 tests** |
-| F10 Provenance tiers | ✅ built |
-| F1 Three-path intake | pending |
-| **F4 SEC and benchmark gap** | ✅ **built** |
-| **F5 Four-class loss taxonomy** | ✅ **built** |
-| **F6 · F7 Circular interventions and ceilings** | ✅ **built** |
-| **F8 · F9 MACC and threshold bundling** | ✅ **built** |
-| F12 Source-bound recommendations | pending |
-| F13 Audit-grade report | pending |
+| **Virajkumar Patel** | Dashboard information architecture, plant view, advisor and MACC screens |
+| **Krushna Parmar** | Domain engine — factors, SEC and benchmark gap, loss taxonomy, interventions, MACC, scheme eligibility |
+| **Neel Prajapati** | Landing page, dashboard UI, asset register, intake and evidence retrieval |
 
-Full feature definitions: [`refs/MASTER-CONTEXT.md`](refs/MASTER-CONTEXT.md) §5j.
+[`engine/domain/schema.py`](engine/domain/schema.py) is the integration contract.
+It is frozen, all three streams work against it, and changing it needs agreement
+from all three — which is what lets the three run in parallel without blocking
+each other.
 
----
-
-## Brand
-
-<img src="design/brand/greenarc-mark-128.png" width="48" align="left" hspace="12" alt="">
-
-The mark lives in [`design/brand/`](design/brand/) as an SVG master plus PNGs at
-**1024 · 512 · 256 · 128 · 64 · 48 · 32 · 16**, each in a light and a reversed
-variant, with a multi-resolution `favicon.ico`. Brand blue is `#2D71F7`.
-
-Prefer the SVG. Do not re-colour it, and do not pair it with the source kit's
-wordmark. [Usage rules →](design/brand/README.md)
-
-<br clear="left"/>
+Working notes: [`refs/virajkumar.md`](refs/virajkumar.md) ·
+[`refs/krushna.md`](refs/krushna.md) · [`neel.md`](neel.md).
+The complete brief, with the research behind each decision and the list of
+approaches already ruled out, is [`refs/MASTER-CONTEXT.md`](refs/MASTER-CONTEXT.md).
 
 ---
 
 <div align="center">
-<sub>Mark and design system adapted from the SmartyAir UI kit by dpopstudio (UI8), under licence.</sub>
+<img src="design/brand/greenarc-mark-128.png" width="36" alt=""><br>
+<sub>Brand blue <code>#2D71F7</code>. Mark and dashboard design system adapted from the<br>
+SmartyAir UI kit by dpopstudio (UI8), under licence.</sub>
 </div>

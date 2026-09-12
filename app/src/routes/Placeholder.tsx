@@ -12,7 +12,7 @@ export default function Placeholder() {
     .join(' ');
 
   return (
-    <DashboardLayout>
+    <DashboardLayout title={title || "Page"}>
       <div className="flex flex-col items-center justify-center h-full min-h-[400px] border-2 border-dashed border-[#E4E7EE] rounded-2xl mt-8 bg-white/50">
         <h2 className="text-2xl font-semibold text-[#132649] mb-2">{title || 'Page'}</h2>
         <p className="text-[#666D80]">This section is ready for future implementation.</p>
