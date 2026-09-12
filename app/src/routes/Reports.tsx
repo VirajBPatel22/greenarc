@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { 
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
@@ -124,8 +124,6 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 // ─── Simple SVG Gauge Component ───────────────────────────────────────────────
 function MetricGauge({ title, subtitle, value, max, unit, color, icon: Icon }: any) {
   const radius = 40;
-  const cx = 50;
-  const cy = 50;
   const circumference = 2 * Math.PI * radius;
   // Make it a semi-circle (half circumference)
   const arcLength = circumference / 2;
