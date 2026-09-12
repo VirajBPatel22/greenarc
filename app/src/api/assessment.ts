@@ -52,7 +52,7 @@ export function connectEvents(fid = FACILITY_ID): () => void {
 /** Called once from main.tsx. Nothing here runs when OFFLINE is set. */
 export function boot(fid = FACILITY_ID): void {
   if (OFFLINE) return;
-  void Promise.all([refreshAssessment(fid), refreshHistory(fid), refreshLayout(fid), refreshPipes(fid), refreshFacility(fid)])
+  void Promise.all([refreshAssessment(fid), refreshHistory(fid), refreshLayout(fid), refreshPipes(fid), refreshFacility(fid), refreshPlan(fid)])
     .catch(() => sourceStore.set("offline"));
   void refreshWorkspace().catch(() => undefined);
   connectEvents(fid);
