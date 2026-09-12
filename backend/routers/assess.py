@@ -8,12 +8,9 @@ import sqlite3
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from starlette.concurrency import run_in_threadpool
 
 from .. import repo
-from ..events import broadcaster
-from ..usecases.assess import build
-from ._deps import facility_or_404, get_db
+from ._deps import get_db, mutate_or_http
 
 router = APIRouter(tags=["assess"])
 
@@ -25,26 +22,10 @@ class AssessRequest(BaseModel):
 @router.post("/facilities/{fid}/assess")
 async def assess(fid: str, body: AssessRequest | None = None,
                  con: sqlite3.Connection = Depends(get_db)) -> dict:
-    """Run the engine over the stored facility state.
-
-    If the inputs have not changed since the latest snapshot, that snapshot
-    is the answer and no row is added — the engine is deterministic.
-    """
-    facility = facility_or_404(con, fid)
-    tariff, melted = repo.load_run_params(con, fid)
-    h = repo.input_hash(facility, tariff, melted)
-    if repo.latest_input_hash(con, fid) == h:
-        return repo.latest_assessment(con, fid)
-
-    doc = await run_in_threadpool(build, facility, tariff, melted)
+    """Run the engine over the stored facility state. Returns the existing
+    snapshot when the inputs have not changed — the engine is deterministic."""
     trigger = (body or AssessRequest()).trigger
-    aid = repo.save_assessment(con, fid, doc, trigger=trigger, trigger_ref=None, input_hash=h)
-    stored = repo.get_assessment(con, aid)
-    await broadcaster.publish(fid, {
-        "type": "assessment.updated", "id": aid, "trigger": trigger,
-        "triggerRef": None, "closureRho": doc["closure"]["rho"],
-    })
-    return stored
+    return await mutate_or_http(con, fid, trigger, None)
 
 
 @router.get("/facilities/{fid}/assessment")
