@@ -69,7 +69,7 @@ export default function ActionPlan() {
       title="Action Plan"
       subtitle="MACC measures and ranked findings · move cards, don't invent work orders"
     >
-      <div className="flex flex-col gap-4 pb-10">
+      <div className="flex flex-col gap-4 pb-4 flex-1 min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <FigSelect
@@ -79,13 +79,13 @@ export default function ActionPlan() {
               options={[{ id: "all", label: "All units" }, ...units.map((u) => ({ id: u.id, label: u.label }))]}
             />
             <div className="relative flex h-10 items-center rounded-xl border border-neutral-300 bg-white">
-              <button type="button" className="grid size-9 place-items-center" onClick={() => setAnchor(shiftMonth(anchor, -1))} aria-label="Previous month">
+              <button type="button" className="grid size-9 place-items-center" onClick={() => setPicked(shiftDate(picked || today(), -1))} aria-label="Previous day">
                 <CaretLeft size={14} />
               </button>
               <button type="button" onClick={() => setCalOpen((v) => !v)} className="min-w-[7.5rem] px-1 text-[13px] font-medium">
                 {picked ? fmtDue(picked) : "Select Date"}
               </button>
-              <button type="button" className="grid size-9 place-items-center" onClick={() => setAnchor(shiftMonth(anchor, 1))} aria-label="Next month">
+              <button type="button" className="grid size-9 place-items-center" onClick={() => setPicked(shiftDate(picked || today(), 1))} aria-label="Next day">
                 <CaretRight size={14} />
               </button>
               {calOpen && (
@@ -152,17 +152,17 @@ export default function ActionPlan() {
           </p>
         )}
 
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid gap-4 xl:grid-cols-3 flex-1 min-h-0">
           {COLS.map((col) => {
             const rows = visible.filter((t) => t.column === col.id);
             return (
-              <section key={col.id} className="fig-card p-4">
-                <div className="mb-3 flex items-center gap-2">
+              <section key={col.id} className="fig-card p-4 flex flex-col min-h-0">
+                <div className="mb-3 flex shrink-0 items-center gap-2">
                   <span className={cn("size-2 rounded-full", col.dot)} />
                   <h2 className="flex-1 text-[16px] font-medium">{col.label}</h2>
                   <span className="grid size-7 place-items-center rounded-lg bg-brand-600 text-[12px] font-medium text-white">{rows.length}</span>
                 </div>
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-3 flex-1 min-h-0 overflow-y-auto scrollbar-none">
                   {rows.map((t) => {
                     const who = people.find((p) => p.id === t.assigneeId);
                     return (
@@ -269,6 +269,12 @@ export default function ActionPlan() {
 
 function shiftMonth(d: Date, n: number) {
   return new Date(d.getFullYear(), d.getMonth() + n, 1);
+}
+
+function shiftDate(iso: string, n: number) {
+  const d = new Date(iso);
+  d.setDate(d.getDate() + n);
+  return ymd(d);
 }
 
 function ymd(d: Date) {

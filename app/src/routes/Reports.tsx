@@ -96,7 +96,7 @@ export default function Reports() {
       title={selected ? selected.label : "Compliance Report"}
       subtitle={a.id ? `Latest assessment ${a.id.slice(0, 8)} · export is the same figures` : "Offline snapshot · export is the same figures"}
     >
-      <div className="flex flex-col gap-4 pb-10">
+      <div className="flex flex-col gap-4 pb-4 flex-1 min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {selected ? (
             <div className="flex items-center gap-3">
@@ -232,7 +232,7 @@ export default function Reports() {
           </section>
         </div>
 
-        <section className="fig-card overflow-hidden">
+        <section className="fig-card overflow-hidden flex flex-col flex-1 min-h-0">
           <div className="flex items-center justify-between p-5 pb-3">
             <div>
               <h2 className="text-[18px] font-medium text-black">Performance Report</h2>
@@ -252,7 +252,7 @@ export default function Reports() {
                 <FadersHorizontal size={16} /> {tableFilter === "All" ? "Filter" : tableFilter}
               </button>
               {tableOpen && (
-                <div className="absolute right-0 top-12 z-10 w-36 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                <div className="absolute right-0 top-12 z-30 w-36 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
                   {["All", "Running", "Warning", "Unmeasured"].map((f) => (
                     <button key={f} type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setTableFilter(f); setTableOpen(false); }}>
                       {f}
@@ -263,10 +263,10 @@ export default function Reports() {
             </div>
           </div>
           {selected ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-left">
-                <thead>
-                  <tr className="border-y border-neutral-200 bg-neutral-50">
+            <div className="flex-1 min-h-0 overflow-auto scrollbar-none">
+              <table className="w-full min-w-[720px] text-left relative">
+                <thead className="sticky top-0 bg-neutral-50 z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-200 before:absolute before:inset-x-0 before:top-0 before:border-t before:border-neutral-200">
+                  <tr>
                     {["Measure", "Energy (kWh)", "Abatement (tCO₂e)", "Saving", "Payback", "Tier"].map((h) => (
                       <th key={h} className="px-4 py-3 text-[11px] font-medium uppercase tracking-wide text-ui-muted">{h}</th>
                     ))}
@@ -290,10 +290,10 @@ export default function Reports() {
               </table>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] text-left">
-                <thead>
-                  <tr className="border-y border-neutral-200 bg-neutral-50">
+            <div className="flex-1 min-h-0 overflow-auto scrollbar-none">
+              <table className="w-full min-w-[900px] text-left relative">
+                <thead className="sticky top-0 bg-neutral-50 z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-200 before:absolute before:inset-x-0 before:top-0 before:border-t before:border-neutral-200">
+                  <tr>
                     {["Unit", "Demand (kWh)", "Share", "SEC (kWh/t)", "Emissions", "₹ at stake", "Status", ""].map((h) => (
                       <th key={h} className="px-4 py-3 text-[11px] font-medium uppercase tracking-wide text-ui-muted">{h}</th>
                     ))}

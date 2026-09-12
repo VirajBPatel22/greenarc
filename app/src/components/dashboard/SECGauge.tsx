@@ -13,7 +13,7 @@ export function SECGauge() {
   const over = secFigures.value > secFigures.benchmark;
 
   return (
-    <div className="fig-card flex h-full flex-col gap-6 p-5">
+    <div className="fig-card flex h-full min-h-0 flex-col gap-6 p-5">
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-[18px] font-medium leading-[1.4] text-black">Specific Energy</h3>
@@ -39,7 +39,8 @@ export function SECGauge() {
         </Button>
       </div>
 
-      <div>
+      <div className="relative flex-1 min-h-0">
+        <div className="absolute inset-0 overflow-y-auto scrollbar-none pr-2">
         <h4 className="mb-3 text-[16px] font-medium tracking-[-0.02em] text-black">Alert Information</h4>
         <Alert
           tone="warn"
@@ -72,6 +73,7 @@ export function SECGauge() {
             </span>
           </span>
         </button>
+        </div>
       </div>
 
       <CompareModal isOpen={open} onClose={() => setOpen(false)} />

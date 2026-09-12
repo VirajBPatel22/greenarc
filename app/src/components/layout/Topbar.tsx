@@ -9,6 +9,7 @@ import { useProfile } from "@/api/workspace";
 import { fmtInt, fmtT } from "@/data/assessment";
 import { clearSession, loadSession } from "@/data/session";
 import { initialsOf } from "@/data/workspace";
+import { useNotifications } from "@/data/notifications";
 
 interface TopbarProps {
   onOpenNav?: () => void;
@@ -133,27 +134,32 @@ function FacilityChip({ label }: { label: string }) {
 
 function Findings() {
   const navigate = useNavigate();
-  const losses = useAssessment().losses;
+  const notifs = useNotifications();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
         <button type="button" className="fig-iconbtn-sm relative" aria-label="Findings">
           <BellRinging size={18} />
-          <span className="absolute right-2 top-2 size-2 rounded-full bg-danger" />
+          {notifs.length > 0 && (
+            <span className="absolute right-2 top-2 size-2 rounded-full bg-danger" />
+          )}
         </button>
       </DropdownMenu.Trigger>
       <Menu width="21rem">
         <p className="px-3 pb-1 pt-2 text-[12px] font-medium text-neutral-500">Ranked findings</p>
-        {losses.map((loss) => (
+        {notifs.map((n) => (
           <DropdownMenu.Item
-            key={loss.id}
+            key={n.id}
             className="cursor-pointer rounded-lg px-3 py-2 outline-none hover:bg-neutral-50"
-            onSelect={() => navigate("/advisor?topic=findings")}
+            onSelect={() => navigate(n.href)}
           >
-            <p className="text-[13px] font-medium text-black">{loss.title}</p>
-            <p className="text-[12px] text-ui-muted">{loss.class} · {fmtT(loss.t)} tCO₂e</p>
+            <p className="text-[13px] font-medium text-black">{n.title}</p>
+            <p className="text-[12px] text-ui-muted">{n.detail}</p>
           </DropdownMenu.Item>
         ))}
+        {notifs.length === 0 && (
+          <p className="px-3 py-2 text-[12px] text-ui-muted">No active alerts</p>
+        )}
       </Menu>
     </DropdownMenu.Root>
   );

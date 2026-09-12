@@ -39,8 +39,8 @@ export function EventsPane({ onView }: EventsPaneProps) {
   });
 
   return (
-    <section className={cn("fig-card overflow-hidden p-5", wide && "fixed inset-4 z-40 overflow-auto")}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section className={cn("fig-card overflow-hidden p-5 flex flex-col", wide ? "fixed inset-4 z-40 shadow-2xl" : "h-[calc(100vh-140px)]")}>
+      <div className="mb-4 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h2 className="text-[18px] font-medium text-black">Assessment event log</h2>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
@@ -63,7 +63,7 @@ export function EventsPane({ onView }: EventsPaneProps) {
               <FadersHorizontal size={16} /> {kind === "All" ? "Filter" : kind}
             </button>
             {kindOpen && (
-              <div className="absolute right-0 top-12 z-10 w-40 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+              <div className="absolute right-0 top-12 z-30 w-40 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
                 {(["All", "Finding", "Measure", "Closure", "Unmeasured", "Bundle"] as const).map((k) => (
                   <button key={k} type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setKind(k); setKindOpen(false); }}>
                     {k}
@@ -77,10 +77,10 @@ export function EventsPane({ onView }: EventsPaneProps) {
           </button>
         </div>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[800px] text-left">
-          <thead>
-            <tr className="border-y border-neutral-200 bg-neutral-50">
+      <div className="flex-1 min-h-0 overflow-auto scrollbar-none">
+        <table className="w-full min-w-[800px] text-left relative">
+          <thead className="sticky top-0 bg-neutral-50 z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-200 before:absolute before:inset-x-0 before:top-0 before:border-t before:border-neutral-200">
+            <tr>
               {["Provenance", "Category", "Event", "Description", ""].map((h) => (
                 <th key={h} className="px-4 py-3 text-[12px] font-medium text-black">{h}</th>
               ))}

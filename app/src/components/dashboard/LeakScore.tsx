@@ -15,8 +15,8 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
   const rings = lossProfile.rings;
 
   return (
-    <div className="fig-card flex h-full flex-col p-5">
-      <div className="mb-4 flex items-start justify-between">
+    <div className="fig-card flex h-full min-h-0 flex-col p-5">
+      <div className="mb-4 flex shrink-0 items-start justify-between">
         <div>
           <h3 className="text-[18px] font-medium leading-[1.4] text-black">Loss Profile</h3>
           <p className="text-[12px] leading-[1.55] text-ui-muted">Ranked findings, by abatement</p>
@@ -24,12 +24,15 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
         <span className="text-[12px] font-medium text-black">FAC-001</span>
       </div>
 
-      <button
-        type="button"
-        className="relative mx-auto my-4 size-48 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-        onClick={() => onAnalyze("performance")}
-        aria-label="Open performance analysis"
-      >
+      <div className="relative flex-1 min-h-0">
+        <div className="absolute inset-0 overflow-y-auto scrollbar-none flex flex-col pr-2">
+
+        <button
+          type="button"
+          className="relative mx-auto my-4 size-48 shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          onClick={() => onAnalyze("performance")}
+          aria-label="Open performance analysis"
+        >
         <svg viewBox="0 0 100 100" className="-rotate-90 size-full" aria-hidden>
           <circle cx="50" cy="50" r="40" fill="none" stroke="#EFFEFA" strokeWidth="8" />
           <circle
@@ -48,7 +51,7 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
         </div>
       </button>
 
-      <div className="mb-6 flex justify-between gap-2 px-1">
+        <div className="mb-6 flex shrink-0 justify-between gap-2 px-1">
         {rings.map((r, i) => (
           <button
             key={r.id}
@@ -66,7 +69,7 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
         ))}
       </div>
 
-      <div className="mt-auto rounded-xl bg-ui-page p-4">
+        <div className="mt-auto shrink-0 rounded-xl bg-ui-page p-4">
         <div className="mb-2 flex items-center gap-2">
           <Sparkle size={24} className="text-brand-600" />
           <h4 className="text-[14px] font-medium text-black">AI Suggestion</h4>
@@ -77,6 +80,8 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
         <Button variant="primary" size="small" className="w-full" onClick={() => onAnalyze("performance")}>
           View Detail
         </Button>
+        </div>
+        </div>
       </div>
     </div>
   );

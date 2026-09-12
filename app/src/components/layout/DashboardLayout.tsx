@@ -10,20 +10,27 @@ interface DashboardLayoutProps {
   subtitle?: string;
 }
 
-const RAIL_LABELS_ABOVE = 1200;
 const RAIL_OVERLAY_BELOW = 768;
+const LS_KEY = "sidebar-collapsed";
+
+function readCollapsed(): boolean {
+  const stored = localStorage.getItem(LS_KEY);
+  if (stored !== null) return stored === "true";
+  // No preference yet — default based on viewport
+  return window.innerWidth < 1200;
+}
 
 export function DashboardLayout({ children, title, subtitle }: DashboardLayoutProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(readCollapsed);
   const [overlay, setOverlay] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [cmd, setCmd] = useState(false);
 
+  // Only manage overlay (mobile drawer) on resize — never touch collapsed from here
   useEffect(() => {
     const fit = () => {
       const w = window.innerWidth;
       setOverlay(w < RAIL_OVERLAY_BELOW);
-      setCollapsed(w < RAIL_LABELS_ABOVE);
       if (w >= RAIL_OVERLAY_BELOW) setSheetOpen(false);
     };
     fit();
@@ -42,12 +49,20 @@ export function DashboardLayout({ children, title, subtitle }: DashboardLayoutPr
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const toggle = () => {
+    setCollapsed((v) => {
+      const next = !v;
+      localStorage.setItem(LS_KEY, String(next));
+      return next;
+    });
+  };
+
   const railWidth = overlay ? 0 : collapsed ? 68 : 256;
 
   return (
     <div className="flex h-screen overflow-hidden bg-ui-page font-sans">
       {!overlay && (
-        <Sidebar collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} />
+        <Sidebar collapsed={collapsed} onToggle={toggle} />
       )}
 
       {overlay && sheetOpen && (
@@ -76,7 +91,7 @@ export function DashboardLayout({ children, title, subtitle }: DashboardLayoutPr
           title={title}
           subtitle={subtitle}
         />
-        <main className="flex-1 overflow-y-auto px-4 pb-8 sm:px-6 xl:px-8">
+        <main className="flex-1 flex flex-col overflow-y-auto px-4 pb-4 sm:px-6 xl:px-8">
           {children}
         </main>
       </div>

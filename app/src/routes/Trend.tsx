@@ -71,7 +71,7 @@ export default function Trend() {
       title="Trend & Benchmark"
       subtitle="One point per assessment · replayed periods are marked"
     >
-      <div className="flex flex-col gap-4 pb-10">
+      <div className="flex flex-col gap-4 pb-4 flex-1 min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <FigSelect
@@ -111,7 +111,7 @@ export default function Trend() {
         </div>
 
         <div className="grid gap-4 xl:grid-cols-5">
-          <section className="fig-card relative p-5 xl:col-span-3">
+          <section className="fig-card relative p-5 xl:col-span-3 flex flex-col">
             <div className="mb-1 flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-[18px] font-medium text-black">{metric.label} History</h2>
@@ -148,7 +148,7 @@ export default function Trend() {
               <span className="text-[32px] font-medium leading-none text-black">{formatMetric(metricId, avg)}</span>
               <span className="text-[13px] text-ui-muted">Avg {metric.unit} · {unit.label}</span>
             </div>
-            <div className="relative h-[240px]">
+            <div className="relative flex-1 min-h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={historical} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="#ECEFF3" />
@@ -192,7 +192,7 @@ export default function Trend() {
             </div>
           </section>
 
-          <section className="fig-card relative p-5 xl:col-span-2">
+          <section className="fig-card relative p-5 xl:col-span-2 flex flex-col">
             <div className="mb-4 flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-[18px] font-medium text-black">Demand Comparison</h2>
@@ -222,7 +222,7 @@ export default function Trend() {
                 </div>
               </div>
             )}
-            <div className="relative h-[280px]">
+            <div className="relative flex-1 min-h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={compared} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barGap={2}>
                   <CartesianGrid vertical={false} stroke="#ECEFF3" />
@@ -249,8 +249,8 @@ export default function Trend() {
           </section>
         </div>
 
-        <section className="fig-card overflow-hidden">
-          <div className="flex items-center justify-between p-5 pb-3">
+        <section className="fig-card overflow-hidden flex flex-col flex-1 min-h-0">
+          <div className="flex shrink-0 items-center justify-between p-5 pb-3">
             <div>
               <h2 className="text-[18px] font-medium text-black">Performance Report</h2>
               <p className="text-[12px] text-ui-muted">Units on the latest assessment</p>
@@ -267,7 +267,7 @@ export default function Trend() {
                 <FadersHorizontal size={16} /> {filter === "All" ? "Filter" : filter}
               </button>
               {filterOpen && (
-                <div className="absolute right-0 top-12 z-10 w-40 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                <div className="absolute right-0 top-12 z-30 w-40 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
                   {(["All", "Running", "Warning", "Unmeasured"] as const).map((f) => (
                     <button key={f} type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setFilter(f); setFilterOpen(false); }}>
                       {f}
@@ -277,10 +277,10 @@ export default function Trend() {
               )}
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[780px] text-left">
-              <thead>
-                <tr className="border-y border-neutral-200 bg-neutral-50">
+          <div className="flex-1 min-h-0 overflow-auto scrollbar-none">
+            <table className="w-full min-w-[780px] text-left relative">
+              <thead className="sticky top-0 bg-neutral-50 z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-200 before:absolute before:inset-x-0 before:top-0 before:border-t before:border-neutral-200">
+                <tr>
                   {["Unit", "Demand (kWh)", "Share", "SEC (kWh/t)", "Emissions", "₹ at stake", "Status", ""].map((h) => (
                     <th key={h} className="px-4 py-3 text-[11px] font-medium uppercase tracking-wide text-ui-muted">{h}</th>
                   ))}

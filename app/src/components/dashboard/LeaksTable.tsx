@@ -34,8 +34,8 @@ export function LeaksTable({ onAnalyze }: LeaksTableProps) {
   const rows = a.losses.filter((row) => filter === "all" || row.class === filter);
 
   const table = (
-    <div className={expanded ? "fig-card flex max-h-[80vh] flex-col p-5" : "fig-card mt-6 p-3"}>
-      <div className="mb-4 flex items-center justify-between">
+    <div className={expanded ? "fig-card flex max-h-[80vh] flex-col p-5" : "fig-card mt-6 p-3 flex flex-col h-[320px]"}>
+      <div className="mb-4 flex shrink-0 items-center justify-between">
         <h3 className="text-[18px] font-medium leading-[1.4] text-black">Energy Consumption Log Table</h3>
         <div className="flex items-center gap-2">
           <DropdownMenu.Root>
@@ -82,10 +82,10 @@ export function LeaksTable({ onAnalyze }: LeaksTableProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b border-neutral-300">
+      <div className="flex-1 min-h-0 overflow-auto">
+        <table className="w-full text-left relative">
+          <thead className="sticky top-0 bg-white z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-300">
+            <tr>
               <th className="px-2 py-2.5 text-[14px] font-medium text-black">Finding</th>
               <th className="px-2 py-2.5 text-[14px] font-medium text-black">Class</th>
               <th className="px-2 py-2.5 text-[14px] font-medium text-black">tCO₂e</th>
