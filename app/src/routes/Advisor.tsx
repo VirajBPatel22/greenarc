@@ -170,7 +170,7 @@ function Chat({
   );
 }
 
-function seed(topic: Topic | null, units: PlantUnit[]): Msg[] {
+function seed(topic: Topic | null, _units: PlantUnit[]): Msg[] {
   if (topic === "graphic") {
     return [{
       id: "a0",

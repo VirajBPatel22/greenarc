@@ -376,7 +376,7 @@ function GraphicsPane({ unit }: { unit: PlantUnit }) {
   );
 }
 
-function demandSafe(unit: PlantUnit) {
+function demandSafe(_unit: PlantUnit) {
   return assessment.closure.attributableKwh;
 }
 

@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { CaretDown, Eye, EyeSlash } from "@phosphor-icons/react";
 
 import { cn } from "@/lib/utils";
-import { emailOf, type Employee } from "@/data/session";
+import { emailOf } from "@/data/session";
+import type { Employee } from "@/data/workspace";
 
 export function AuthField({
   label, error, children,

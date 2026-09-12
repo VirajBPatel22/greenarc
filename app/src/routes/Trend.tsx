@@ -216,7 +216,7 @@ export default function Trend() {
                   <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#666D80", fontSize: 10 }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: "#666D80", fontSize: 10 }} />
                   <Tooltip
-                    formatter={(v: number | string) => `${formatMetric(metricId, Number(v))} ${metric.unit}`}
+                    formatter={(v) => `${formatMetric(metricId, Number(v ?? 0))} ${metric.unit}`}
                     contentStyle={{ borderRadius: 12, border: "1px solid #E4E7EE" }}
                   />
                   {bench != null && <ReferenceLine y={bench} stroke="#C8D7FA" strokeDasharray="4 4" />}

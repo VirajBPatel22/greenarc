@@ -246,7 +246,7 @@ function historyRows(unit: PlantUnit) {
           source: m.label,
           type: "constraint",
           task: c,
-          tier: full.tier,
+          tier: full?.tier ?? unit.tier,
         })),
       ];
     }),
