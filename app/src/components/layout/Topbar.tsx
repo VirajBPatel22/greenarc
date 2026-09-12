@@ -449,6 +449,7 @@ export function Topbar() {
               </div>
             )}
           </div>
+        </div>
       </div>
     </header>
   );
