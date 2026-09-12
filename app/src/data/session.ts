@@ -3,10 +3,9 @@
  * roster and a device-local password are enough to walk the Figma screens.
  * Demand figures never live here.
  */
-import {
-  DEFAULT_EMPLOYEES, DEFAULT_PROFILE, loadEmployees, loadProfile, saveProfile,
-  type Employee, type Profile,
-} from "./workspace";
+import { loadEmployees, loadProfile, saveProfile } from "@/api/workspace";
+
+import { DEFAULT_EMPLOYEES, DEFAULT_PROFILE, type Employee, type Profile } from "./workspace";
 
 export const DEMO_PASSWORD = "foundry";
 export const DEMO_OTP = "143377";

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ArrowsInSimple, ArrowsOutSimple, Funnel } from "@phosphor-icons/react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
-import { assessment, fmtInr, fmtT } from "@/data/assessment";
+import { useAssessment } from "@/api/assessment";
+import { fmtInr, fmtT } from "@/data/assessment";
 import { Pill } from "@/components/ui/pill";
 import type { AnalyzeTab } from "@/data/figures";
 
@@ -29,7 +30,8 @@ interface LeaksTableProps {
 export function LeaksTable({ onAnalyze }: LeaksTableProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [expanded, setExpanded] = useState(false);
-  const rows = assessment.losses.filter((row) => filter === "all" || row.class === filter);
+  const a = useAssessment();
+  const rows = a.losses.filter((row) => filter === "all" || row.class === filter);
 
   const table = (
     <div className={expanded ? "fig-card flex max-h-[80vh] flex-col p-5" : "fig-card mt-6 p-3"}>
@@ -110,7 +112,7 @@ export function LeaksTable({ onAnalyze }: LeaksTableProps) {
                 <td className="px-2 font-mono text-[13px] text-neutral-700">{row.class}</td>
                 <td className="px-2 text-[14px] tabular-nums text-neutral-700">{fmtT(row.t)}</td>
                 <td className="px-2 text-[14px] tabular-nums text-neutral-700">
-                  {row.class === "L4" ? fmtInr(assessment.closure.gapCostInr) : "—"}
+                  {row.class === "L4" ? fmtInr(a.closure.gapCostInr) : "—"}
                 </td>
                 <td className="px-2">
                   <Pill tone={tone(row.score)}>{label(row.score)}</Pill>

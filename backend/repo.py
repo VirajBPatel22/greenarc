@@ -238,14 +238,16 @@ def insert_assessment(con: sqlite3.Connection, facility_id: str, document: dict,
         """
         INSERT INTO assessment (id, facility_id, trigger, trigger_ref, input_hash, baseline_t,
                                 closure_rho, closure_gap_kwh, sec_value, sec_gamma, bundle_capex,
-                                annual_saving, document)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                annual_saving, attributable_kwh, billed_kwh, per_asset_json, document)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (aid, facility_id, trigger, trigger_ref, input_hash,
          document["emissions"]["baselineT"],
          document["closure"]["rho"], document["closure"]["gapKwh"],
          document["sec"]["value"], document["sec"]["gamma"],
          document["bundle"]["capex"], document["bundle"]["annualSaving"],
+         document["closure"]["attributableKwh"], document["closure"]["billedKwh"],
+         json.dumps([{"nodeId": p["nodeId"], "kwh": p["kwh"]} for p in document["closure"]["perAsset"]]),
          json.dumps(document)),
     )
     return aid
@@ -291,7 +293,7 @@ def list_assessments(con: sqlite3.Connection, facility_id: str, limit: int = 200
     rows = con.execute(
         """
         SELECT id, created_at, trigger, trigger_ref, baseline_t, closure_rho, closure_gap_kwh,
-               sec_value, sec_gamma, bundle_capex, annual_saving
+               sec_value, sec_gamma, bundle_capex, annual_saving, attributable_kwh, billed_kwh, per_asset_json
         FROM assessment WHERE facility_id = ?
         ORDER BY created_at DESC, rowid DESC LIMIT ?
         """,
@@ -302,7 +304,9 @@ def list_assessments(con: sqlite3.Connection, facility_id: str, limit: int = 200
          "triggerRef": r["trigger_ref"], "baselineT": r["baseline_t"],
          "closureRho": r["closure_rho"], "closureGapKwh": r["closure_gap_kwh"],
          "secValue": r["sec_value"], "secGamma": r["sec_gamma"],
-         "bundleCapex": r["bundle_capex"], "annualSaving": r["annual_saving"]}
+         "bundleCapex": r["bundle_capex"], "annualSaving": r["annual_saving"],
+         "attributableKwh": r["attributable_kwh"], "billedKwh": r["billed_kwh"],
+         "perAsset": json.loads(r["per_asset_json"])}
         for r in reversed(rows)
     ]
 

@@ -4,7 +4,8 @@ import { ArrowLeft, ArrowUpRight, ArrowsOutSimple, ClockCountdown, DotsThree,
 } from "@phosphor-icons/react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
-import { assessment, fmtInt, fmtPct } from "@/data/assessment";
+import { useAssessment } from "@/api/assessment";
+import { fmtInt, fmtPct, type Assessment } from "@/data/assessment";
 import type { PlantUnit } from "@/data/plant";
 import { StatusChip } from "@/components/chrome/StatusChip";
 import { AnalysisModal } from "@/components/dashboard/AnalysisModal";
@@ -29,27 +30,28 @@ export function UnitDetail({ unit, onBack, onEdit }: UnitDetailProps) {
   const [filter, setFilter] = useState<"all" | "measure" | "finding">("all");
   const [expanded, setExpanded] = useState(false);
 
-  const rows = useMemo(() => historyRows(unit), [unit]);
+  const a = useAssessment();
+  const rows = useMemo(() => historyRows(unit, a), [unit, a]);
   const shown = rows.filter((r) => filter === "all" || r.kind === filter);
-  const ofBill = unit.kwh / assessment.closure.billedKwh;
+  const ofBill = unit.kwh / a.closure.billedKwh;
   const unmeasured = unit.status === "Unmeasured" || unit.kwh === 0;
   const saving = unmeasured
     ? 0
     : unit.measures[0]
-      ? Math.round((assessment.macc.find((m) => m.key === unit.measures[0].key)?.evidence.saving_fraction as number ?? 0) * 100)
-      : Math.round(assessment.sec.gamma * 100);
+      ? Math.round((a.macc.find((m) => m.key === unit.measures[0].key)?.evidence.saving_fraction as number ?? 0) * 100)
+      : Math.round(a.sec.gamma * 100);
 
   const exportUnit = () => {
     const blob = new Blob([JSON.stringify({
       unit,
-      facility: assessment.facility,
-      related: assessment.macc.filter((m) => m.nodeId === unit.id),
+      facility: a.facility,
+      related: a.macc.filter((m) => m.nodeId === unit.id),
     }, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${unit.label}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const el = document.createElement("a");
+    el.href = URL.createObjectURL(blob);
+    el.download = `${unit.label}.json`;
+    el.click();
+    URL.revokeObjectURL(el.href);
   };
 
   return (
@@ -160,7 +162,7 @@ export function UnitDetail({ unit, onBack, onEdit }: UnitDetailProps) {
                   title="Recoverable"
                   note={unit.measures[0] ? "Measure saving fraction" : "Facility SEC gap"}
                   pct={saving}
-                  caption={unmeasured ? "unmeasured" : (unit.measures[0] ? `${saving}%` : fmtPct(assessment.sec.gamma))}
+                  caption={unmeasured ? "unmeasured" : (unit.measures[0] ? `${saving}%` : fmtPct(a.sec.gamma))}
                   color="#FFBE4C"
                   tone={unmeasured ? "Unmeasured" : saving > 20 ? "Watch" : "Normal"}
                   onMenu={() => { setAnalyzeTab("runtime"); setPane("analyze"); }}
@@ -234,10 +236,10 @@ export function UnitDetail({ unit, onBack, onEdit }: UnitDetailProps) {
   );
 }
 
-function historyRows(unit: PlantUnit) {
+function historyRows(unit: PlantUnit, a: Assessment) {
   const rows = [
     ...unit.measures.flatMap((m) => {
-      const full = assessment.macc.find((x) => x.key === m.key);
+      const full = a.macc.find((x) => x.key === m.key);
       return [
         { id: m.key, kind: "measure" as const, source: m.label, type: full?.family ?? "equipment", task: m.detail, tier: full?.tier ?? unit.tier },
         ...(full?.constraints ?? []).map((c, i) => ({
@@ -250,7 +252,7 @@ function historyRows(unit: PlantUnit) {
         })),
       ];
     }),
-    ...assessment.losses
+    ...a.losses
       .filter((l) => l.nodeId === unit.id
         || (unit.id === "u-melt" && l.class === "L1")
         || ((unit.id === "u-comp" || unit.id === "u-cool" || unit.id === "u-dry" || unit.id === "u-tank") && l.class === "L2")

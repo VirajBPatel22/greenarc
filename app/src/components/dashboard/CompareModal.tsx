@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { secFigures } from "@/data/figures";
+import { useFigures } from "@/data/figures";
 
 interface CompareModalProps {
   isOpen: boolean;
@@ -10,6 +10,7 @@ interface CompareModalProps {
 
 export function CompareModal({ isOpen, onClose }: CompareModalProps) {
   const navigate = useNavigate();
+  const { secFigures } = useFigures();
   if (!isOpen) return null;
 
   const plantH = 128;

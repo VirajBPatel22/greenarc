@@ -106,6 +106,9 @@ CREATE TABLE IF NOT EXISTS assessment (
   sec_gamma       REAL NOT NULL,
   bundle_capex    REAL NOT NULL,
   annual_saving   REAL NOT NULL,
+  attributable_kwh REAL NOT NULL DEFAULT 0,
+  billed_kwh      REAL NOT NULL DEFAULT 0,
+  per_asset_json  TEXT NOT NULL DEFAULT '[]',   -- [{nodeId, kwh}] so Trend can draw a unit without the blob
   document        TEXT NOT NULL       -- JSON
 );
 CREATE INDEX IF NOT EXISTS assessment_facility_time ON assessment(facility_id, created_at);

@@ -10,10 +10,11 @@ import { StatusChip } from "@/components/chrome/StatusChip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  loadEmployees, loadNotify, loadProfile, saveEmployees,
-  saveNotify, saveProfile, type Employee, type NotifyPrefs, type Profile,
-} from "@/data/workspace";
-import { addUnit, isExtra, patchUnit, removeUnit, useRoster } from "@/data/roster";
+  loadEmployees, loadNotify, loadProfile, saveEmployees, saveNotify, saveProfile,
+} from "@/api/workspace";
+import { deleteNode } from "@/api/nodes";
+import type { Employee, NotifyPrefs, Profile } from "@/data/workspace";
+import { useRoster } from "@/data/roster";
 import type { PlantUnit } from "@/data/plant";
 
 type Tab = "profile" | "employees" | "notify" | "devices";
@@ -71,8 +72,7 @@ function ProfilePane() {
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const save = () => {
-    saveProfile(form);
-    window.dispatchEvent(new Event("greenarc-profile"));
+    void saveProfile(form);
     if (pw.next) {
       if (pw.next !== pw.confirm) {
         setPwNote("New password and confirmation do not match.");
@@ -276,7 +276,7 @@ function DevicesPane() {
         <div>
           <h2 className="text-[18px] font-medium text-black">Devices</h2>
           <p className="text-[13px] text-ui-muted">
-            Nameplate for billed units and extras declared on the plant graph. Demand is not editable.
+            Every engine node and how it is drawn. Saving a nameplate re-runs the assessment.
           </p>
         </div>
         <Button variant="primary" size="small" className="gap-1.5" onClick={() => setForm("new")}>
@@ -312,12 +312,12 @@ function DevicesPane() {
                       <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setForm(u); setMenu(null); }}>
                         Edit
                       </button>
-                      {isExtra(u.id) ? (
-                        <button type="button" className="block w-full px-3 py-2 text-left text-[13px] text-danger hover:bg-neutral-50" onClick={() => { removeUnit(u.id); setMenu(null); }}>
+                      {u.engine ? (
+                        <button type="button" className="block w-full px-3 py-2 text-left text-[13px] text-danger hover:bg-neutral-50" onClick={() => { void deleteNode(u.id).catch(() => undefined); setMenu(null); }}>
                           Remove
                         </button>
                       ) : (
-                        <p className="px-3 py-2 text-[12px] text-ui-muted">On the bill — keep</p>
+                        <p className="px-3 py-2 text-[12px] text-ui-muted">Drawn only — not on the bill</p>
                       )}
                     </div>
                   )}
@@ -331,11 +331,7 @@ function DevicesPane() {
         open={form !== null}
         unit={form && form !== "new" ? form : null}
         onClose={() => setForm(null)}
-        onSave={(u) => {
-          if (form === "new" || isExtra(u.id)) addUnit(u);
-          else patchUnit(u.id, u);
-          setForm(null);
-        }}
+        onSaved={() => setForm(null)}
       />
     </section>
   );

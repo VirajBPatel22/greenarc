@@ -187,6 +187,9 @@ CREATE TABLE IF NOT EXISTS assessment (
   sec_gamma       REAL NOT NULL,
   bundle_capex    REAL NOT NULL,
   annual_saving   REAL NOT NULL,
+  attributable_kwh REAL NOT NULL DEFAULT 0,
+  billed_kwh      REAL NOT NULL DEFAULT 0,
+  per_asset_json  TEXT NOT NULL DEFAULT '[]',   -- [{nodeId, kwh}] so Trend can draw a unit without the blob
   document        TEXT NOT NULL       -- JSON
 );
 CREATE INDEX IF NOT EXISTS assessment_facility_time ON assessment(facility_id, created_at);
@@ -350,7 +353,7 @@ that is what `Assessment` already uses; the repo layer converts. Errors are
 | `PUT` | `/facilities/{fid}/billing/{label}` | `BillingPeriod` | recompute · publish |
 | `POST` | `/facilities/{fid}/assess` | `{trigger?: "manual"}` → `Assessment` | new snapshot unless `input_hash` matches latest · publish |
 | `GET` | `/facilities/{fid}/assessment` | → latest `Assessment` · `404` if none | — |
-| `GET` | `/facilities/{fid}/assessments?limit=200` | → `[{id, createdAt, trigger, triggerRef, baselineT, closureRho, closureGapKwh, secValue, secGamma, bundleCapex, annualSaving}]` newest last | — |
+| `GET` | `/facilities/{fid}/assessments?limit=200` | → `[{id, createdAt, trigger, triggerRef, baselineT, closureRho, closureGapKwh, secValue, secGamma, bundleCapex, annualSaving, attributableKwh, billedKwh, perAsset: [{nodeId, kwh}]}]` oldest first | — |
 | `GET` | `/facilities/{fid}/assessments/{aid}` | → that `Assessment` | — |
 | `GET` | `/facilities/{fid}/events` | SSE stream, see §6 | — |
 | `GET` `PUT` | `/facilities/{fid}/layout` | `{[nodeId]: {x, y, label?, sprite?, callout?, location?, typeLabel?}}` | publish `layout.updated` |

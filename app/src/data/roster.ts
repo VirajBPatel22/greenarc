@@ -1,125 +1,48 @@
 /**
- * Operator roster overlay. Nameplate, layout, and extra undeclared units
- * live here. Demand kWh always comes back from the assessment — this file
- * never stores a figure.
+ * The units a screen lists: the assessment's nodes with the server-kept
+ * layout applied. Nothing here stores a figure, and nothing here stores
+ * anything at all any more — the localStorage overlay is gone. Presentation
+ * edits go to the layout endpoint; nameplate edits go through
+ * app/src/api/nodes.ts and come back as a new assessment.
  */
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
+import { useAssessment } from "@/api/assessment";
+import { layoutStore, patchLayout, putLayout, useLayout, type Layout } from "@/api/layout";
+
+import { current, type Assessment } from "./assessment";
 import { unitsFromAssessment, type PlantUnit } from "./plant";
 
 export type Nameplate = Pick<PlantUnit, "label" | "name" | "type" | "location" | "sprite" | "x" | "y" | "callout">;
 
-interface RosterStore {
-  patches: Record<string, Partial<Nameplate>>;
-  extras: PlantUnit[];
+export function liveUnits(a: Assessment = current(), layout: Layout = layoutStore.get()): PlantUnit[] {
+  return unitsFromAssessment(a, layout);
 }
 
-const KEY = "greenarc.roster";
-const EVENT = "greenarc-roster";
-
-function empty(): RosterStore {
-  return { patches: {}, extras: [] };
+/** True when the engine computes a demand for this id — i.e. it is a node, not the air train. */
+export function isEngineNode(id: string, a: Assessment = current()): boolean {
+  return a.closure.perAsset.some((x) => x.nodeId === id);
 }
 
-function read(): RosterStore {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return empty();
-    const parsed = JSON.parse(raw) as RosterStore;
-    return {
-      patches: parsed.patches ?? {},
-      extras: Array.isArray(parsed.extras) ? parsed.extras : [],
-    };
-  } catch {
-    return empty();
-  }
-}
-
-function write(store: RosterStore) {
-  localStorage.setItem(KEY, JSON.stringify(store));
-  window.dispatchEvent(new Event(EVENT));
-}
-
-function applyPatch(unit: PlantUnit, patch?: Partial<Nameplate>): PlantUnit {
-  if (!patch) return unit;
-  const next = { ...unit, ...patch };
-  if (unit.kwh > 0) {
-    next.kwh = unit.kwh;
-    next.kwhDisplay = unit.kwhDisplay;
-    next.share = unit.share;
-    next.tier = unit.tier;
-    next.status = unit.status;
-    next.measures = unit.measures;
-  }
-  return next;
-}
-
-/** Assessment units plus declared extras, with nameplate overlays. */
-export function liveUnits(): PlantUnit[] {
-  const { patches, extras } = read();
-  const billed = unitsFromAssessment().map((u) => applyPatch(u, patches[u.id]));
-  const extra = extras.map((u) => applyPatch(u, patches[u.id]));
-  const billedIds = new Set(billed.map((u) => u.id));
-  return [...billed, ...extra.filter((u) => !billedIds.has(u.id))];
-}
-
-export function patchUnit(id: string, patch: Partial<Nameplate>) {
-  const store = read();
-  const next: Partial<Nameplate> = { ...store.patches[id] };
-  (["label", "name", "type", "location", "sprite", "x", "y", "callout"] as const).forEach((k) => {
-    if (patch[k] !== undefined) next[k] = patch[k] as never;
+/** Presentation only: position, code, sprite, callout, location, type label. */
+export function patchUnit(id: string, patch: Partial<Nameplate>): void {
+  patchLayout(id, {
+    ...(patch.x !== undefined && patch.y !== undefined ? { x: patch.x, y: patch.y } : {}),
+    ...(patch.label !== undefined ? { label: patch.label } : {}),
+    ...(patch.sprite !== undefined ? { sprite: patch.sprite } : {}),
+    ...(patch.callout !== undefined ? { callout: patch.callout } : {}),
+    ...(patch.location !== undefined ? { location: patch.location } : {}),
+    ...(patch.type !== undefined ? { typeLabel: patch.type } : {}),
   });
-  store.patches[id] = next;
-  store.extras = store.extras.map((u) => (u.id === id ? applyPatch(u, next) : u));
-  write(store);
 }
 
-export function addUnit(unit: PlantUnit) {
-  const store = read();
-  if (store.extras.some((u) => u.id === unit.id) || unitsFromAssessment().some((u) => u.id === unit.id)) {
-    patchUnit(unit.id, unit);
-    return;
-  }
-  store.extras = [...store.extras, { ...unit, kwh: 0, kwhDisplay: "unmeasured", share: "—", tier: "T4", status: "Unmeasured", measures: [] }];
-  write(store);
+/** Back to the Figma positions: an empty layout means every default applies. */
+export function resetLayout(): void {
+  putLayout({});
 }
 
-export function removeUnit(id: string) {
-  if (unitsFromAssessment().some((u) => u.id === id)) return false;
-  const store = read();
-  store.extras = store.extras.filter((u) => u.id !== id);
-  delete store.patches[id];
-  write(store);
-  return true;
-}
-
-/** True when the unit was added by an operator, not the assessment. */
-export function isExtra(id: string) {
-  return !unitsFromAssessment().some((u) => u.id === id);
-}
-
-export function resetLayout() {
-  const store = read();
-  const next: Record<string, Partial<Nameplate>> = {};
-  for (const [id, p] of Object.entries(store.patches)) {
-    const { x: _x, y: _y, ...rest } = p;
-    if (Object.keys(rest).length) next[id] = rest;
-  }
-  store.patches = next;
-  store.extras = store.extras.map((u, i) => ({ ...u, x: 280, y: 180 + (i % 4) * 80 }));
-  write(store);
-}
-
-export function useRoster() {
-  const [units, setUnits] = useState(liveUnits);
-  useEffect(() => {
-    const sync = () => setUnits(liveUnits());
-    window.addEventListener(EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
-  return units;
+export function useRoster(): PlantUnit[] {
+  const a = useAssessment();
+  const layout = useLayout();
+  return useMemo(() => unitsFromAssessment(a, layout), [a, layout]);
 }

@@ -1,12 +1,15 @@
 /**
  * Asset-register events. There is no live compressor log in the engine.
- * Rows are the ranked findings, MACC measures, and unmeasured nodes —
- * the same facts the rest of the product already shows.
+ * Rows are the ranked findings, MACC measures, unmeasured nodes, the
+ * bundle's qualifications, and — now that there is a history — every
+ * recompute, with what triggered it.
  */
-import { assessment, fmtInr, fmtInt } from "./assessment";
+import { historyStore, type Snapshot } from "@/api/history";
+
+import { current, fmtInr, fmtInt, fmtPct, type Assessment } from "./assessment";
 import { liveUnits } from "./roster";
 
-export type EventKind = "Finding" | "Measure" | "Closure" | "Unmeasured" | "Bundle";
+export type EventKind = "Finding" | "Measure" | "Closure" | "Unmeasured" | "Bundle" | "Assessment";
 
 export interface RegisterEvent {
   id: string;
@@ -19,23 +22,37 @@ export interface RegisterEvent {
   severity: "Critical" | "Warning" | "Reminder";
 }
 
-export function registerEvents(): RegisterEvent[] {
-  const units = liveUnits();
-  const label = (id: string) =>
-    units.find((u) => u.id === id)?.label ?? (id === "in-ingot" ? "INGOT" : "FAC-001");
+const TRIGGER_TEXT: Record<Snapshot["trigger"], string> = {
+  seed: "Seeded from the worked example",
+  node: "Nameplate changed",
+  billing: "Billing period changed",
+  stream: "Stream changed",
+  facility: "Facility fields changed",
+  replay: "Replay — an illustrative monthly period was appended",
+  manual: "Recomputed on request",
+};
 
-  const fromLosses: RegisterEvent[] = assessment.losses.map((l) => ({
+export function registerEvents(
+  a: Assessment = current(),
+  history: Snapshot[] = historyStore.get(),
+): RegisterEvent[] {
+  const units = liveUnits(a);
+  const fid = a.facility.id;
+  const label = (id: string) =>
+    units.find((u) => u.id === id)?.label ?? (id === "in-ingot" ? "INGOT" : fid.toUpperCase());
+
+  const fromLosses: RegisterEvent[] = a.losses.map((l) => ({
     id: l.id,
     time: l.class,
-    unitId: l.nodeId ?? "fac-001",
-    unitLabel: label(l.nodeId ?? "fac-001"),
+    unitId: l.nodeId ?? fid,
+    unitLabel: label(l.nodeId ?? fid),
     kind: l.class === "L4" ? "Closure" : "Finding",
     event: l.title,
     description: l.detail,
     severity: l.class === "L1" ? "Critical" : l.class === "L2" ? "Warning" : "Reminder",
   }));
 
-  const fromMacc: RegisterEvent[] = assessment.macc.map((m) => ({
+  const fromMacc: RegisterEvent[] = a.macc.map((m) => ({
     id: `macc-${m.key}`,
     time: m.tier,
     unitId: m.nodeId,
@@ -59,22 +76,34 @@ export function registerEvents(): RegisterEvent[] {
       severity: "Reminder" as const,
     }));
 
-  const fromBundle: RegisterEvent[] = assessment.bundle.warnings.map((w, i) => ({
+  const fromBundle: RegisterEvent[] = a.bundle.warnings.map((w, i) => ({
     id: `warn-${i}`,
     time: "bundle",
-    unitId: "fac-001",
-    unitLabel: "FAC-001",
+    unitId: fid,
+    unitLabel: fid.toUpperCase(),
     kind: "Bundle",
     event: "Bundle qualification",
     description: w,
     severity: "Warning",
   }));
 
-  return [...fromLosses, ...fromMacc, ...fromTrain, ...fromBundle];
+  const fromHistory: RegisterEvent[] = [...history].reverse().map((s) => ({
+    id: `snap-${s.id}`,
+    time: s.createdAt.slice(0, 16).replace("T", " "),
+    unitId: s.triggerRef && units.some((u) => u.id === s.triggerRef) ? s.triggerRef : fid,
+    unitLabel: s.triggerRef && units.some((u) => u.id === s.triggerRef) ? label(s.triggerRef) : fid.toUpperCase(),
+    kind: "Assessment" as const,
+    event: TRIGGER_TEXT[s.trigger] ?? s.trigger,
+    description: `Closure gap ${fmtPct(s.closureRho)} · ${fmtInt(s.closureGapKwh)} kWh · SEC ${fmtInt(s.secValue)}`,
+    severity: s.closureRho > 0.05 ? "Warning" : "Reminder",
+  }));
+
+  return [...fromHistory, ...fromLosses, ...fromMacc, ...fromTrain, ...fromBundle];
 }
 
-export function eventsForUnit(unitId: string) {
-  return registerEvents().filter(
-    (e) => e.unitId === unitId || e.unitId === "fac-001" || e.unitId === "in-ingot",
+export function eventsForUnit(unitId: string, a: Assessment = current()) {
+  const fid = a.facility.id;
+  return registerEvents(a).filter(
+    (e) => e.unitId === unitId || e.unitId === fid || e.unitId === "in-ingot",
   );
 }

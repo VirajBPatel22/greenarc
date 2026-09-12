@@ -3,6 +3,8 @@ import { ArrowUpRight, FadersHorizontal, MagnifyingGlass } from "@phosphor-icons
 
 import { FigSelect } from "@/components/chrome/FigSelect";
 import { cn } from "@/lib/utils";
+import { useAssessment } from "@/api/assessment";
+import { useHistory } from "@/api/history";
 import { registerEvents, type EventKind } from "@/data/register";
 import { unitsFromAssessment } from "@/data/plant";
 
@@ -12,6 +14,7 @@ const KIND_TONE: Record<EventKind, string> = {
   Closure: "text-warning-700",
   Unmeasured: "text-neutral-600",
   Bundle: "text-danger",
+  Assessment: "text-neutral-700",
 };
 
 interface EventsPaneProps {
@@ -19,14 +22,16 @@ interface EventsPaneProps {
 }
 
 export function EventsPane({ onView }: EventsPaneProps) {
-  const units = unitsFromAssessment();
+  const a = useAssessment();
+  const history = useHistory();
+  const units = unitsFromAssessment(a);
   const [unit, setUnit] = useState("all");
   const [kind, setKind] = useState<"All" | EventKind>("All");
   const [kindOpen, setKindOpen] = useState(false);
   const [wide, setWide] = useState(false);
   const [q, setQ] = useState("");
 
-  const rows = registerEvents().filter((e) => {
+  const rows = registerEvents(a, history).filter((e) => {
     if (unit !== "all" && e.unitId !== unit && e.unitLabel !== unit) return false;
     if (kind !== "All" && e.kind !== kind) return false;
     if (q && !`${e.event} ${e.description} ${e.unitLabel}`.toLowerCase().includes(q.toLowerCase())) return false;

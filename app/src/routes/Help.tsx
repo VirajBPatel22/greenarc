@@ -2,10 +2,13 @@ import { ArrowSquareOut, FileText, Question, Sparkle } from "@phosphor-icons/rea
 import { Link } from "react-router-dom";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { assessment, fmtInt, fmtPct } from "@/data/assessment";
-import { secFigures } from "@/data/figures";
+import { useAssessment } from "@/api/assessment";
+import { fmtInt, fmtPct } from "@/data/assessment";
+import { useFigures } from "@/data/figures";
 
 export default function Help() {
+  const a = useAssessment();
+  const { secFigures } = useFigures();
   return (
     <DashboardLayout title="Help" subtitle="How to read the assessment without treating it as live telemetry">
       <div className="fig-card mx-auto max-w-3xl p-6">
@@ -13,7 +16,7 @@ export default function Help() {
           <span className="fig-tile"><Question size={20} /></span>
           <div>
             <h2 className="text-[18px] font-medium text-black">Reading GreenArc</h2>
-            <p className="text-[13px] text-ui-muted">{assessment.facility.name} · {assessment.facility.district}</p>
+            <p className="text-[13px] text-ui-muted">{a.facility.name} · {a.facility.district}</p>
           </div>
         </div>
         <dl className="space-y-5 text-[14px] leading-[1.6]">
@@ -24,9 +27,9 @@ export default function Help() {
           <div>
             <dt className="font-medium text-black">Published figures</dt>
             <dd className="text-ui-muted">
-              Attributable {fmtInt(assessment.closure.attributableKwh)} kWh of {fmtInt(assessment.closure.billedKwh)} billed.
+              Attributable {fmtInt(a.closure.attributableKwh)} kWh of {fmtInt(a.closure.billedKwh)} billed.
               SEC {secFigures.display} vs {secFigures.benchmarkDisplay} kWh/t ({secFigures.gamma}).
-              Closure gap {fmtPct(assessment.closure.rho)}.
+              Closure gap {fmtPct(a.closure.rho)}.
             </dd>
           </div>
           <div>

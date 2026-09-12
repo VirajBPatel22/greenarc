@@ -1,9 +1,8 @@
 import { Sparkle } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
-import { lossProfile, topMeasure } from "@/data/figures";
+import { useFigures, type AnalyzeTab } from "@/data/figures";
 import { TierBadge } from "@/components/ui/pill";
-import type { AnalyzeTab } from "@/data/figures";
 
 const RING = ["#2B6BE2", "#80A6EE", "#C4D8FF"];
 
@@ -12,6 +11,7 @@ interface LeakScoreProps {
 }
 
 export function LeakScore({ onAnalyze }: LeakScoreProps) {
+  const { lossProfile, topMeasure } = useFigures();
   const rings = lossProfile.rings;
 
   return (

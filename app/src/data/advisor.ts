@@ -2,8 +2,8 @@
  * Scripted advisor replies. Every figure and citation is copied from the
  * assessment — the composer never originates a number.
  */
-import { assessment, fmtInr, fmtInt, fmtPct, fmtT } from "./assessment";
-import { explainedShare, secFigures, topMeasure } from "./figures";
+import { current, fmtInr, fmtInt, fmtPct, fmtT, type Assessment } from "./assessment";
+import { figuresFor } from "./figures";
 import { unitsFromAssessment, type PlantUnit } from "./plant";
 
 export type Topic = "graphic" | "maintenance" | "findings" | "optimize";
@@ -29,7 +29,7 @@ export const TOPICS: {
   {
     id: "findings",
     title: "Ranked Findings",
-    blurb: "The engine does not forecast failure. These are the ranked losses from the assessment.",
+    blurb: "The engine does not forecast failure. These are the ranked losses from the a.",
     prompt: "Show the ranked findings.",
   },
   {
@@ -44,8 +44,8 @@ export function unitPickerText() {
   return "Which unit should I open against the plant register?";
 }
 
-export function graphicFor(unit: PlantUnit): { body: string; bullets: string[] } {
-  const measures = assessment.macc.filter((m) => m.nodeId === unit.id);
+export function graphicFor(unit: PlantUnit, a: Assessment = current()): { body: string; bullets: string[] } {
+  const measures = a.macc.filter((m) => m.nodeId === unit.id);
   const bullets = [
     `Demand: ${unit.kwhDisplay} (${unit.tier})`,
     `Share of attributable: ${unit.share}`,
@@ -65,10 +65,10 @@ export function graphicFor(unit: PlantUnit): { body: string; bullets: string[] }
   };
 }
 
-export function maintenanceFor(unit?: PlantUnit): { body: string; bullets: string[] } {
+export function maintenanceFor(unit?: PlantUnit, a: Assessment = current()): { body: string; bullets: string[] } {
   const rows = unit
-    ? assessment.macc.filter((m) => m.nodeId === unit.id)
-    : assessment.macc.filter((m) => m.paysForItself);
+    ? a.macc.filter((m) => m.nodeId === unit.id)
+    : a.macc.filter((m) => m.paysForItself);
   if (!rows.length) {
     return {
       body: unit
@@ -88,29 +88,30 @@ export function maintenanceFor(unit?: PlantUnit): { body: string; bullets: strin
   };
 }
 
-export function findingsText(): { body: string; bullets: string[] } {
+export function findingsText(a: Assessment = current()): { body: string; bullets: string[] } {
   return {
-    body: "Ranked findings from the assessment. There is no failure-probability field in the engine, so none is shown.",
-    bullets: assessment.losses.map(
+    body: "Ranked findings from the a. There is no failure-probability field in the engine, so none is shown.",
+    bullets: a.losses.map(
       (l) => `${l.class} ${l.title} · ${fmtT(l.t)} tCO₂e · ${l.detail}`,
     ),
   };
 }
 
-export function optimizeText(): { body: string; bullets: string[] } {
+export function optimizeText(a: Assessment = current()): { body: string; bullets: string[] } {
+  const { explainedShare, secFigures, topMeasure } = figuresFor(a);
   return {
     body: `The bundle recovers ${explainedShare.energySaved} (${explainedShare.energySaving} of billed) and ${explainedShare.abatement}. Top measure: ${topMeasure.label}.`,
     bullets: [
       `Explained share of the bill: ${explainedShare.current}% now, ${explainedShare.afterBundle}% after the bundle.`,
       `SEC ${secFigures.display} vs cluster ${secFigures.benchmarkDisplay} kWh/t (${secFigures.gamma} above).`,
-      `Annual saving ${explainedShare.annualSaving} at ${fmtPct(assessment.bundle.energySavingFraction)} energy.`,
-      `Payback ${Math.round(assessment.bundle.paybackMonths)} months · capex ${fmtInr(assessment.bundle.capex)}.`,
+      `Annual saving ${explainedShare.annualSaving} at ${fmtPct(a.bundle.energySavingFraction)} energy.`,
+      `Payback ${Math.round(a.bundle.paybackMonths)} months · capex ${fmtInr(a.bundle.capex)}.`,
       ...explainedShare.measures.map((m) => m.label),
     ],
   };
 }
 
-export function replyToPrompt(text: string, units: PlantUnit[]): {
+export function replyToPrompt(text: string, units: PlantUnit[], a: Assessment = current()): {
   body: string;
   bullets?: string[];
   pickUnits?: boolean;
@@ -122,34 +123,34 @@ export function replyToPrompt(text: string, units: PlantUnit[]): {
   );
 
   if (hit && (q.includes("graphic") || q.includes("status") || q.includes("overview") || q === hit.label.toLowerCase())) {
-    const g = graphicFor(hit);
+    const g = graphicFor(hit, a);
     return { body: g.body, bullets: g.bullets, graphic: hit };
   }
-  if (q.includes("finding") || q.includes("loss") || q.includes("fail")) return findingsText();
-  if (q.includes("optimize") || q.includes("bundle") || q.includes("payback")) return optimizeText();
+  if (q.includes("finding") || q.includes("loss") || q.includes("fail")) return findingsText(a);
+  if (q.includes("optimize") || q.includes("bundle") || q.includes("payback")) return optimizeText(a);
   if (q.includes("maintain") || q.includes("macc") || q.includes("measure") || q.includes("leak") || q.includes("vsd") || q.includes("insulat")) {
-    return maintenanceFor(hit);
+    return maintenanceFor(hit, a);
   }
   if (q.includes("sec") || q.includes("benchmark")) {
     return {
-      body: `Facility SEC is ${fmtInt(assessment.sec.value)} kWh/t against a cluster benchmark of ${fmtInt(assessment.sec.benchmark ?? 0)} (${fmtPct(assessment.sec.gamma)} above). Citation: ${assessment.sec.citation ?? "unreferenced"}.`,
-      bullets: [`Recoverable ${fmtInt(assessment.sec.recoverableKwh)} kWh if the gap closes.`],
+      body: `Facility SEC is ${fmtInt(a.sec.value)} kWh/t against a cluster benchmark of ${fmtInt(a.sec.benchmark ?? 0)} (${fmtPct(a.sec.gamma)} above). Citation: ${a.sec.citation ?? "unreferenced"}.`,
+      bullets: [`Recoverable ${fmtInt(a.sec.recoverableKwh)} kWh if the gap closes.`],
     };
   }
   if (q.includes("gap") || q.includes("closure") || q.includes("unattribut")) {
-    const l = assessment.losses.find((x) => x.class === "L4");
-    return { body: l?.detail ?? "Closure gap is on the assessment.", bullets: [`Gap ${fmtInt(assessment.closure.gapKwh)} kWh · ${fmtInr(assessment.closure.gapCostInr)} at tariff.`] };
+    const l = a.losses.find((x) => x.class === "L4");
+    return { body: l?.detail ?? "Closure gap is on the a.", bullets: [`Gap ${fmtInt(a.closure.gapKwh)} kWh · ${fmtInr(a.closure.gapCostInr)} at tariff.`] };
   }
   if (q.includes("aluminium") || q.includes("scrap") || q.includes("ingot") || q.includes("material")) {
-    const m = assessment.macc.find((x) => x.key === "secondary_aluminium");
-    const l = assessment.losses.find((x) => x.class === "L1");
+    const m = a.macc.find((x) => x.key === "secondary_aluminium");
+    const l = a.losses.find((x) => x.class === "L1");
     return {
       body: l?.detail ?? "",
       bullets: m ? [`${m.label}: ${fmtT(m.t)} tCO₂e · ${fmtInr(m.annualSaving)} / yr · ${m.relation}`] : [],
     };
   }
   if (hit) {
-    const g = graphicFor(hit);
+    const g = graphicFor(hit, a);
     return { body: g.body, bullets: g.bullets, graphic: hit };
   }
   return {

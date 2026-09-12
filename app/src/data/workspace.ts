@@ -1,7 +1,8 @@
 /**
- * Operator-facing workspace state. Profile and roster are session prefs —
- * they are not engine output. Defaults match the plant-manager account
- * already shown in the topbar.
+ * Operator-facing workspace shapes and their defaults. Profile and roster
+ * are session prefs — they are not engine output. The stores that hold them
+ * live in app/src/api/workspace.ts; this file is types and defaults only, so
+ * the offline client and the server agree on the first screen.
  */
 export interface Profile {
   firstName: string;
@@ -78,59 +79,6 @@ export const DEFAULT_NOTIFY: NotifyPrefs = {
     low: "Unmeasured assets",
   },
 };
-
-const KEYS = {
-  profile: "greenarc.profile",
-  employees: "greenarc.employees",
-  notify: "greenarc.notify",
-} as const;
-
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return { ...fallback, ...JSON.parse(raw) } as T;
-  } catch {
-    return fallback;
-  }
-}
-
-export function loadProfile(): Profile {
-  return read(KEYS.profile, DEFAULT_PROFILE);
-}
-
-export function saveProfile(p: Profile) {
-  localStorage.setItem(KEYS.profile, JSON.stringify(p));
-}
-
-export function loadEmployees(): Employee[] {
-  try {
-    const raw = localStorage.getItem(KEYS.employees);
-    if (!raw) return DEFAULT_EMPLOYEES;
-    const parsed = JSON.parse(raw) as Employee[];
-    return Array.isArray(parsed) && parsed.length ? parsed : DEFAULT_EMPLOYEES;
-  } catch {
-    return DEFAULT_EMPLOYEES;
-  }
-}
-
-export function saveEmployees(rows: Employee[]) {
-  localStorage.setItem(KEYS.employees, JSON.stringify(rows));
-}
-
-export function loadNotify(): NotifyPrefs {
-  const n = read(KEYS.notify, DEFAULT_NOTIFY);
-  return {
-    ...DEFAULT_NOTIFY,
-    ...n,
-    alerts: { ...DEFAULT_NOTIFY.alerts, ...n.alerts },
-    priority: { ...DEFAULT_NOTIFY.priority, ...n.priority },
-  };
-}
-
-export function saveNotify(n: NotifyPrefs) {
-  localStorage.setItem(KEYS.notify, JSON.stringify(n));
-}
 
 export function initialsOf(p: Profile) {
   return `${p.firstName.charAt(0)}${p.lastName.charAt(0)}`.toUpperCase();
