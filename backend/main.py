@@ -6,6 +6,9 @@ One worker, by design: the SSE broadcaster is process-local (events.py).
 """
 from __future__ import annotations
 
+from dotenv import load_dotenv
+load_dotenv()
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -15,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import config, db
-from .routers import assess, events, facilities, health, state
+from .routers import assess, events, facilities, health, state, voice, intake
 
 
 @asynccontextmanager
@@ -54,5 +57,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (health.router, facilities.router, assess.router, events.router, state.router):
+for r in (health.router, facilities.router, assess.router, events.router, state.router, voice.router, intake.router):
     app.include_router(r, prefix=config.API_PREFIX)
