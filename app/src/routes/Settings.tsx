@@ -22,6 +22,9 @@ export default function SettingsPage() {
     { id: 2, name: 'Sarah Connor', email: 'sarah@greenarc.com', role: 'Sustainability Officer', status: 'Active' },
     { id: 3, name: 'Vikram Singh', email: 'vikram@greenarc.com', role: 'Maintenance Engineer', status: 'Pending' },
   ]);
+  
+  const [editingUserId, setEditingUserId] = useState<number | null>(null);
+  const [editFormData, setEditFormData] = useState({ name: '', role: '', status: '' });
 
   const [notifications, setNotifications] = useState({
     inApp: true,
@@ -68,6 +71,16 @@ export default function SettingsPage() {
 
   const handleRemoveUser = (id: number) => {
     setUsers(users.filter(u => u.id !== id));
+  };
+
+  const startEditing = (u: any) => {
+    setEditingUserId(u.id);
+    setEditFormData({ name: u.name, role: u.role, status: u.status });
+  };
+
+  const saveEdit = (id: number) => {
+    setUsers(users.map(u => u.id === id ? { ...u, name: editFormData.name, role: editFormData.role, status: editFormData.status } : u));
+    setEditingUserId(null);
   };
 
   // --- Custom Toggle Switch ---
@@ -323,27 +336,74 @@ export default function SettingsPage() {
                 {users.map((u) => (
                   <tr key={u.id} className="border-b border-[#E4E7EE]/60 last:border-0 hover:bg-gray-50/50 transition-colors animate-in fade-in">
                     <td className="py-3 px-6">
-                      <p className="text-[13px] font-bold text-[#132649]">{u.name}</p>
-                      <p className="text-[12px] font-medium text-[#666D80] mt-0.5">{u.email}</p>
+                      {editingUserId === u.id ? (
+                        <input 
+                          type="text" 
+                          value={editFormData.name}
+                          onChange={(e) => setEditFormData({...editFormData, name: e.target.value})}
+                          className="h-8 px-2 text-[13px] font-bold text-[#132649] border border-[#2D71F7] rounded w-full outline-none bg-blue-50/50"
+                        />
+                      ) : (
+                        <>
+                          <p className="text-[13px] font-bold text-[#132649]">{u.name}</p>
+                          <p className="text-[12px] font-medium text-[#666D80] mt-0.5">{u.email}</p>
+                        </>
+                      )}
                     </td>
                     <td className="py-3 px-6">
-                      <span className="inline-flex px-2 py-1 bg-gray-100 text-[#132649] text-[11px] font-bold rounded border border-[#E4E7EE]">
-                        {u.role}
-                      </span>
+                      {editingUserId === u.id ? (
+                        <select 
+                          value={editFormData.role}
+                          onChange={(e) => setEditFormData({...editFormData, role: e.target.value})}
+                          className="h-8 px-2 text-[12px] font-bold text-[#132649] border border-[#2D71F7] rounded w-full outline-none bg-blue-50/50"
+                        >
+                          <option>Plant Manager</option>
+                          <option>Sustainability Officer</option>
+                          <option>Maintenance Engineer</option>
+                          <option>Viewer</option>
+                        </select>
+                      ) : (
+                        <span className="inline-flex px-2 py-1 bg-gray-100 text-[#132649] text-[11px] font-bold rounded border border-[#E4E7EE]">
+                          {u.role}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-6">
-                      <span className={cn(
-                        "text-[12px] font-bold",
-                        u.status === 'Active' ? "text-green-600" : "text-amber-600"
-                      )}>
-                        {u.status}
-                      </span>
+                      {editingUserId === u.id ? (
+                        <select 
+                          value={editFormData.status}
+                          onChange={(e) => setEditFormData({...editFormData, status: e.target.value})}
+                          className="h-8 px-2 text-[12px] font-bold text-[#132649] border border-[#2D71F7] rounded w-full outline-none bg-blue-50/50"
+                        >
+                          <option>Active</option>
+                          <option>Pending</option>
+                        </select>
+                      ) : (
+                        <span className={cn(
+                          "text-[12px] font-bold",
+                          u.status === 'Active' ? "text-green-600" : "text-amber-600"
+                        )}>
+                          {u.status}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-6 text-right">
                       <div className="flex items-center justify-end gap-3">
-                        <button className="text-[#666D80] hover:text-[#132649] transition-colors p-1">
-                          <Edit2 className="w-4 h-4" />
-                        </button>
+                        {editingUserId === u.id ? (
+                          <button 
+                            onClick={() => saveEdit(u.id)}
+                            className="text-white bg-[#2D71F7] hover:bg-blue-600 rounded p-1 transition-colors"
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                          </button>
+                        ) : (
+                          <button 
+                            onClick={() => startEditing(u)}
+                            className="text-[#666D80] hover:text-[#132649] transition-colors p-1"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                        )}
                         <button 
                           onClick={() => handleRemoveUser(u.id)}
                           className="text-[#666D80] hover:text-red-500 transition-colors p-1"
