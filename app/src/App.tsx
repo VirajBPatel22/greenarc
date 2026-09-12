@@ -3,6 +3,7 @@ import Kit from "@/routes/Kit";
 import Dashboard from "@/routes/Dashboard";
 import Placeholder from "@/routes/Placeholder";
 import AssetRegister from "@/routes/AssetRegister";
+import Trend from "@/routes/Trend";
 
 export default function App() {
   return (
@@ -10,7 +11,7 @@ export default function App() {
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/asset-register" element={<AssetRegister />} />
-      <Route path="/trend" element={<Placeholder />} />
+      <Route path="/trend" element={<Trend />} />
       <Route path="/plant-flow" element={<Placeholder />} />
       <Route path="/advisor" element={<Placeholder />} />
       <Route path="/action-plan" element={<Placeholder />} />
