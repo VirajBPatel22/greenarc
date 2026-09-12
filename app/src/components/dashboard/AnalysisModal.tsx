@@ -2,14 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, CaretDown, ShieldCheck, Warning } from "@phosphor-icons/react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
-import { assessment, fmtInt, fmtPct } from "@/data/assessment";
-import {
-  balance,
-  explainedShare,
-  kpi,
-  secFigures,
-  type AnalyzeTab,
-} from "@/data/figures";
+import { useAssessment } from "@/api/assessment";
+import { fmtInt, fmtPct, type Assessment } from "@/data/assessment";
+import { useFigures, type AnalyzeTab, type Figures } from "@/data/figures";
 import { FigModal } from "./FigModal";
 
 const TABS: { id: AnalyzeTab; label: string }[] = [
@@ -33,23 +28,26 @@ export function AnalysisModal({
   isOpen, tab, onTab, onClose, onOptimize, initialDevice = FACILITY,
 }: AnalysisModalProps) {
   const [device, setDevice] = useState(initialDevice);
+  const a = useAssessment();
+  const figures = useFigures();
+  const { balance, explainedShare } = figures;
   useEffect(() => {
     if (isOpen) setDevice(initialDevice);
   }, [isOpen, initialDevice]);
   const devices = useMemo(
     () => [
-      { id: FACILITY, name: assessment.facility.name, label: FACILITY },
-      ...assessment.closure.perAsset.map((a) => ({
-        id: a.nodeId,
-        name: a.name,
-        label: a.nodeId.replace("u-", "").toUpperCase(),
+      { id: FACILITY, name: a.facility.name, label: FACILITY },
+      ...a.closure.perAsset.map((x) => ({
+        id: x.nodeId,
+        name: x.name,
+        label: x.nodeId.replace("u-", "").toUpperCase(),
       })),
     ],
-    [],
+    [a],
   );
   const selected = devices.find((d) => d.id === device) ?? devices[0];
-  const asset = assessment.closure.perAsset.find((a) => a.nodeId === device);
-  const rows = rowsFor(tab, asset);
+  const asset = a.closure.perAsset.find((x) => x.nodeId === device);
+  const rows = rowsFor(tab, a, figures, asset);
   const title = titleFor(tab);
   const ticks = 50;
   const filled = Math.round((explainedShare.current / 100) * ticks);
@@ -205,11 +203,13 @@ function titleFor(tab: AnalyzeTab) {
 
 function rowsFor(
   tab: AnalyzeTab,
+  a: Assessment,
+  { balance, secFigures, explainedShare, kpi }: Figures,
   asset?: { name: string; kwh: number },
 ): { label: string; value: string }[] {
   if (tab === "cycle") {
     if (asset) {
-      const share = asset.kwh / assessment.closure.attributableKwh;
+      const share = asset.kwh / a.closure.attributableKwh;
       return [
         { label: "This asset", value: `${fmtInt(asset.kwh)} kWh` },
         { label: "Share of attributable", value: fmtPct(share) },

@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
-  BellRinging, CaretDown, Check, Command, Gear, List, MagnifyingGlass, User,
+  BellRinging, CaretDown, Check, CloudSlash, Command, Gear, List, MagnifyingGlass, User,
 } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
-import { assessment, fmtInt, fmtT } from "@/data/assessment";
+import { useAssessment, useSource } from "@/api/assessment";
+import { useProfile } from "@/api/workspace";
+import { fmtInt, fmtT } from "@/data/assessment";
 import { clearSession, loadSession } from "@/data/session";
-import { initialsOf, loadProfile, type Profile } from "@/data/workspace";
+import { initialsOf } from "@/data/workspace";
 
 interface TopbarProps {
   onOpenNav?: () => void;
@@ -20,7 +21,8 @@ export function Topbar({
   onOpenNav, onOpenSearch, title, subtitle,
 }: TopbarProps) {
   const navigate = useNavigate();
-  const facility = assessment.facility.id.replace("fac-", "FAC-").toUpperCase();
+  const a = useAssessment();
+  const facility = a.facility.id.replace("fac-", "FAC-").toUpperCase();
 
   return (
     <header className="relative z-40 flex min-h-16 items-center gap-3 bg-ui-page px-4 py-2 sm:px-6 xl:px-8">
@@ -35,12 +37,13 @@ export function Topbar({
             {title ?? "Facility Overview"}
           </h1>
           <p className="truncate text-[12px] leading-[1.5] text-ui-muted">
-            {subtitle ?? `Engine assessment · billed ${fmtInt(assessment.closure.billedKwh)} kWh`}
+            {subtitle ?? `Engine assessment · billed ${fmtInt(a.closure.billedKwh)} kWh`}
           </p>
         </div>
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">
+        <SourcePill />
         <FacilityChip label={facility} />
 
         <button
@@ -82,7 +85,26 @@ export function Topbar({
   );
 }
 
+/**
+ * The only place the word "live" may appear, because here it is true. Nothing
+ * when the store is live; a grey pill when the screen is the offline snapshot.
+ */
+function SourcePill() {
+  const source = useSource();
+  if (source === "live") return null;
+  return (
+    <span
+      className="hidden h-10 items-center gap-1.5 rounded-xl border border-neutral-300 bg-neutral-50 px-3 text-[12px] font-medium text-neutral-700 md:inline-flex"
+      title={source === "booting" ? "Connecting to the backend" : "Backend unreachable; showing the last snapshot"}
+    >
+      <CloudSlash size={14} />
+      {source === "booting" ? "connecting…" : "offline snapshot"}
+    </span>
+  );
+}
+
 function FacilityChip({ label }: { label: string }) {
+  const a = useAssessment();
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -98,9 +120,9 @@ function FacilityChip({ label }: { label: string }) {
         <div className="flex items-start gap-2 px-3 py-2">
           <Check size={16} className="mt-0.5 text-brand-600" />
           <div>
-            <p className="text-[14px] font-medium text-black">{assessment.facility.name}</p>
+            <p className="text-[14px] font-medium text-black">{a.facility.name}</p>
             <p className="text-[12px] text-ui-muted">
-              {assessment.facility.district} · {assessment.facility.contractDemandKva} kVA
+              {a.facility.district} · {a.facility.contractDemandKva} kVA
             </p>
           </div>
         </div>
@@ -111,7 +133,7 @@ function FacilityChip({ label }: { label: string }) {
 
 function Findings() {
   const navigate = useNavigate();
-  const losses = assessment.losses;
+  const losses = useAssessment().losses;
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -139,14 +161,7 @@ function Findings() {
 
 function Account() {
   const navigate = useNavigate();
-  const [profile, setProfile] = useState<Profile>(loadProfile);
-
-  useEffect(() => {
-    const sync = () => setProfile(loadProfile());
-    window.addEventListener("greenarc-profile", sync);
-    return () => window.removeEventListener("greenarc-profile", sync);
-  }, []);
-
+  const profile = useProfile();
   const initials = initialsOf(profile);
 
   return (

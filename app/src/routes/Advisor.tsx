@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, ArrowSquareOut, Paperclip, ShareNetwork, Sparkle,
@@ -11,7 +11,8 @@ import {
   unitPickerText, type Topic,
 } from "@/data/advisor";
 import { unitsFromAssessment, type PlantUnit } from "@/data/plant";
-import { assessment } from "@/data/assessment";
+import { useAssessment } from "@/api/assessment";
+import { current } from "@/data/assessment";
 
 interface Msg {
   id: string;
@@ -90,7 +91,8 @@ function Chat({
   initialTopic, initialPrompt, onBack,
 }: { initialTopic: Topic | null; initialPrompt: string | null; onBack: () => void }) {
   const navigate = useNavigate();
-  const units = unitsFromAssessment();
+  const a = useAssessment();
+  const units = useMemo(() => unitsFromAssessment(a), [a]);
   const scroller = useRef<HTMLDivElement>(null);
   const [msgs, setMsgs] = useState<Msg[]>(() => seed(initialTopic, units));
   const [draft, setDraft] = useState("");
@@ -156,7 +158,7 @@ function Chat({
           <Bubble key={m.id} msg={m} onPick={pick} onOpen={(u) => navigate(`/plant-flow#${u.id}`)} onReport={(u) => navigate(`/reports?unit=${u.id}`)} />
         ))}
         {files.length > 0 && (
-          <p className="text-[12px] text-ui-muted">Attached this session: {files.join(", ")}. Files are not parsed into the assessment.</p>
+          <p className="text-[12px] text-ui-muted">Attached this session: {files.join(", ")}. Files are not parsed into the current().</p>
         )}
       </div>
       <Composer
@@ -194,7 +196,7 @@ function seed(topic: Topic | null, _units: PlantUnit[]): Msg[] {
   return [{
     id: "a0",
     role: "assistant",
-    body: `I only speak from the ${assessment.facility.name} assessment. Ask about a unit, a finding, or the bundle.`,
+    body: `I only speak from the ${current().facility.name} current(). Ask about a unit, a finding, or the bundle.`,
     pickUnits: true,
   }];
 }

@@ -8,7 +8,7 @@ import { UnitDetail } from "@/components/assets/UnitDetail";
 import { EventsPane } from "@/components/assets/EventsPane";
 import { DeviceFormModal } from "@/components/plant/DeviceFormModal";
 import { cn } from "@/lib/utils";
-import { addUnit, isExtra, patchUnit, useRoster } from "@/data/roster";
+import { useRoster } from "@/data/roster";
 import type { PlantUnit, UnitStatus } from "@/data/plant";
 
 export default function AssetRegister() {
@@ -126,11 +126,7 @@ export default function AssetRegister() {
         open={form !== null}
         unit={editing}
         onClose={() => setForm(null)}
-        onSave={(u) => {
-          if (form === "new" || isExtra(u.id)) addUnit(u);
-          else patchUnit(u.id, u);
-          setForm(null);
-        }}
+        onSaved={() => setForm(null)}
       />
     </DashboardLayout>
   );

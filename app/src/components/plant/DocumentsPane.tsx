@@ -4,7 +4,8 @@ import {
 } from "@phosphor-icons/react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
-import { assessment } from "@/data/assessment";
+import { useAssessment } from "@/api/assessment";
+import { current } from "@/data/assessment";
 import type { PlantUnit } from "@/data/plant";
 
 type Doc = {
@@ -21,7 +22,8 @@ interface DocumentsPaneProps {
 }
 
 export function DocumentsPane({ unit }: DocumentsPaneProps) {
-  const docs = useMemo(() => docsFor(unit), [unit]);
+  const a = useAssessment();
+  const docs = useMemo(() => docsFor(unit), [unit, a]);
   const GROUP_ORDER = [
     "Technical & Operation Documents",
     "Safety & Compliance",
@@ -211,6 +213,7 @@ export function DocumentsPane({ unit }: DocumentsPaneProps) {
 }
 
 function docsFor(unit: PlantUnit): Doc[] {
+  const a = current();
   const docs: Doc[] = [];
   const push = (group: string, name: string, body: string) => {
     docs.push({
@@ -223,21 +226,21 @@ function docsFor(unit: PlantUnit): Doc[] {
     });
   };
 
-  assessment.emissions.lines.forEach((l) => {
+  a.emissions.lines.forEach((l) => {
     push("Technical & Operation Documents", l.source.replace(/\s+/g, "_"), `${l.source}\n${l.citation}\n${l.t} tCO2e`);
   });
-  if (assessment.sec.citation) {
-    push("Technical & Operation Documents", "SEC_benchmark", assessment.sec.citation);
+  if (a.sec.citation) {
+    push("Technical & Operation Documents", "SEC_benchmark", a.sec.citation);
   }
   unit.measures.forEach((m) => {
-    const full = assessment.macc.find((x) => x.key === m.key);
+    const full = a.macc.find((x) => x.key === m.key);
     push("Vendor & Procurement", m.key, `${m.label}\n${m.detail}\n${full?.ceiling ?? ""}`);
   });
-  assessment.losses.forEach((l) => {
+  a.losses.forEach((l) => {
     const cite = typeof l.evidence.citation === "string" ? l.evidence.citation : l.detail;
     push("Safety & Compliance", l.id, `${l.title}\n${cite}`);
   });
-  assessment.bundle.eligible.forEach((s) => {
+  a.bundle.eligible.forEach((s) => {
     push("Regulatory & Legal Documents", s.key, `${s.name}\n${s.authority}\n${s.requires.join("; ")}`);
   });
   return docs;

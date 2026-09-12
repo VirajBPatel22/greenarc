@@ -29,8 +29,20 @@ def connect(path: Path) -> sqlite3.Connection:
 
 
 def apply_schema(con: sqlite3.Connection) -> None:
-    """Idempotent: every statement in schema.sql is IF NOT EXISTS."""
+    """Idempotent: every statement in schema.sql is IF NOT EXISTS, and columns
+    added since a database was created are added here. A column that already
+    exists is the one error this swallows."""
     con.executescript(SCHEMA.read_text())
+    for ddl in (
+        "ALTER TABLE assessment ADD COLUMN attributable_kwh REAL NOT NULL DEFAULT 0",
+        "ALTER TABLE assessment ADD COLUMN billed_kwh REAL NOT NULL DEFAULT 0",
+        "ALTER TABLE assessment ADD COLUMN per_asset_json TEXT NOT NULL DEFAULT '[]'",
+    ):
+        try:
+            con.execute(ddl)
+        except sqlite3.OperationalError as e:
+            if "duplicate column" not in str(e):
+                raise
 
 
 def snapshot_count(con: sqlite3.Connection) -> int:

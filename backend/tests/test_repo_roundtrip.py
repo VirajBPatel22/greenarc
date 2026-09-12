@@ -94,10 +94,12 @@ def test_input_hash_tracks_the_inputs():
 
 def test_snapshots_store_summary_columns_and_come_back_in_order(con):
     repo.save_facility(con, casting_unit(), TARIFF_INR_PER_KWH, MELTED_TOTAL_T)
-    doc = {"emissions": {"baselineT": 7894.0}, "closure": {"rho": 0.176, "gapKwh": 156192},
+    closure = {"rho": 0.176, "gapKwh": 156192, "attributableKwh": 731808, "billedKwh": 888000,
+               "perAsset": [{"nodeId": "u-melt", "name": "Melting furnace", "kwh": 528000, "tier": "T2"}]}
+    doc = {"emissions": {"baselineT": 7894.0}, "closure": closure,
            "sec": {"value": 1480.0, "gamma": 0.287}, "bundle": {"capex": 1485000, "annualSaving": 2435092}}
     a = repo.save_assessment(con, "fac-001", doc, "seed", None, "h1")
-    b = repo.save_assessment(con, "fac-001", {**doc, "closure": {"rho": 0.19, "gapKwh": 170000}}, "node", "u-hold", "h2")
+    b = repo.save_assessment(con, "fac-001", {**doc, "closure": {**closure, "rho": 0.19, "gapKwh": 170000}}, "node", "u-hold", "h2")
     latest = repo.latest_assessment(con, "fac-001")
     assert latest["id"] == b and latest["trigger"] == "node" and latest["closure"]["rho"] == 0.19
     assert latest["createdAt"].endswith("Z")
@@ -105,6 +107,7 @@ def test_snapshots_store_summary_columns_and_come_back_in_order(con):
     hist = repo.list_assessments(con, "fac-001")
     assert [h["id"] for h in hist] == [a, b]
     assert hist[1]["closureRho"] == 0.19 and hist[1]["triggerRef"] == "u-hold"
+    assert hist[0]["perAsset"] == [{"nodeId": "u-melt", "kwh": 528000}] and hist[0]["billedKwh"] == 888000
     assert repo.get_assessment(con, a)["closure"]["rho"] == 0.176
     assert repo.latest_assessment(con, "nope") is None
 

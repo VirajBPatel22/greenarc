@@ -14,8 +14,9 @@ import { StatusChip } from "@/components/chrome/StatusChip";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { cn } from "@/lib/utils";
-import { assessment, fmtInr, fmtInt, fmtPct } from "@/data/assessment";
-import { explainedShare, secFigures } from "@/data/figures";
+import { useAssessment } from "@/api/assessment";
+import { fmtInr, fmtInt, fmtPct } from "@/data/assessment";
+import { useFigures } from "@/data/figures";
 import { METRICS, formatMetric, metricValue, type MetricId } from "@/data/period";
 import { eventsForUnit, type RegisterEvent } from "@/data/register";
 import type { PlantUnit } from "@/data/plant";
@@ -31,9 +32,10 @@ export function UnitDetail({ unit, onBack, onEdit, initialTab = "status" }: Unit
   const [tab, setTab] = useState<"status" | "graphics">(initialTab);
   const [alarm, setAlarm] = useState(true);
   const navigate = useNavigate();
+  const a = useAssessment();
 
   const exportCsv = () => {
-    const measures = assessment.macc.filter((m) => m.nodeId === unit.id);
+    const measures = a.macc.filter((m) => m.nodeId === unit.id);
     const header = "field,value";
     const rows = [
       ["unit", unit.label],
@@ -45,11 +47,11 @@ export function UnitDetail({ unit, onBack, onEdit, initialTab = "status" }: Unit
       ...measures.map((m) => [m.key, `${m.annualSaving}`]),
     ].map((r) => r.join(","));
     const blob = new Blob([`${header}\n${rows.join("\n")}\n`], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `greenarc-${unit.label}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const el = document.createElement("a");
+    el.href = URL.createObjectURL(blob);
+    el.download = `greenarc-${unit.label}.csv`;
+    el.click();
+    URL.revokeObjectURL(el.href);
   };
 
   return (
@@ -107,6 +109,7 @@ export function UnitDetail({ unit, onBack, onEdit, initialTab = "status" }: Unit
 function StatusPane({
   unit, alarm, onAdvisor,
 }: { unit: PlantUnit; alarm: boolean; onAdvisor: () => void }) {
+  const a = useAssessment();
   const share = metricValue(unit.id, "share");
   const saving = metricValue(unit.id, "saving");
   const alerts = eventsForUnit(unit.id);
@@ -117,7 +120,7 @@ function StatusPane({
   const [sev, setSev] = useState<"All" | RegisterEvent["severity"]>("All");
   const [open, setOpen] = useState(false);
   const filtered = visible.filter((a) => sev === "All" || a.severity === sev);
-  const insight = unit.measures[0] ?? assessment.macc.find((m) => m.nodeId === "in-ingot");
+  const insight = unit.measures[0] ?? a.macc.find((m) => m.nodeId === "in-ingot");
 
   return (
     <>
@@ -144,7 +147,7 @@ function StatusPane({
           <div className="mb-2 flex items-center justify-between">
             <div>
               <h3 className="text-[16px] font-medium">Demand share</h3>
-              <p className="text-[12px] text-ui-muted">Of attributable {fmtInt(assessment.closure.attributableKwh)} kWh</p>
+              <p className="text-[12px] text-ui-muted">Of attributable {fmtInt(a.closure.attributableKwh)} kWh</p>
             </div>
             <StatusChip status={unit.status} on="paper" />
           </div>
@@ -250,6 +253,8 @@ function StatusPane({
 }
 
 function GraphicsPane({ unit }: { unit: PlantUnit }) {
+  const a = useAssessment();
+  const { explainedShare, secFigures } = useFigures();
   const [active, setActive] = useState<Record<MetricId, boolean>>({
     demand: true, share: true, sec: true, emissions: false, saving: false,
   });
@@ -263,13 +268,13 @@ function GraphicsPane({ unit }: { unit: PlantUnit }) {
     emissions: metricValue(unit.id, "emissions") / 365,
     saving: metricValue(unit.id, "saving") / 365,
   }));
-  const measures = assessment.macc.filter(
+  const measures = a.macc.filter(
     (m) => m.nodeId === unit.id || (unit.id === "u-melt" && m.nodeId === "in-ingot"),
   );
   const radar = useMemo(() => {
     const tierScore = unit.tier === "T1" ? 95 : unit.tier === "T2" ? 80 : unit.tier === "T3" ? 45 : 15;
     const rec = unit.kwh ? Math.min(100, (unit.measures.reduce((s, m) => {
-      const full = assessment.macc.find((x) => x.key === m.key);
+      const full = a.macc.find((x) => x.key === m.key);
       return s + (full?.energyKwh ?? 0);
     }, 0) / unit.kwh) * 100) : 0;
     return [
@@ -279,15 +284,15 @@ function GraphicsPane({ unit }: { unit: PlantUnit }) {
       { axis: "Measures on node", current: unit.measures.length ? 80 : 15, standard: 80 },
       { axis: "Provenance", current: tierScore, standard: 80 },
     ];
-  }, [unit]);
+  }, [unit, a, secFigures]);
 
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MiniGauge title="Demand" value={formatMetric("demand", metricValue(unit.id, "demand"))} unit="kWh" color="#2B6BE2" t={Math.min(1, metricValue(unit.id, "demand") / assessment.closure.attributableKwh)} />
+        <MiniGauge title="Demand" value={formatMetric("demand", metricValue(unit.id, "demand"))} unit="kWh" color="#2B6BE2" t={Math.min(1, metricValue(unit.id, "demand") / a.closure.attributableKwh)} />
         <MiniGauge title="Share" value={formatMetric("share", metricValue(unit.id, "share"))} unit="%" color="#F5A623" t={metricValue(unit.id, "share") / 100} />
         <MiniGauge title="SEC" value={formatMetric("sec", metricValue(unit.id, "sec"))} unit="kWh/t" color="#146E3C" t={metricValue(unit.id, "sec") / 2000} />
-        <MiniGauge title="₹ at stake" value={formatMetric("saving", metricValue(unit.id, "saving"))} unit="" color="#E11D48" t={Math.min(1, metricValue(unit.id, "saving") / assessment.bundle.annualSaving)} />
+        <MiniGauge title="₹ at stake" value={formatMetric("saving", metricValue(unit.id, "saving"))} unit="" color="#E11D48" t={Math.min(1, metricValue(unit.id, "saving") / a.bundle.annualSaving)} />
       </div>
       <div className="grid gap-4 xl:grid-cols-5">
         <aside className="fig-card h-fit p-4 xl:col-span-1">
@@ -371,13 +376,9 @@ function GraphicsPane({ unit }: { unit: PlantUnit }) {
           </tbody>
         </table>
       </section>
-      <p className="text-[12px] text-ui-muted">Explained share of the bill is {explainedShare.current}% now, {explainedShare.afterBundle}% after the bundle. {fmtPct(unit.kwh / Math.max(demandSafe(unit), 1))} is this unit of attributable.</p>
+      <p className="text-[12px] text-ui-muted">Explained share of the bill is {explainedShare.current}% now, {explainedShare.afterBundle}% after the bundle. {fmtPct(unit.kwh / Math.max(a.closure.attributableKwh, 1))} is this unit of attributable.</p>
     </>
   );
-}
-
-function demandSafe(_unit: PlantUnit) {
-  return assessment.closure.attributableKwh;
 }
 
 function Stat({ icon: Icon, title, sub, value }: { icon: typeof Waveform; title: string; sub: string; value: string }) {

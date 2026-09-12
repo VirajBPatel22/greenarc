@@ -5,9 +5,11 @@ import {
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { assessment, fmtInt } from "@/data/assessment";
-import { INIT_PIPES, type Pipe, type PlantUnit } from "@/data/plant";
-import { addUnit, patchUnit, resetLayout, useRoster } from "@/data/roster";
+import { useAssessment } from "@/api/assessment";
+import { patchLayout, putPipes, usePipes } from "@/api/layout";
+import { fmtInt } from "@/data/assessment";
+import { INIT_PIPES, type PlantUnit } from "@/data/plant";
+import { resetLayout, useRoster } from "@/data/roster";
 import { PlantCanvas } from "@/components/plant/PlantCanvas";
 import { DeviceCard } from "@/components/plant/DeviceCard";
 import { DeviceFormModal } from "@/components/plant/DeviceFormModal";
@@ -17,9 +19,11 @@ import { UnitSprite } from "@/components/plant/UnitSprite";
 type SortKey = "name" | "demand" | "status";
 
 export default function PlantFlow() {
+  const a = useAssessment();
   const roster = useRoster();
+  const storedPipes = usePipes();
+  const pipes = storedPipes ?? INIT_PIPES;
   const [units, setUnits] = useState<PlantUnit[]>(roster);
-  const [pipes, setPipes] = useState<Pipe[]>(INIT_PIPES);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [mode, setMode] = useState<"select" | "draw">("select");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -38,6 +42,7 @@ export default function PlantFlow() {
     return () => window.removeEventListener("hashchange", apply);
   }, []);
 
+  // The roster is the truth; local state only carries a drag in progress.
   useEffect(() => {
     setUnits(roster);
   }, [roster]);
@@ -56,10 +61,10 @@ export default function PlantFlow() {
 
   const sorted = useMemo(() => {
     const copy = [...units];
-    copy.sort((a, b) => {
-      if (sort === "name") return a.name.localeCompare(b.name);
-      if (sort === "status") return a.status.localeCompare(b.status);
-      return b.kwh - a.kwh;
+    copy.sort((x, y) => {
+      if (sort === "name") return x.name.localeCompare(y.name);
+      if (sort === "status") return x.status.localeCompare(y.status);
+      return y.kwh - x.kwh;
     });
     return copy;
   }, [units, sort]);
@@ -67,7 +72,7 @@ export default function PlantFlow() {
   return (
     <DashboardLayout
       title="Plant Flow"
-      subtitle={`${assessment.facility.name} · ${fmtInt(assessment.closure.attributableKwh)} kWh on the graph`}
+      subtitle={`${a.facility.name} · ${fmtInt(a.closure.attributableKwh)} kWh on the graph`}
     >
       {detail ? (
         <UnitDetail unit={detail} onBack={closeDetail} onEdit={() => setForm(detail)} />
@@ -95,15 +100,15 @@ export default function PlantFlow() {
                 onSelect={setSelectedId}
                 onOpen={openDetail}
                 onMove={(id, x, y) => setUnits((prev) => prev.map((u) => u.id === id ? { ...u, x, y } : u))}
-                onMoveEnd={(id, x, y) => patchUnit(id, { x, y })}
-                onPipesChange={setPipes}
+                onMoveEnd={(id, x, y) => patchLayout(id, { x, y })}
+                onPipesChange={putPipes}
               />
             </div>
             <div className="mt-3 flex justify-between">
-              <button type="button" onClick={() => setPipes([])} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-danger hover:bg-danger-50">
+              <button type="button" onClick={() => putPipes([])} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium text-danger hover:bg-danger-50">
                 <Trash size={14} /> Clear pipes
               </button>
-              <button type="button" onClick={() => { setPipes(INIT_PIPES); resetLayout(); }} className="rounded-lg px-3 py-1.5 text-[12px] font-medium text-ui-muted hover:bg-neutral-50">
+              <button type="button" onClick={() => { putPipes(INIT_PIPES); resetLayout(); }} className="rounded-lg px-3 py-1.5 text-[12px] font-medium text-ui-muted hover:bg-neutral-50">
                 Reset layout
               </button>
             </div>
@@ -213,15 +218,7 @@ export default function PlantFlow() {
         open={form !== null}
         unit={form && form !== "new" ? form : null}
         onClose={() => setForm(null)}
-        onSave={(u) => {
-          if (form === "new") {
-            addUnit({ ...u, x: 280, y: 180 + (units.length % 4) * 80 });
-            setSelectedId(u.id);
-          } else {
-            patchUnit(u.id, u);
-          }
-          setForm(null);
-        }}
+        onSaved={(id) => { setSelectedId(id); setForm(null); }}
       />
     </DashboardLayout>
   );

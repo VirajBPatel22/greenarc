@@ -9,11 +9,12 @@ import { FigSelect } from "@/components/chrome/FigSelect";
 import { FigModal } from "@/components/dashboard/FigModal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAssessment } from "@/api/assessment";
+import { OFFLINE } from "@/api/client";
+import { putPlan, usePlan } from "@/api/plan";
+import { useEmployees } from "@/api/workspace";
 import { unitsFromAssessment } from "@/data/plant";
-import {
-  fmtDue, loadPlan, savePlan, today, type PlanColumn, type PlanTask,
-} from "@/data/plan";
-import { loadEmployees } from "@/data/workspace";
+import { fmtDue, today, type PlanColumn, type PlanTask } from "@/data/plan";
 
 const COLS: { id: PlanColumn; label: string; dot: string }[] = [
   { id: "critical", label: "Critical today", dot: "bg-success" },
@@ -21,11 +22,19 @@ const COLS: { id: PlanColumn; label: string; dot: string }[] = [
   { id: "progress", label: "In progress", dot: "bg-warning" },
 ];
 
+/**
+ * The board. Seeded on the server from the latest assessment the first time
+ * it is asked for; after that whoever moves a card owns it. Offline there is
+ * no board to fetch, so the columns say so rather than showing cards that
+ * would vanish on reload.
+ */
 export default function ActionPlan() {
   const navigate = useNavigate();
-  const units = unitsFromAssessment();
-  const people = loadEmployees();
-  const [tasks, setTasks] = useState<PlanTask[]>(loadPlan);
+  const a = useAssessment();
+  const units = useMemo(() => unitsFromAssessment(a), [a]);
+  const people = useEmployees();
+  const plan = usePlan();
+  const tasks = plan ?? [];
   const [device, setDevice] = useState("all");
   const [colFilter, setColFilter] = useState<"All" | PlanColumn>("All");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -36,17 +45,14 @@ export default function ActionPlan() {
   const [menu, setMenu] = useState<string | null>(null);
   const [draft, setDraft] = useState({
     title: "",
-    deviceId: units[0]?.id ?? "fac-001",
+    deviceId: units[0]?.id ?? a.facility.id,
     body: "",
     due: today(),
     start: today(),
     assigneeId: people[0]?.id ?? "",
   });
 
-  const persist = (next: PlanTask[]) => {
-    setTasks(next);
-    savePlan(next);
-  };
+  const persist = (next: PlanTask[]) => putPlan(next);
 
   const visible = tasks.filter((t) => {
     if (device !== "all" && t.deviceId !== device && t.deviceLabel !== device) return false;
@@ -132,11 +138,19 @@ export default function ActionPlan() {
                 </div>
               )}
             </div>
-            <Button variant="primary" size="small" className="gap-2" onClick={() => setAddOpen(true)}>
+            <Button variant="primary" size="small" className="gap-2" onClick={() => setAddOpen(true)} disabled={plan === null}>
               <Plus size={14} /> Add Schedule
             </Button>
           </div>
         </div>
+
+        {plan === null && (
+          <p className="rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-[13px] text-ui-muted">
+            {OFFLINE
+              ? "Offline snapshot — the board lives on the server, so there is nothing to show here."
+              : "Loading the board…"}
+          </p>
+        )}
 
         <div className="grid gap-4 xl:grid-cols-3">
           {COLS.map((col) => {
@@ -234,16 +248,14 @@ export default function ActionPlan() {
           <Button variant="stroke" size="small" onClick={() => setAddOpen(false)}>Cancel</Button>
           <Button variant="primary" size="small" onClick={() => {
             if (!draft.title.trim()) return;
-            const u = units.find((x) => x.id === draft.deviceId);
             persist([...tasks, {
               id: `user-${Date.now()}`,
               title: draft.title.trim(),
               deviceId: draft.deviceId,
-              deviceLabel: u?.label ?? draft.deviceId,
               body: draft.body.trim() || "Operator-added task.",
               column: "progress",
               due: draft.due,
-              assigneeId: draft.assigneeId,
+              assigneeId: draft.assigneeId || people[0]?.id || "",
               source: "user",
             }]);
             setAddOpen(false);

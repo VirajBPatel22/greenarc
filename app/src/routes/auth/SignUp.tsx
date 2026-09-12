@@ -8,7 +8,8 @@ import {
 import {
   accounts, applySessionToProfile, findAccount, saveSession, setPassword,
 } from "@/data/session";
-import { saveEmployees, type Employee } from "@/data/workspace";
+import { saveEmployees } from "@/api/workspace";
+import type { Employee } from "@/data/workspace";
 
 export default function SignUp() {
   const navigate = useNavigate();

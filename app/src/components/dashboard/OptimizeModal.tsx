@@ -2,8 +2,8 @@ import { useId } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Lightning, Sparkle } from "@phosphor-icons/react";
 
-import { explainedShare } from "@/data/figures";
-import { assessment } from "@/data/assessment";
+import { useAssessment } from "@/api/assessment";
+import { useFigures } from "@/data/figures";
 import { FigModal } from "./FigModal";
 
 interface OptimizeModalProps {
@@ -13,6 +13,8 @@ interface OptimizeModalProps {
 
 export function OptimizeModal({ isOpen, onClose }: OptimizeModalProps) {
   const navigate = useNavigate();
+  const a = useAssessment();
+  const { explainedShare } = useFigures();
   return (
     <FigModal open={isOpen} onClose={onClose} labelledBy="optimize-title">
       <div className="flex flex-col gap-5">
@@ -52,7 +54,7 @@ export function OptimizeModal({ isOpen, onClose }: OptimizeModalProps) {
             <Impact label="Identified saving" value={explainedShare.annualSaving} unit="/ yr" />
           </div>
           <p className="mt-2 text-[12px] text-ui-muted">
-            {Math.round(assessment.bundle.paybackMonths)} month payback · {explainedShare.energySaved} recovered
+            {Math.round(a.bundle.paybackMonths)} month payback · {explainedShare.energySaved} recovered
           </p>
         </div>
 

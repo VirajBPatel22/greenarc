@@ -3,12 +3,13 @@ import { ShieldCheck, Warning, XCircle } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
-import { secFigures, balance } from "@/data/figures";
+import { useFigures } from "@/data/figures";
 import { CompareModal } from "./CompareModal";
 
 export function SECGauge() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const { secFigures, balance } = useFigures();
   const over = secFigures.value > secFigures.benchmark;
 
   return (
@@ -16,7 +17,7 @@ export function SECGauge() {
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-[18px] font-medium leading-[1.4] text-black">Specific Energy</h3>
-          <p className="text-[12px] leading-[1.55] text-ui-muted">From the July bill</p>
+          <p className="text-[12px] leading-[1.55] text-ui-muted">From the billed period</p>
         </div>
         <span className={`inline-flex h-8 items-center gap-2 rounded-lg px-2 text-[12px] font-medium ${
           over ? "bg-warning-50 text-warning-700" : "bg-success-50 text-success-700"

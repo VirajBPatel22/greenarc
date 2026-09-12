@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight, CaretLeft, CaretRight, FadersHorizontal, SlidersHorizontal,
+  ArrowUpRight, FadersHorizontal, SlidersHorizontal,
 } from "@phosphor-icons/react";
 import {
   Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer,
@@ -13,25 +13,31 @@ import { FigSelect } from "@/components/chrome/FigSelect";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { cn } from "@/lib/utils";
+import { useAssessment } from "@/api/assessment";
+import { useHistory } from "@/api/history";
 import { fmtInt } from "@/data/assessment";
 import {
-  ASSESSMENT_NOTE, METRICS, RANGES, addDays, benchmarkValue, compareSeries,
-  formatMetric, fmtDate, metricOf, seriesFor, statusTone, trendUnits, unitRow,
-  type MetricId, type RangeKey,
+  METRICS, RANGES, benchmarkValue, compareSeries, formatMetric, historySeries, metricOf,
+  seriesNote, statusTone, trendUnits, unitRow, type MetricId, type Point, type RangeKey,
 } from "@/data/period";
 
-const UNITS = trendUnits();
-
+/**
+ * One point per assessment. The range picks how many of the most recent
+ * snapshots to draw; there is no date window because the x-axis is the
+ * sequence of things the operator did, not calendar time held flat.
+ */
 export default function Trend() {
   const navigate = useNavigate();
-  const [unitId, setUnitId] = useState(UNITS[0].id);
+  const a = useAssessment();
+  const history = useHistory();
+  const UNITS = useMemo(() => trendUnits(a), [a]);
+  const [unitId, setUnitId] = useState(a.facility.id);
   const [metricId, setMetricId] = useState<MetricId>("sec");
-  const [rangeKey, setRangeKey] = useState<RangeKey>("1W");
-  const [dateStart, setDateStart] = useState(new Date("2025-06-21"));
-  const [a, setA] = useState(UNITS[1]?.id ?? UNITS[0].id);
-  const [b, setB] = useState(UNITS[2]?.id ?? UNITS[0].id);
-  const [draftA, setDraftA] = useState(a);
-  const [draftB, setDraftB] = useState(b);
+  const [rangeKey, setRangeKey] = useState<RangeKey>("1M");
+  const [cmpA, setCmpA] = useState(UNITS[1]?.id ?? UNITS[0].id);
+  const [cmpB, setCmpB] = useState(UNITS[2]?.id ?? UNITS[0].id);
+  const [draftA, setDraftA] = useState(cmpA);
+  const [draftB, setDraftB] = useState(cmpB);
   const [compareOpen, setCompareOpen] = useState(false);
   const [showValue, setShowValue] = useState(true);
   const [showPrior, setShowPrior] = useState(true);
@@ -40,28 +46,30 @@ export default function Trend() {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const metric = metricOf(metricId);
-  const days = RANGES[rangeKey];
-  const dateEnd = addDays(dateStart, rangeKey === "1W" ? 6 : rangeKey === "1M" ? 29 : 180);
-  const bench = benchmarkValue(metricId);
+  const limit = RANGES[rangeKey];
+  const bench = benchmarkValue(metricId, a);
 
   const historical = useMemo(
-    () => seriesFor(unitId, metricId, dateStart, Math.min(days, 14)),
-    [unitId, metricId, dateStart, days],
+    () => historySeries(unitId, metricId, limit, history, a),
+    [unitId, metricId, limit, history, a],
   );
+  const note = seriesNote(historical.length, metricId, unitId, a);
   const compared = useMemo(
-    () => compareSeries(a, b, metricId, dateStart, Math.min(days, 7)),
-    [a, b, metricId, dateStart, days],
+    () => compareSeries(cmpA, cmpB, "demand", limit, history, a),
+    [cmpA, cmpB, limit, history, a],
   );
-  const rows = UNITS.map(unitRow).filter((r) => filter === "All" || r.status === filter);
-  const unit = UNITS.find((u) => u.id === unitId)!;
-  const avg = historical[0]?.value ?? 0;
-  const labelA = UNITS.find((u) => u.id === a)?.label ?? a;
-  const labelB = UNITS.find((u) => u.id === b)?.label ?? b;
+  const rows = UNITS.map((u) => unitRow(u, a)).filter((r) => filter === "All" || r.status === filter);
+  const unit = UNITS.find((u) => u.id === unitId) ?? UNITS[0];
+  const avg = historical.length ? historical.reduce((s, p) => s + p.value, 0) / historical.length : 0;
+  const labelA = UNITS.find((u) => u.id === cmpA)?.label ?? cmpA;
+  const labelB = UNITS.find((u) => u.id === cmpB)?.label ?? cmpB;
+  const first = historical[0]?.date;
+  const last = historical[historical.length - 1]?.date;
 
   return (
     <DashboardLayout
       title="Trend & Benchmark"
-      subtitle="Engine assessment held across the window · not live telemetry"
+      subtitle="One point per assessment · replayed periods are marked"
     >
       <div className="flex flex-col gap-4 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -76,27 +84,20 @@ export default function Trend() {
               ariaLabel="Select metric"
               value={metricId}
               onChange={(id) => setMetricId(id as MetricId)}
-              options={METRICS.map((m) => ({ id: m.id, label: m.label }))}
+              options={METRICS.map((m) => ({ id: m.id, label: m.perUnit ? m.label : `${m.label} (facility)` }))}
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex h-10 items-center gap-1 rounded-xl border border-neutral-300 bg-white px-2">
-              <button type="button" className="grid size-7 place-items-center text-neutral-700 hover:text-black" onClick={() => setDateStart((d) => addDays(d, -(rangeKey === "1W" ? 7 : 30)))} aria-label="Previous range">
-                <CaretLeft size={16} />
-              </button>
-              <span className="min-w-[11.5rem] px-1 text-center text-[13px] font-medium text-black">
-                {fmtDate(dateStart)} – {fmtDate(dateEnd)}
-              </span>
-              <button type="button" className="grid size-7 place-items-center text-neutral-700 hover:text-black" onClick={() => setDateStart((d) => addDays(d, rangeKey === "1W" ? 7 : 30))} aria-label="Next range">
-                <CaretRight size={16} />
-              </button>
-            </div>
+            <span className="text-[13px] text-ui-muted">
+              {history.length} assessment{history.length === 1 ? "" : "s"} on record
+            </span>
             <div className="flex overflow-hidden rounded-xl border border-neutral-300 bg-white">
               {(Object.keys(RANGES) as RangeKey[]).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => setRangeKey(r)}
+                  title={`Last ${RANGES[r]} assessments`}
                   className={cn(
                     "h-10 px-3 text-[13px] font-medium",
                     rangeKey === r ? "bg-brand-600 text-white" : "text-ui-muted hover:bg-neutral-50 hover:text-black",
@@ -113,8 +114,10 @@ export default function Trend() {
           <section className="fig-card relative p-5 xl:col-span-3">
             <div className="mb-1 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-[18px] font-medium text-black">{metric.label} Historical</h2>
-                <p className="text-[12px] text-ui-muted">{fmtDate(dateStart)} – {fmtDate(dateEnd)}</p>
+                <h2 className="text-[18px] font-medium text-black">{metric.label} History</h2>
+                <p className="text-[12px] text-ui-muted">
+                  {first && last ? `${historical[0].label} – ${historical[historical.length - 1].label} · ${historical.length} points` : "No points to draw"}
+                </p>
               </div>
               <div className="relative">
                 <button
@@ -129,14 +132,14 @@ export default function Trend() {
                   <div className="absolute right-0 top-12 z-20 w-56 rounded-xl border border-neutral-300 bg-white p-3 shadow-xl">
                     <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-neutral-500">Layers</p>
                     <label className="flex items-center justify-between py-1.5 text-[13px]">
-                      This assessment
+                      Assessments
                       <input type="checkbox" checked={showValue} onChange={() => setShowValue((v) => !v)} />
                     </label>
                     <label className="flex items-center justify-between py-1.5 text-[13px]">
-                      {bench != null ? "Benchmark" : "Prior"}
+                      Benchmark
                       <input type="checkbox" checked={showPrior} onChange={() => setShowPrior((v) => !v)} />
                     </label>
-                    <p className="mt-2 text-[11px] text-ui-muted">{ASSESSMENT_NOTE}</p>
+                    <p className="mt-2 text-[11px] text-ui-muted">Whiskers are the provenance band of each point's tier.</p>
                   </div>
                 )}
               </div>
@@ -145,7 +148,7 @@ export default function Trend() {
               <span className="text-[32px] font-medium leading-none text-black">{formatMetric(metricId, avg)}</span>
               <span className="text-[13px] text-ui-muted">Avg {metric.unit} · {unit.label}</span>
             </div>
-            <div className="h-[240px]">
+            <div className="relative h-[240px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={historical} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="#ECEFF3" />
@@ -154,40 +157,50 @@ export default function Trend() {
                   <Tooltip
                     content={({ active, payload, label }) => {
                       if (!active || !payload?.length) return null;
-                      const row = payload[0].payload as { value: number; prior: number; high: number; low: number };
+                      const row = payload[0].payload as Point;
                       const delta = row.prior ? ((row.value - row.prior) / row.prior) * 100 : 0;
                       return (
                         <div className="rounded-xl border border-neutral-300 bg-white p-3 text-[12px] shadow-xl">
                           <p className="mb-2 font-medium text-black">{label}</p>
-                          <p>This assessment · {formatMetric(metricId, row.value)} {metric.unit}</p>
+                          <p>{formatMetric(metricId, row.value)} {metric.unit} · {row.tier}</p>
                           <p className="text-ui-muted">Band {formatMetric(metricId, row.low)} – {formatMetric(metricId, row.high)}</p>
-                          <p className={delta > 0 ? "mt-1 text-danger" : "mt-1 text-success-700"}>
-                            {delta > 0 ? "↑" : "↓"} {Math.abs(delta).toFixed(1)}% vs benchmark
-                          </p>
+                          <p className="text-ui-muted">{row.trigger}{row.triggerRef ? ` · ${row.triggerRef}` : ""}{row.trigger === "replay" ? " (illustrative)" : ""}</p>
+                          {bench != null && (
+                            <p className={delta > 0 ? "mt-1 text-danger" : "mt-1 text-success-700"}>
+                              {delta > 0 ? "↑" : "↓"} {Math.abs(delta).toFixed(1)}% vs benchmark
+                            </p>
+                          )}
                         </div>
                       );
                     }}
                   />
                   {showPrior && bench != null && <ReferenceLine y={bench} stroke="#C8D7FA" strokeDasharray="4 4" />}
-                  {showPrior && <Line type="monotone" dataKey="prior" name="Benchmark" stroke="#C8D7FA" strokeWidth={1.5} dot={false} />}
                   {showValue && (
-                    <Line type="monotone" dataKey="value" name="This assessment" stroke="#2B6BE2" strokeWidth={2} dot={false} activeDot={{ r: 5, fill: "#2B6BE2", stroke: "#fff", strokeWidth: 2 }} />
+                    <Line type="monotone" dataKey="value" name="Assessment" stroke="#2B6BE2" strokeWidth={2} dot={{ r: 3, fill: "#2B6BE2" }} activeDot={{ r: 5, fill: "#2B6BE2", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
                   )}
                 </LineChart>
               </ResponsiveContainer>
+              {note && (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center">
+                  <p className="max-w-xs rounded-xl border border-neutral-300 bg-white/95 px-3 py-2 text-center text-[12px] text-ui-muted shadow-sm">{note}</p>
+                </div>
+              )}
             </div>
             <div className="mt-3 flex gap-4 text-[12px] text-ui-muted">
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-brand-600" /> This assessment</span>
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#C8D7FA]" /> Benchmark</span>
+              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-brand-600" /> Assessment</span>
+              {bench != null && <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#C8D7FA]" /> Benchmark</span>}
             </div>
           </section>
 
           <section className="fig-card relative p-5 xl:col-span-2">
             <div className="mb-4 flex items-start justify-between gap-2">
-              <h2 className="text-[18px] font-medium text-black">{metric.label} Comparison</h2>
+              <div>
+                <h2 className="text-[18px] font-medium text-black">Demand Comparison</h2>
+                <p className="text-[12px] text-ui-muted">kWh per assessment</p>
+              </div>
               <button
                 type="button"
-                onClick={() => { setDraftA(a); setDraftB(b); setCompareOpen((v) => !v); }}
+                onClick={() => { setDraftA(cmpA); setDraftB(cmpB); setCompareOpen((v) => !v); }}
                 className="inline-flex h-9 items-center gap-1 rounded-xl border border-neutral-300 bg-white px-3 text-[12px] font-medium text-black hover:bg-neutral-50"
               >
                 {labelA} vs {labelB}
@@ -205,25 +218,29 @@ export default function Trend() {
                 </select>
                 <div className="flex gap-2">
                   <Button variant="secondary" size="small" className="flex-1" onClick={() => setCompareOpen(false)}>Cancel</Button>
-                  <Button variant="primary" size="small" className="flex-1" onClick={() => { setA(draftA); setB(draftB); setCompareOpen(false); }}>Apply</Button>
+                  <Button variant="primary" size="small" className="flex-1" onClick={() => { setCmpA(draftA); setCmpB(draftB); setCompareOpen(false); }}>Apply</Button>
                 </div>
               </div>
             )}
-            <div className="h-[280px]">
+            <div className="relative h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={compared} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barGap={2}>
                   <CartesianGrid vertical={false} stroke="#ECEFF3" />
                   <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#666D80", fontSize: 10 }} />
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: "#666D80", fontSize: 10 }} />
                   <Tooltip
-                    formatter={(v) => `${formatMetric(metricId, Number(v ?? 0))} ${metric.unit}`}
+                    formatter={(v) => `${fmtInt(Number(v ?? 0))} kWh`}
                     contentStyle={{ borderRadius: 12, border: "1px solid #E4E7EE" }}
                   />
-                  {bench != null && <ReferenceLine y={bench} stroke="#C8D7FA" strokeDasharray="4 4" />}
-                  <Bar dataKey={a} name={labelA} fill="#2B6BE2" radius={[4, 4, 0, 0]} maxBarSize={18} />
-                  <Bar dataKey={b} name={labelB} fill="#C8D7FA" radius={[4, 4, 0, 0]} maxBarSize={18} />
+                  <Bar dataKey={cmpA} name={labelA} fill="#2B6BE2" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+                  <Bar dataKey={cmpB} name={labelB} fill="#C8D7FA" radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
+              {compared.length === 0 && (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center">
+                  <p className="rounded-xl border border-neutral-300 bg-white/95 px-3 py-2 text-[12px] text-ui-muted shadow-sm">No assessments carry both units yet.</p>
+                </div>
+              )}
             </div>
             <div className="mt-3 flex gap-4 text-[12px] text-ui-muted">
               <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-brand-600" /> {labelA}</span>
@@ -236,7 +253,7 @@ export default function Trend() {
           <div className="flex items-center justify-between p-5 pb-3">
             <div>
               <h2 className="text-[18px] font-medium text-black">Performance Report</h2>
-              <p className="text-[12px] text-ui-muted">Units on the assessment, not a generated daily log</p>
+              <p className="text-[12px] text-ui-muted">Units on the latest assessment</p>
             </div>
             <div className="relative">
               <button

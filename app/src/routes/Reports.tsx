@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, ArrowUpRight, CaretLeft, CaretRight, Check, DownloadSimple,
+  ArrowLeft, ArrowUpRight, Check, DownloadSimple,
   FadersHorizontal, Lightning, SlidersHorizontal, Thermometer, Waveform,
 } from "@phosphor-icons/react";
 import {
@@ -13,22 +13,41 @@ import { FigSelect } from "@/components/chrome/FigSelect";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { cn } from "@/lib/utils";
-import { assessment, fmtInt } from "@/data/assessment";
+import { useAssessment } from "@/api/assessment";
+import { useHistory, type Snapshot } from "@/api/history";
+import { fmtInt } from "@/data/assessment";
 import {
-  METRICS, addDays, formatMetric, fmtDateShort, metricValue, seriesFor,
-  statusTone, trendUnits, unitRow, type MetricId,
+  METRICS, formatMetric, fmtStamp, metricValue, snapshotValue, statusTone, trendUnits,
+  unitRow, type MetricId,
 } from "@/data/period";
 
-const UNITS = trendUnits();
+type Granularity = "Every" | "Daily" | "Weekly";
+
+/** Keep the last snapshot per bucket, so a day of edits reads as one point. */
+function bucketed(history: Snapshot[], g: Granularity): Snapshot[] {
+  if (g === "Every") return history;
+  const keyOf = (s: Snapshot) => {
+    const d = new Date(s.createdAt);
+    if (g === "Daily") return d.toISOString().slice(0, 10);
+    const week = new Date(d);
+    week.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return week.toISOString().slice(0, 10);
+  };
+  const last = new Map<string, Snapshot>();
+  for (const s of history) last.set(keyOf(s), s);
+  return [...last.values()];
+}
 
 export default function Reports() {
   const [params, setParams] = useSearchParams();
+  const a = useAssessment();
+  const history = useHistory();
+  const UNITS = useMemo(() => trendUnits(a), [a]);
   const unitParam = params.get("unit");
   const selected = UNITS.find((u) => u.id === unitParam) ?? null;
 
-  const [unitId, setUnitId] = useState(selected?.id ?? UNITS[0].id);
-  const [granularity, setGranularity] = useState<"Daily" | "Weekly" | "Monthly">("Monthly");
-  const [dateStart, setDateStart] = useState(new Date("2025-07-01"));
+  const [unitId, setUnitId] = useState(selected?.id ?? a.facility.id);
+  const [granularity, setGranularity] = useState<Granularity>("Every");
   const [active, setActive] = useState<Record<MetricId, boolean>>({
     demand: true, share: false, sec: true, emissions: true, saving: false,
   });
@@ -38,29 +57,26 @@ export default function Reports() {
   const [tableOpen, setTableOpen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
 
-  const ticks = granularity === "Monthly" ? 12 : granularity === "Weekly" ? 7 : 14;
-  const dateEnd = addDays(dateStart, granularity === "Monthly" ? 364 : granularity === "Weekly" ? 6 : 13);
   const focusId = selected?.id ?? unitId;
+  const points = useMemo(() => bucketed(history, granularity), [history, granularity]);
 
-  const chartData = useMemo(() => {
-    const base = seriesFor(focusId, "demand", dateStart, ticks);
-    return base.map((p, i) => {
-      const t = addDays(dateStart, granularity === "Monthly" ? i * 30 : i);
-      return {
-        label: granularity === "Monthly"
-          ? t.toLocaleString("en-GB", { month: "short" })
-          : p.label,
-        demand: metricValue(focusId, "demand") / (granularity === "Monthly" ? 12 : granularity === "Weekly" ? 52 : 365),
-        share: metricValue(focusId, "share"),
-        sec: metricValue(focusId, "sec"),
-        emissions: metricValue(focusId, "emissions") / (granularity === "Monthly" ? 12 : 365),
-        saving: metricValue(focusId, "saving") / (granularity === "Monthly" ? 12 : 365),
-      };
-    });
-  }, [focusId, dateStart, ticks, granularity]);
+  const chartData = useMemo(
+    () => points.map((s) => {
+      const row: Record<string, string | number | undefined> = { label: fmtStamp(s.createdAt), trigger: s.trigger };
+      for (const m of METRICS) {
+        const v = snapshotValue(s, focusId, m.id, a);
+        row[m.id] = v === null ? undefined : v;
+      }
+      return row;
+    }),
+    [points, focusId, a],
+  );
 
-  const rows = UNITS.map(unitRow).filter((r) => tableFilter === "All" || r.status === tableFilter);
-  const measures = assessment.macc.filter((m) => !selected || m.nodeId === selected.id || selected.id === "fac-001");
+  const rows = UNITS.map((u) => unitRow(u, a)).filter((r) => tableFilter === "All" || r.status === tableFilter);
+  const measures = a.macc.filter((m) => !selected || m.nodeId === selected.id || selected.id === a.facility.id);
+  const gaugeUnit = selected ?? UNITS.find((u) => u.id === unitId) ?? UNITS[0];
+  const first = points[0]?.createdAt;
+  const last = points[points.length - 1]?.createdAt;
 
   const exportCsv = () => {
     const header = "Unit,Name,Demand_kWh,Share_pct,SEC_kWh_t,Emissions_t,Saving_INR,Status";
@@ -68,19 +84,17 @@ export default function Reports() {
       [r.label, r.name, r.demand, r.share.toFixed(1), r.sec, r.emissions.toFixed(2), r.saving, r.status].join(","),
     ).join("\n");
     const blob = new Blob([`${header}\n${body}\n`], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = selected ? `greenarc-${selected.label}.csv` : "greenarc-compliance.csv";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const el = document.createElement("a");
+    el.href = URL.createObjectURL(blob);
+    el.download = selected ? `greenarc-${selected.label}.csv` : "greenarc-compliance.csv";
+    el.click();
+    URL.revokeObjectURL(el.href);
   };
-
-  const gaugeUnit = selected ?? UNITS.find((u) => u.id === unitId)!;
 
   return (
     <DashboardLayout
       title={selected ? selected.label : "Compliance Report"}
-      subtitle="Annual assessment allocated across the window · export is the same figures"
+      subtitle={a.id ? `Latest assessment ${a.id.slice(0, 8)} · export is the same figures` : "Offline snapshot · export is the same figures"}
     >
       <div className="flex flex-col gap-4 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -100,34 +114,25 @@ export default function Reports() {
             />
           )}
           <div className="flex flex-wrap items-center gap-2">
-            {!selected && (
-              <div className="flex rounded-xl border border-neutral-300 bg-white p-1">
-                {(["Daily", "Weekly", "Monthly"] as const).map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGranularity(g)}
-                    className={cn(
-                      "rounded-lg px-3 py-1.5 text-[13px] font-medium",
-                      granularity === g ? "bg-brand-600 text-white" : "text-ui-muted hover:text-black",
-                    )}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="flex h-10 items-center gap-1 rounded-xl border border-neutral-300 bg-white px-2">
-              <button type="button" className="grid size-7 place-items-center text-neutral-700" onClick={() => setDateStart((d) => addDays(d, -30))} aria-label="Previous">
-                <CaretLeft size={16} />
-              </button>
-              <span className="min-w-[10rem] px-1 text-center text-[13px] font-medium">
-                {fmtDateShort(dateStart)} – {fmtDateShort(dateEnd)}
-              </span>
-              <button type="button" className="grid size-7 place-items-center text-neutral-700" onClick={() => setDateStart((d) => addDays(d, 30))} aria-label="Next">
-                <CaretRight size={16} />
-              </button>
+            <div className="flex rounded-xl border border-neutral-300 bg-white p-1">
+              {(["Every", "Daily", "Weekly"] as const).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGranularity(g)}
+                  title={g === "Every" ? "Every assessment" : `Last assessment per ${g === "Daily" ? "day" : "week"}`}
+                  className={cn(
+                    "rounded-lg px-3 py-1.5 text-[13px] font-medium",
+                    granularity === g ? "bg-brand-600 text-white" : "text-ui-muted hover:text-black",
+                  )}
+                >
+                  {g}
+                </button>
+              ))}
             </div>
+            <span className="min-w-[10rem] px-1 text-center text-[13px] font-medium">
+              {first && last ? `${fmtStamp(first)} – ${fmtStamp(last)}` : "No assessments yet"}
+            </span>
             <Button variant="primary" size="small" className="gap-2" onClick={exportCsv}>
               <DownloadSimple size={14} /> Export
             </Button>
@@ -136,10 +141,10 @@ export default function Reports() {
 
         {selected && (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Gauge title="Demand" subtitle="Attributable" value={formatMetric("demand", metricValue(selected.id, "demand"))} unit={selected.plant ? selected.plant.kwhDisplay === "unmeasured" ? "" : "kWh" : "kWh"} max={assessment.closure.attributableKwh} raw={metricValue(selected.id, "demand")} color="#2B6BE2" icon={Waveform} />
-            <Gauge title="Share" subtitle="Of attributable" value={formatMetric("share", metricValue(selected.id, "share"))} unit="%" max={100} raw={metricValue(selected.id, "share")} color="#F5A623" icon={Lightning} />
-            <Gauge title="SEC" subtitle="Facility figure" value={formatMetric("sec", metricValue(selected.id, "sec"))} unit="kWh/t" max={2000} raw={metricValue(selected.id, "sec")} color="#146E3C" icon={Thermometer} />
-            <Gauge title="₹ at stake" subtitle="MACC on this node" value={formatMetric("saving", metricValue(selected.id, "saving"))} unit="" max={assessment.bundle.annualSaving} raw={metricValue(selected.id, "saving")} color="#E11D48" icon={SlidersHorizontal} />
+            <Gauge title="Demand" subtitle="Attributable" value={formatMetric("demand", metricValue(selected.id, "demand", a))} unit={selected.plant?.kwhDisplay === "unmeasured" ? "" : "kWh"} max={a.closure.attributableKwh} raw={metricValue(selected.id, "demand", a)} color="#2B6BE2" icon={Waveform} />
+            <Gauge title="Share" subtitle="Of attributable" value={formatMetric("share", metricValue(selected.id, "share", a))} unit="%" max={100} raw={metricValue(selected.id, "share", a)} color="#F5A623" icon={Lightning} />
+            <Gauge title="SEC" subtitle="Facility figure" value={formatMetric("sec", metricValue(selected.id, "sec", a))} unit="kWh/t" max={2000} raw={metricValue(selected.id, "sec", a)} color="#146E3C" icon={Thermometer} />
+            <Gauge title="₹ at stake" subtitle="MACC on this node" value={formatMetric("saving", metricValue(selected.id, "saving", a))} unit="" max={a.bundle.annualSaving} raw={metricValue(selected.id, "saving", a)} color="#E11D48" icon={SlidersHorizontal} />
           </div>
         )}
 
@@ -157,6 +162,7 @@ export default function Reports() {
                       {active[m.id] && <Check size={12} weight="bold" className="text-white" />}
                     </span>
                     <span className="text-[13px] font-medium text-black">{m.label}</span>
+                    {!m.perUnit && focusId !== a.facility.id && <span className="text-[11px] text-ui-muted">facility</span>}
                     <input type="checkbox" className="sr-only" checked={active[m.id]} onChange={() => setActive((p) => ({ ...p, [m.id]: !p[m.id] }))} />
                   </label>
                 </li>
@@ -168,7 +174,7 @@ export default function Reports() {
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-[18px] font-medium text-black">Performance Graphic</h2>
-                <p className="text-[12px] text-ui-muted">{fmtDateShort(dateStart)} – {fmtDateShort(dateEnd)} · allocated annual figures</p>
+                <p className="text-[12px] text-ui-muted">{points.length} point{points.length === 1 ? "" : "s"} · one per assessment{granularity !== "Every" ? `, last per ${granularity === "Daily" ? "day" : "week"}` : ""}</p>
               </div>
               <div className="flex gap-2">
                 <div className="relative">
@@ -192,10 +198,10 @@ export default function Reports() {
             </div>
             {layersOpen && (
               <p className="mb-3 text-[12px] text-ui-muted">
-                {gaugeUnit.label} · {gaugeUnit.name}. Toggles above choose which published series to draw. {chartFilter !== "All" ? `Chart filter is ${chartFilter} (applies to the table).` : ""}
+                {gaugeUnit.label} · {gaugeUnit.name}. Toggles choose which series to draw; a series the history does not carry for this unit is left blank. {chartFilter !== "All" ? `Chart filter is ${chartFilter} (applies to the table).` : ""}
               </p>
             )}
-            <div className="h-[260px]">
+            <div className="relative h-[260px]">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
                   <CartesianGrid vertical={false} stroke="#ECEFF3" />
@@ -203,10 +209,17 @@ export default function Reports() {
                   <YAxis axisLine={false} tickLine={false} tick={{ fill: "#666D80", fontSize: 11 }} />
                   <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #E4E7EE" }} />
                   {METRICS.map((m) => active[m.id] && (
-                    <Line key={m.id} type="stepAfter" dataKey={m.id} stroke={m.color} strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                    <Line key={m.id} type="stepAfter" dataKey={m.id} stroke={m.color} strokeWidth={1.5} dot={{ r: 2 }} isAnimationActive={false} connectNulls />
                   ))}
                 </LineChart>
               </ResponsiveContainer>
+              {points.length < 2 && (
+                <div className="pointer-events-none absolute inset-0 grid place-items-center">
+                  <p className="max-w-xs rounded-xl border border-neutral-300 bg-white/95 px-3 py-2 text-center text-[12px] text-ui-muted shadow-sm">
+                    {points.length === 1 ? "One assessment so far. Edit a nameplate or add a bill to add a point." : "No history yet — the first assessment appears when the backend is reachable."}
+                  </p>
+                </div>
+              )}
             </div>
             <div className="mt-3 flex flex-wrap gap-4">
               {METRICS.map((m) => (
@@ -224,7 +237,7 @@ export default function Reports() {
             <div>
               <h2 className="text-[18px] font-medium text-black">Performance Report</h2>
               <p className="text-[12px] text-ui-muted">
-                {selected ? `${selected.label} · MACC rows from the engine` : `${fmtDateShort(dateStart)} – ${fmtDateShort(dateEnd)}`}
+                {selected ? `${selected.label} · MACC rows from the engine` : "Units on the latest assessment"}
               </p>
             </div>
             <div className="relative">

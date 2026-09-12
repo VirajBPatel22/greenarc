@@ -2,15 +2,23 @@
  * The assessment the dashboard renders.
  *
  * `assessment.json` is produced by `tools/make_fixture.py`, which runs the real
- * engine over the worked example. Nothing here is typed by hand, so the numbers
- * on screen are the numbers the engine computes. When `POST /assess` exists,
- * this module is the only thing that changes.
+ * engine over the worked example — the same `build()` that `POST /assess`
+ * calls. It is the store's initial value and the whole of the offline mode.
+ *
+ * Nothing reads the JSON as a constant any more. `current()` is the store's
+ * value right now, for helpers called during a render; components subscribe
+ * with `useAssessment()` from `@/api/assessment` so they re-render when a
+ * snapshot lands. docs/FRONTEND-WIRING.md § 2.
  */
-import raw from "./assessment.json";
+import { assessmentStore } from "@/api/assessment";
 
 export type Tier = "T1" | "T2" | "T3" | "T4";
 
 export interface Assessment {
+  /** Set on documents that came from the API; absent on the fixture. */
+  id?: string;
+  createdAt?: string;
+  trigger?: string;
   facility: {
     id: string; name: string; sector: string; district: string | null;
     contractDemandKva: number;
@@ -58,7 +66,8 @@ export interface Assessment {
   };
 }
 
-export const assessment = raw as unknown as Assessment;
+/** The assessment in the store right now. For helpers; components use useAssessment(). */
+export const current = (): Assessment => assessmentStore.get();
 
 /* ---------------------------------------------------------------- formatting
  * Indian digit grouping and scale words are used throughout, because the

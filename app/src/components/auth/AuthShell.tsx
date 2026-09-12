@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 
-import { assessment, fmtInt, fmtPct, fmtT } from "@/data/assessment";
-import { kpi } from "@/data/figures";
+import { useAssessment } from "@/api/assessment";
+import { fmtInt, fmtPct, fmtT } from "@/data/assessment";
+import { useFigures } from "@/data/figures";
 
 interface AuthShellProps {
   children: React.ReactNode;
@@ -39,7 +40,9 @@ export function BrandMark({ size = "auth", linked = true }: { size?: "auth" | "s
 }
 
 function Cover() {
-  const facility = assessment.facility;
+  const a = useAssessment();
+  const { kpi } = useFigures();
+  const facility = a.facility;
   return (
     <div className="relative hidden h-[min(980px,calc(100vh-2.5rem))] w-[720px] shrink-0 overflow-hidden rounded-[24px] bg-gradient-to-b from-[#F4F7FF] to-neutral-50 lg:block">
       <div className="absolute left-[165px] top-[281px] h-[488px] w-[412px] rounded-full bg-brand-600/15 blur-[100px]" />
@@ -55,8 +58,8 @@ function Cover() {
           {facility.district} · {facility.contractDemandKva} kVA · {facility.productOutput.value} {facility.productOutput.unit}/yr
         </p>
         <dl className="mt-6 grid grid-cols-3 gap-3">
-          <Stat k="Baseline" v={fmtT(assessment.emissions.baselineT)} u="tCO₂e" />
-          <Stat k="Closure gap" v={fmtPct(assessment.closure.rho)} u={`${fmtInt(assessment.closure.gapKwh)} kWh`} />
+          <Stat k="Baseline" v={fmtT(a.emissions.baselineT)} u="tCO₂e" />
+          <Stat k="Closure gap" v={fmtPct(a.closure.rho)} u={`${fmtInt(a.closure.gapKwh)} kWh`} />
           <Stat k="Identified" v={kpi.freeAbatement.value} u="/ yr" />
         </dl>
       </div>
