@@ -2,8 +2,13 @@
  * Dotted world map.
  *
  * The source artwork is a regular grid: rows step by 1.09722 in the 120×60
- * viewBox, so only the x positions per row need storing. Rendering ~1,700
- * <circle> elements from data keeps this file readable and the bundle small.
+ * viewBox, so only the x positions per row need storing.
+ *
+ * It is drawn as ONE <path>, not 2,192 <circle> elements. Each dot is a
+ * near-zero-length subpath with a round linecap, which paints as a disc of
+ * stroke-width diameter — so the whole map costs a single DOM node instead of
+ * 84% of the page's elements. `h.01` rather than a true zero length, because a
+ * zero-length subpath is renderer-dependent.
  *
  * Colour comes from `currentColor`, so the caller sets the tone.
  */
@@ -68,6 +73,15 @@ const ROWS = [
   '35.38',
 ];
 
+/** Built once at module load: ~2,200 dots as a single path `d` string. */
+const DOTS = ROWS.map((row, r) => {
+  const cy = (ROW_START + r * ROW_STEP).toFixed(3);
+  return row
+    .split(' ')
+    .map((cx) => `M${cx} ${cy}h.01`)
+    .join('');
+}).join('');
+
 export default function Map() {
   return (
     <svg
@@ -76,19 +90,13 @@ export default function Map() {
       className="h-auto w-full"
       style={{ width: '100%', height: '100%' }}
     >
-      {ROWS.map((row, r) =>
-        row
-          .split(' ')
-          .map((cx) => (
-            <circle
-              key={`${r}-${cx}`}
-              cx={cx}
-              cy={(ROW_START + r * ROW_STEP).toFixed(4)}
-              r="0.22"
-              fill="currentColor"
-            />
-          )),
-      )}
+      <path
+        d={DOTS}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.44"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

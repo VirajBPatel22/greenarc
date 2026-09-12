@@ -91,9 +91,6 @@
   --spacing-header: 5.5rem; /* floating header height + its top gap */
   --spacing-nav: 2.85rem; /* nav link gap */
   --spacing-panel: 21.875rem; /* 350px — feature panel min height */
-  --spacing-footer-art: 18.75rem; /* 300px — footer art band, and the space kept clear for it */
-  --spacing-footer-art-lg: 25rem; /* 400px */
-  --spacing-footer-art-xl: 50rem; /* 800px */
 
   /* --- Motion ----------------------------------------------------------- */
   --duration-control: 200ms;
