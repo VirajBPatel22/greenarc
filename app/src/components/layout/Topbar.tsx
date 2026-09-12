@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, Bell, Settings, Command } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export function Topbar() {
   return (
@@ -33,9 +34,9 @@ export function Topbar() {
             <span className="absolute top-3 right-3 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
           </button>
           
-          <button className="w-11 h-11 rounded-full bg-white border border-[#E4E7EE] flex items-center justify-center text-[#666D80] hover:text-[#132649] hover:bg-gray-50 transition-colors">
+          <Link to="/settings" className="w-11 h-11 rounded-full bg-white border border-[#E4E7EE] flex items-center justify-center text-[#666D80] hover:text-[#132649] hover:bg-gray-50 transition-colors">
             <Settings className="w-[18px] h-[18px]" />
-          </button>
+          </Link>
           
           <button className="w-11 h-11 rounded-full overflow-hidden border-2 border-white shadow-sm ring-1 ring-[#E4E7EE]">
             <img 
