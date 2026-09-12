@@ -324,11 +324,11 @@ export default function Reports() {
           </div>
         </div>
 
-        {/* ── Drill-down Modal (Visible when a date is selected) ── */}
+        {/* ── Drill-down View (Visible when a date is selected) ── */}
         {selectedDate && (
-          <div className="fixed inset-0 z-50 flex flex-col bg-[#F4F7F9] overflow-y-auto animate-in slide-in-from-bottom-4 duration-300 pb-10">
-            {/* Modal Header */}
-            <div className="sticky top-0 z-10 bg-white border-b border-[#E4E7EE] px-8 py-4 flex items-center justify-between shadow-sm">
+          <div className="flex flex-col animate-in fade-in duration-200">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
                 <button 
                   onClick={() => setSelectedDate(null)}
@@ -336,14 +336,11 @@ export default function Reports() {
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
-                <h1 className="text-[20px] font-semibold text-[#132649] tracking-tight">{selectedUnit}</h1>
+                <h1 className="text-[20px] font-semibold text-[#132649] tracking-tight">{selectedUnit} - {selectedDate}</h1>
               </div>
-              <Button className="bg-[#2D71F7] hover:bg-blue-600 text-white rounded-xl h-10 px-5 text-[13px] font-semibold shadow-sm gap-2">
-                <Download className="w-4 h-4" /> Export
-              </Button>
             </div>
 
-            <div className="px-8 pt-8 flex flex-col gap-6 max-w-[1400px] mx-auto w-full">
+            <div className="flex flex-col gap-6 w-full">
               {/* Gauges */}
               <div className="grid grid-cols-4 gap-6">
                 <MetricGauge title="Avg. SEC" subtitle="Total Runtime" value={averages.sec} max={100} unit="kWh/t" color="#2D71F7" icon={LineChart} />
