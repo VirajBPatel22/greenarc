@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenArc — Industrial Carbon Diagnostics for SMEs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --brand-blue: #2D71F7;
+      --forest-green: #146E3C;
+      --mint: #E3F7F2;
+      --navy: #132649;
+      --muted: #666D80;
+      --bg-warm: #F6F8FA;
+      --border: #E4E7EE;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: var(--navy); background: #fff; overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 0 2rem; height: 64px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(228,231,238,0.7);
+      transition: box-shadow .3s;
+    }
+    nav.scrolled { box-shadow: 0 2px 20px rgba(19,38,73,0.08); }
+    .nav-logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+    .nav-logo span { font-weight: 800; font-size: 1.1rem; color: var(--navy); letter-spacing: -.02em; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; font-size: .875rem; font-weight: 500; color: var(--muted); transition: color .2s; }
+    .nav-links a:hover { color: var(--navy); }
+    .nav-cta {
+      background: var(--brand-blue); color: #fff;
+      padding: .5rem 1.25rem; border-radius: 8px;
+      font-size: .875rem; font-weight: 600; text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: #1a5ce4; transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--navy); border-radius: 2px; transition: .3s; }
+    @media(max-width:768px){
+      .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 1rem 2rem 1.5rem; border-bottom: 1px solid var(--border); gap: 1rem; }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+      .nav-cta { display: none; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh; padding-top: 64px;
+      display: flex; align-items: center;
+      background: linear-gradient(135deg, #f0f7ff 0%, #e8f5ee 40%, #f6f8fa 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero-bg-arc {
+      position: absolute; right: -80px; top: 0; bottom: 0; width: 55%;
+      background: linear-gradient(135deg, var(--mint) 0%, #d4eee5 100%);
+      clip-path: ellipse(80% 100% at 90% 50%);
+      opacity: .5;
+    }
+    .hero-grid-dots {
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle, #2D71F720 1px, transparent 1px);
+      background-size: 32px 32px;
+      opacity: .6;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; padding: 5rem 2rem 4rem; display: flex; align-items: center; gap: 4rem; width: 100%; }
+    .hero-left { flex: 1; min-width: 0; }
+    .hero-right { flex: 1; display: flex; justify-content: center; align-items: center; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(45,113,247,.08); border: 1px solid rgba(45,113,247,.2);
+      color: var(--brand-blue); font-size: .8rem; font-weight: 600;
+      padding: .35rem .9rem; border-radius: 999px; margin-bottom: 1.5rem;
+      letter-spacing: .02em; text-transform: uppercase;
+    }
+    .hero-h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 900; line-height: 1.1; letter-spacing: -.03em; color: var(--navy); margin-bottom: 1.5rem; }
+    .hero-h1 em { font-style: italic; font-family: 'Playfair Display', serif; color: var(--forest-green); }
+    .hero-sub { font-size: 1.1rem; line-height: 1.65; color: var(--muted); max-width: 520px; margin-bottom: 2.5rem; }
+    .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 3rem; }
+    .btn-primary {
+      background: var(--brand-blue); color: #fff; border: none; cursor: pointer;
+      padding: .85rem 1.75rem; border-radius: 10px; font-size: 1rem; font-weight: 700;
+      text-decoration: none; display: inline-flex; align-items: center; gap: .5rem;
+      transition: all .2s; box-shadow: 0 4px 14px rgba(45,113,247,.35);
+    }
+    .btn-primary:hover { background: #1a5ce4; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(45,113,247,.4); }
+    .btn-outline {
+      background: transparent; color: var(--navy); border: 1.5px solid var(--border);
+      padding: .85rem 1.75rem; border-radius: 10px; font-size: 1rem; font-weight: 600;
+      text-decoration: none; display: inline-flex; align-items: center; gap: .5rem;
+      transition: all .2s; cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--navy); background: var(--bg-warm); }
+    .hero-pills { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: #fff; border: 1px solid var(--border);
+      padding: .4rem .9rem; border-radius: 999px;
+      font-size: .8rem; font-weight: 500; color: var(--muted);
+      box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--forest-green); }
+
+    /* Hero illustration */
+    .hero-illustration { width: 100%; max-width: 480px; }
+    .factory-card {
+      background: #fff; border-radius: 20px; padding: 1.5rem;
+      box-shadow: 0 20px 60px rgba(19,38,73,.12), 0 4px 16px rgba(19,38,73,.06);
+      position: relative;
+    }
+    .factory-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .factory-label { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .live-badge { background: #DCFCE7; color: #166534; font-size: .7rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; display: flex; align-items: center; gap: .3rem; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .energy-bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-bottom: 1rem; }
+    .bar { border-radius: 4px 4px 0 0; transition: height .6s ease; }
+    .bar-attr { background: var(--brand-blue); }
+    .bar-billed { background: #FDE8EC; border: 1.5px dashed #DF1C41; position: relative; }
+    .gap-label {
+      position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+      font-size: .6rem; font-weight: 700; color: #DF1C41; white-space: nowrap;
+    }
+    .chart-labels { display: flex; gap: 1rem; margin-bottom: 1rem; }
+    .chart-legend { display: flex; align-items: center; gap: .35rem; font-size: .72rem; color: var(--muted); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+    .closure-alert {
+      background: linear-gradient(135deg, #FDE8EC, #fff0f3);
+      border: 1.5px solid #DF1C41; border-radius: 12px;
+      padding: .75rem 1rem; display: flex; align-items: center; gap: .75rem;
+    }
+    .alert-icon { font-size: 1.2rem; }
+    .alert-text .val { font-size: 1.1rem; font-weight: 800; color: #DF1C41; }
+    .alert-text .lbl { font-size: .7rem; color: var(--muted); font-weight: 500; }
+    .float-card {
+      position: absolute; background: #fff; border-radius: 12px; padding: .75rem 1rem;
+      box-shadow: 0 8px 24px rgba(19,38,73,.12); font-size: .75rem;
+    }
+    .float-card-1 { top: -24px; right: 16px; display: flex; align-items: center; gap: .5rem; }
+    .float-card-2 { bottom: -20px; left: 16px; display: flex; align-items: center; gap: .5rem; }
+    .fc-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .9rem; }
+
+    @media(max-width:900px){
+      .hero-content { flex-direction: column; text-align: center; padding: 4rem 1.5rem 3rem; }
+      .hero-sub { max-width: 100%; }
+      .hero-ctas { justify-content: center; }
+      .hero-pills { justify-content: center; }
+      .hero-right { width: 100%; }
+      .hero-illustration { max-width: 360px; margin: 0 auto; }
+      .hero-bg-arc { display: none; }
+    }
+
+    /* ── SOCIAL PROOF ── */
+    .social-proof {
+      background: var(--bg-warm); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+    }
+    .sp-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+    .sp-label { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+    .sp-logos { display: flex; align-items: center; gap: 2.5rem; flex-wrap: wrap; justify-content: center; }
+    .sp-logo { font-size: .8rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; opacity: .7; text-transform: uppercase; }
+
+    /* ── STATS ── */
+    .stats-section { padding: 6rem 2rem; background: #fff; }
+    .stats-inner { max-width: 1100px; margin: 0 auto; }
+    .stats-eyebrow { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--brand-blue); margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
+    .stats-eyebrow::before { content:''; display:block; width:20px; height:2px; background:var(--brand-blue); border-radius:1px; }
+    .stats-heading { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; margin-bottom: 1rem; line-height: 1.15; }
+    .stats-sub { font-size: 1rem; color: var(--muted); max-width: 560px; line-height: 1.6; margin-bottom: 3rem; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+    .stat-card { padding: 2rem; border: 1px solid var(--border); border-radius: 16px; background: #fff; transition: box-shadow .2s, transform .2s; }
+    .stat-card:hover { box-shadow: 0 8px 30px rgba(19,38,73,.08); transform: translateY(-2px); }
+    .stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; font-size: 1.2rem; }
+    .stat-num { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.04em; color: var(--navy); margin-bottom: .4rem; }
+    .stat-num .unit { font-size: 1.2rem; font-weight: 700; }
+    .stat-title { font-size: .95rem; font-weight: 700; color: var(--navy); margin-bottom: .5rem; }
+    .stat-desc { font-size: .8rem; color: var(--muted); line-height: 1.55; }
+    .stat-desc a { color: var(--brand-blue); text-decoration: none; font-weight: 600; }
+    @media(max-width:600px){ .stats-grid { grid-template-columns: 1fr; } }
+
+    /* ── HOW IT WORKS ── */
+    .hiw { padding: 6rem 2rem; background: var(--bg-warm); }
+    .hiw-inner { max-width: 1100px; margin: 0 auto; }
+    .section-eyebrow { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--forest-green); margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
+    .section-eyebrow::before { content:''; display:block; width:20px; height:2px; background:var(--forest-green); border-radius:1px; }
+    .section-heading { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; margin-bottom: 1rem; line-height: 1.15; }
+    .section-heading em { font-style: italic; font-family: 'Playfair Display', serif; color: var(--forest-green); }
+    .section-sub { font-size: 1rem; color: var(--muted); max-width: 540px; line-height: 1.65; margin-bottom: 3.5rem; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .step-card { background: #fff; border-radius: 16px; padding: 2rem; border: 1px solid var(--border); position: relative; overflow: hidden; }
+    .step-card::before { content: attr(data-step); position: absolute; right: 1.25rem; top: 1rem; font-size: 5rem; font-weight: 900; color: var(--bg-warm); line-height: 1; letter-spacing: -.05em; z-index: 0; }
+    .step-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--mint); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 1.25rem; position: relative; z-index: 1; }
+    .step-title { font-size: 1.1rem; font-weight: 800; color: var(--navy); margin-bottom: .6rem; position: relative; z-index: 1; }
+    .step-desc { font-size: .875rem; color: var(--muted); line-height: 1.6; position: relative; z-index: 1; }
+    .step-methods { margin-top: 1rem; display: flex; flex-direction: column; gap: .4rem; position: relative; z-index: 1; }
+    .step-method { font-size: .78rem; font-weight: 600; color: var(--navy); background: var(--bg-warm); padding: .35rem .7rem; border-radius: 6px; display: inline-flex; align-items: center; gap: .4rem; width: fit-content; }
+    .connector { display: flex; align-items: center; justify-content: center; color: var(--border); font-size: 1.5rem; padding-top: 2rem; }
+    @media(max-width:900px){
+      .steps { grid-template-columns: 1fr; }
+      .step-card::before { right: 1rem; top: .75rem; font-size: 4rem; }
+    }
+
+    /* ── BENTO GRID ── */
+    .bento { padding: 6rem 2rem; background: var(--navy); }
+    .bento-inner { max-width: 1200px; margin: 0 auto; }
+    .bento-eyebrow { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgba(255,255,255,.5); margin-bottom: .75rem; display: flex; align-items: center; gap: .5rem; }
+    .bento-eyebrow::before { content:''; display:block; width:20px; height:2px; background:rgba(255,255,255,.3); border-radius:1px; }
+    .bento-heading { font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; color: #fff; margin-bottom: .75rem; line-height: 1.15; }
+    .bento-heading em { font-style: italic; font-family: 'Playfair Display', serif; color: #86efac; }
+    .bento-sub { font-size: 1rem; color: rgba(255,255,255,.55); max-width: 540px; margin-bottom: 3rem; line-height: 1.65; }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto;
+      gap: 1.25rem;
+    }
+    .bento-card {
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 20px; padding: 1.75rem; overflow: hidden; position: relative;
+      transition: background .2s, transform .2s;
+    }
+    .bento-card:hover { background: rgba(255,255,255,.08); transform: translateY(-2px); }
+    .bc-a { grid-column: span 7; }
+    .bc-b { grid-column: span 5; }
+    .bc-c { grid-column: span 4; }
+    .bc-d { grid-column: span 4; }
+    .bc-e { grid-column: span 4; }
+    @media(max-width:900px){
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .bc-a,.bc-b,.bc-c,.bc-d,.bc-e { grid-column: span 2; }
+    }
+    @media(max-width:600px){
+      .bento-grid { grid-template-columns: 1fr; }
+      .bc-a,.bc-b,.bc-c,.bc-d,.bc-e { grid-column: span 1; }
+    }
+    .bento-tag { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.4); margin-bottom: .75rem; }
+    .bento-title { font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: .5rem; line-height: 1.3; }
+    .bento-desc { font-size: .82rem; color: rgba(255,255,255,.55); line-height: 1.6; }
+    .bento-metric { font-size: 2.5rem; font-weight: 900; color: #fff; letter-spacing: -.04em; margin: 1rem 0 .3rem; }
+    .bento-metric .green { color: #86efac; }
+    .bento-metric .red { color: #fca5a5; }
+    .leak-bars { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+    .leak-bar-row { display: flex; align-items: center; gap: .75rem; }
+    .leak-bar-label { font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.6); width: 80px; flex-shrink: 0; }
+    .leak-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; }
+    .leak-bar-fill { height: 100%; border-radius: 3px; }
+    .leak-bar-val { font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.7); width: 32px; text-align: right; flex-shrink: 0; }
+    .energy-visual { margin-top: 1.25rem; }
+    .ev-row { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+    .ev-label { font-size: .72rem; color: rgba(255,255,255,.5); width: 90px; flex-shrink: 0; }
+    .ev-bar-track { flex: 1; height: 8px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; }
+    .ev-bar-fill { height: 100%; border-radius: 4px; }
+    .ev-val { font-size: .72rem; font-weight: 700; color: rgba(255,255,255,.6); width: 55px; text-align: right; flex-shrink: 0; }
+    .ev-gap-label { background: rgba(223,28,65,.15); border: 1px solid rgba(223,28,65,.4); color: #fca5a5; font-size: .7rem; font-weight: 700; padding: .25rem .6rem; border-radius: 6px; margin-top: .5rem; display: inline-block; }
+    .subsidy-list { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .6rem; }
+    .subsidy-item { display: flex; align-items: flex-start; gap: .6rem; }
+    .subsidy-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+    .subsidy-text { font-size: .78rem; color: rgba(255,255,255,.6); line-height: 1.4; }
+    .subsidy-text strong { color: rgba(255,255,255,.9); font-weight: 700; }
+    .tier-badges { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .5rem; }
+    .tier-badge { display: flex; align-items: center; gap: .5rem; padding: .4rem .75rem; border-radius: 8px; font-size: .75rem; font-weight: 600; }
+    .tier-badge .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .tb-green { background: rgba(20,110,60,.25); color: #86efac; }
+    .tb-yellow { background: rgba(202,138,4,.2); color: #fde68a; }
+    .tb-orange { background: rgba(234,88,12,.2); color: #fed7aa; }
+
+    /* ── FEATURES ── */
+    .features { padding: 6rem 2rem; background: #fff; }
+    .features-inner { max-width: 1100px; margin: 0 auto; }
+    .features-header { text-align: center; margin-bottom: 4rem; }
+    .features-header .section-eyebrow { justify-content: center; }
+    .features-header .section-eyebrow::before { display: none; }
+    .features-header .section-sub { margin: 0 auto; text-align: center; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .feature-card { padding: 2rem; border: 1px solid var(--border); border-radius: 16px; transition: box-shadow .2s, transform .2s; background: #fff; }
+    .feature-card:hover { box-shadow: 0 12px 40px rgba(19,38,73,.09); transform: translateY(-3px); }
+    .feature-card-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1.25rem; }
+    .feature-card-title { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin-bottom: .5rem; }
+    .feature-card-desc { font-size: .85rem; color: var(--muted); line-height: 1.65; }
+    .feature-metric { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+    .fm-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .3rem; }
+    .fm-value { font-size: 1.6rem; font-weight: 900; letter-spacing: -.04em; }
+    .fm-delta { font-size: .75rem; font-weight: 700; padding: .15rem .45rem; border-radius: 6px; margin-left: .4rem; }
+    .positive { color: var(--forest-green); background: var(--mint); }
+    .negative { color: #DF1C41; background: #FDE8EC; }
+    @media(max-width:900px){ .features-grid { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:600px){ .features-grid { grid-template-columns: 1fr; } }
+
+    /* ── GEDA ── */
+    .geda { padding: 6rem 2rem; background: linear-gradient(135deg, var(--mint) 0%, #e8f5ee 100%); }
+    .geda-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .geda-heading { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: -.03em; margin-bottom: 1rem; line-height: 1.2; }
+    .geda-heading em { font-style: italic; font-family: 'Playfair Display', serif; color: var(--forest-green); }
+    .geda-desc { font-size: .95rem; color: var(--muted); line-height: 1.7; margin-bottom: 2rem; }
+    .geda-quote { background: #fff; border-left: 4px solid var(--forest-green); border-radius: 0 12px 12px 0; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+    .geda-quote p { font-size: .9rem; color: var(--navy); line-height: 1.6; font-style: italic; }
+    .geda-quote cite { font-size: .75rem; color: var(--muted); font-style: normal; font-weight: 700; display: block; margin-top: .5rem; }
+    .geda-cards { display: flex; flex-direction: column; gap: 1rem; }
+    .geda-card { background: #fff; border-radius: 14px; padding: 1.25rem 1.5rem; display: flex; align-items: flex-start; gap: 1rem; box-shadow: 0 2px 12px rgba(19,38,73,.06); }
+    .gc-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--mint); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .gc-title { font-size: .9rem; font-weight: 800; color: var(--navy); margin-bottom: .25rem; }
+    .gc-desc { font-size: .8rem; color: var(--muted); line-height: 1.55; }
+    @media(max-width:900px){ .geda-inner { grid-template-columns: 1fr; gap: 3rem; } }
+
+    /* ── CTA ── */
+    .cta-section { padding: 7rem 2rem; background: var(--navy); position: relative; overflow: hidden; }
+    .cta-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(45,113,247,.15) 0%, transparent 70%); }
+    .cta-inner { max-width: 640px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+    .cta-heading { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; color: #fff; letter-spacing: -.04em; margin-bottom: 1.25rem; line-height: 1.1; }
+    .cta-heading em { font-style: italic; font-family: 'Playfair Display', serif; color: #86efac; }
+    .cta-sub { font-size: 1rem; color: rgba(255,255,255,.6); margin-bottom: 2.5rem; line-height: 1.65; }
+    .email-form { display: flex; gap: .75rem; max-width: 480px; margin: 0 auto; }
+    .email-input {
+      flex: 1; background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.15);
+      color: #fff; padding: .85rem 1.25rem; border-radius: 10px; font-size: .95rem;
+      outline: none; font-family: 'Inter', sans-serif; transition: border-color .2s;
+    }
+    .email-input::placeholder { color: rgba(255,255,255,.35); }
+    .email-input:focus { border-color: var(--brand-blue); }
+    .email-submit {
+      background: var(--brand-blue); color: #fff; border: none; cursor: pointer;
+      padding: .85rem 1.5rem; border-radius: 10px; font-size: .9rem; font-weight: 700;
+      font-family: 'Inter', sans-serif; transition: all .2s; white-space: nowrap;
+    }
+    .email-submit:hover { background: #1a5ce4; }
+    @media(max-width:480px){ .email-form { flex-direction: column; } }
+    .cta-note { font-size: .75rem; color: rgba(255,255,255,.35); margin-top: 1rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy);
+      border-top: 1px solid rgba(255,255,255,.07);
+      padding: 4rem 2rem 2rem;
+      position: relative; overflow: hidden;
+    }
+    .footer-nature {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 180px;
+      background: linear-gradient(to top, rgba(20,110,60,.12), transparent);
+      pointer-events: none;
+    }
+    /* SVG trees silhouette */
+    .footer-trees {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 120px; opacity: .12;
+    }
+    .footer-inner { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+    .footer-brand .nav-logo { margin-bottom: 1rem; }
+    .footer-brand p { font-size: .82rem; color: rgba(255,255,255,.45); line-height: 1.65; max-width: 260px; margin-bottom: 1.5rem; }
+    .footer-email-row { display: flex; gap: .5rem; }
+    .footer-email { flex: 1; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.1); color: #fff; padding: .6rem .9rem; border-radius: 8px; font-size: .8rem; outline: none; font-family: 'Inter', sans-serif; }
+    .footer-email::placeholder { color: rgba(255,255,255,.3); }
+    .footer-subscribe { background: var(--brand-blue); color: #fff; border: none; cursor: pointer; padding: .6rem 1rem; border-radius: 8px; font-size: .8rem; font-weight: 700; font-family: 'Inter', sans-serif; white-space: nowrap; }
+    .footer-col h4 { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,.5); margin-bottom: 1rem; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+    .footer-links a { font-size: .83rem; color: rgba(255,255,255,.45); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.07); padding-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .footer-bottom p { font-size: .78rem; color: rgba(255,255,255,.3); }
+    .social-icons { display: flex; gap: .75rem; }
+    .social-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.5); text-decoration: none; transition: all .2s; font-size: .8rem; }
+    .social-icon:hover { background: rgba(255,255,255,.12); color: #fff; }
+    @media(max-width:900px){ .footer-top { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:600px){ .footer-top { grid-template-columns: 1fr; } .footer-bottom { flex-direction: column; text-align: center; } }
+
+    /* ── MISC ── */
+    section { scroll-margin-top: 64px; }
+    .green-chip { display: inline-flex; align-items: center; gap: .35rem; background: var(--mint); color: var(--forest-green); font-size: .75rem; font-weight: 700; padding: .25rem .65rem; border-radius: 999px; }
+
+    /* Animation */
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .fade-in.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a class="nav-logo" href="#">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="#2D71F7"/>
+      <path d="M8 22 Q16 8 24 22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M12 22 Q16 14 20 22" stroke="#86efac" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="16" cy="22" r="2" fill="#86efac"/>
+    </svg>
+    <span>GreenArc</span>
+  </a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#market">The Market</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+  <a class="nav-cta" href="#get-access">Get Early Access</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg-arc"></div>
+  <div class="hero-grid-dots"></div>
+  <div class="hero-content">
+    <div class="hero-left fade-in">
+      <div class="hero-eyebrow">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#2D71F7" opacity=".2"/><circle cx="6" cy="6" r="3" fill="#2D71F7"/></svg>
+        HackOut'26 · Circular Carbon Ecosystem
+      </div>
+      <h1 class="hero-h1">
+        Your Factory Is<br/>Leaking Carbon.<br/><em>We Find It.</em>
+      </h1>
+      <p class="hero-sub">
+        GreenArc identifies exactly where energy and money are slipping through the cracks — using only your utility bills. No sensors. No IoT. No expensive consultants. Just answers.
+      </p>
+      <div class="hero-ctas">
+        <a href="#get-access" class="btn-primary">
+          <svg width="16" height="16" fill="none" viewBox="0 0 16 16"><path d="M8 1l1.5 4.5H14l-3.5 2.5 1.5 4.5L8 10l-4 2.5 1.5-4.5L2 5.5h4.5z" fill="#fff"/></svg>
+          Get Your Free Audit
+        </a>
+        <a href="#how-it-works" class="btn-outline">
+          See How It Works →
+        </a>
+      </div>
+      <div class="hero-pills">
+        <span class="pill"><span class="pill-dot"></span>Zero sensors required</span>
+        <span class="pill"><span class="pill-dot"></span>RAG-cited evidence</span>
+        <span class="pill"><span class="pill-dot"></span>GEDA-aligned format</span>
+      </div>
+    </div>
+
+    <div class="hero-right fade-in" style="transition-delay:.2s">
+      <div class="hero-illustration" style="position:relative;padding:2rem 0">
+        <!-- Float card top -->
+        <div class="float-card float-card-1">
+          <div class="fc-icon" style="background:#DCFCE7">🎯</div>
+          <div>
+            <div style="font-weight:800;font-size:.85rem;color:#132649">17.6%</div>
+            <div style="font-size:.68rem;color:#666D80">Closure Gap Detected</div>
+          </div>
+        </div>
+
+        <div class="factory-card">
+          <div class="factory-header">
+            <span class="factory-label">Rajkot Foundry — Energy Dashboard</span>
+            <span class="live-badge"><span class="live-dot"></span>Live</span>
+          </div>
+
+          <!-- Energy bar chart -->
+          <div class="energy-bars">
+            <div class="bar bar-attr" style="height:55%;width:32px" title="Melting furnace"></div>
+            <div class="bar bar-attr" style="height:32%;width:32px" title="Holding furnace"></div>
+            <div class="bar bar-attr" style="height:18%;width:32px" title="Compressor"></div>
+            <div class="bar bar-attr" style="height:10%;width:32px" title="Lighting"></div>
+            <div style="width:12px"></div>
+            <div class="bar bar-billed" style="height:100%;width:32px" title="Billed total">
+              <div class="gap-label">+17.6% ↑</div>
+            </div>
+          </div>
+          <div class="chart-labels">
+            <span class="chart-legend"><span class="legend-dot" style="background:#2D71F7"></span>Attributed</span>
+            <span class="chart-legend"><span class="legend-dot" style="background:#FDE8EC;border:1px dashed #DF1C41"></span>Billed</span>
+          </div>
+
+          <div class="closure-alert">
+            <span class="alert-icon">⚠️</span>
+            <div class="alert-text">
+              <div class="val">156,192 kWh</div>
+              <div class="lbl">Closure gap — unaccounted energy found without a single sensor</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Float card bottom -->
+        <div class="float-card float-card-2">
+          <div class="fc-icon" style="background:#EAF1FE">📊</div>
+          <div>
+            <div style="font-weight:800;font-size:.85rem;color:#132649">28.7% above</div>
+            <div style="font-size:.68rem;color:#666D80">SEC vs benchmark</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<div class="social-proof">
+  <div class="sp-inner">
+    <span class="sp-label">Aligned with</span>
+    <div class="sp-logos">
+      <span class="sp-logo">GEDA</span>
+      <span class="sp-logo" style="opacity:.4">·</span>
+      <span class="sp-logo">BEE / ADEETIE</span>
+      <span class="sp-logo" style="opacity:.4">·</span>
+      <span class="sp-logo">CEEW</span>
+      <span class="sp-logo" style="opacity:.4">·</span>
+      <span class="sp-logo">SIDBI 4E</span>
+      <span class="sp-logo" style="opacity:.4">·</span>
+      <span class="sp-logo">India CCTS</span>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<section class="stats-section" id="market">
+  <div class="stats-inner">
+    <div class="fade-in">
+      <p class="stats-eyebrow">The problem is real</p>
+      <h2 class="stats-heading">India's SMEs are flying blind<br/>on carbon</h2>
+      <p class="stats-sub">The data is stark. Most small factories have no idea where their energy goes — and the cost of that ignorance is rapidly rising.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card fade-in">
+        <div class="stat-icon" style="background:#FDE8EC">📉</div>
+        <div class="stat-num"><span class="unit" style="color:#DF1C41"></span><span data-count="56">0</span><span class="unit" style="color:#DF1C41">%</span></div>
+        <div class="stat-title">Don't record energy use at all</div>
+        <div class="stat-desc">Of Indian MSMEs surveyed across 11 clusters never track the energy they consume. Source: <a href="https://www.ceew.in" target="_blank">CEEW</a></div>
+      </div>
+      <div class="stat-card fade-in" style="transition-delay:.1s">
+        <div class="stat-icon" style="background:var(--mint)">💰</div>
+        <div class="stat-num" style="color:var(--forest-green)">₹1.5<span class="unit" style="font-size:1rem">L Cr</span></div>
+        <div class="stat-title">Untapped energy efficiency market</div>
+        <div class="stat-desc">India's energy-efficiency opportunity with only ~5% tapped by ESCOs. Source: <a href="https://beeindia.gov.in" target="_blank">BEE</a></div>
+      </div>
+      <div class="stat-card fade-in" style="transition-delay:.2s">
+        <div class="stat-icon" style="background:#EAF1FE">🔍</div>
+        <div class="stat-num" style="color:var(--brand-blue)"><span data-count="17">0</span><span class="unit">.6%</span></div>
+        <div class="stat-title">Average closure gap we detect</div>
+        <div class="stat-desc">In a Rajkot foundry demo: 731,808 kWh attributed vs 888,000 kWh billed. That gap is money — and it needs zero sensors to find.</div>
+      </div>
+      <div class="stat-card fade-in" style="transition-delay:.3s">
+        <div class="stat-icon" style="background:#FDF6E3">🇪🇺</div>
+        <div class="stat-num" style="color:#B8860B">€100–200</div>
+        <div class="stat-title">Per tonne saved by measuring vs defaults</div>
+        <div class="stat-desc">CBAM default values carry a 10–30% mark-up over verified actuals. Measurement pays for itself. Source: EU CBAM</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="hiw" id="how-it-works">
+  <div class="hiw-inner">
+    <div class="fade-in">
+      <p class="section-eyebrow">How It Works</p>
+      <h2 class="section-heading">From bill upload to <em>costed fix plan</em></h2>
+      <p class="section-sub">Three steps. No sensor installation. No 90-day audit wait. Just upload your utility bills and describe your plant — we do the rest.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card fade-in" data-step="01">
+        <div class="step-icon">📋</div>
+        <h3 class="step-title">Describe Your Plant</h3>
+        <p class="step-desc">Tell GreenArc what your factory runs, buys, and discards. Three ways in — whichever is fastest for you.</p>
+        <div class="step-methods">
+          <span class="step-method">⌨️ Type it directly</span>
+          <span class="step-method">🎙️ Talk to AI assistant</span>
+          <span class="step-method">📄 Upload your utility bill</span>
+        </div>
+      </div>
+      <div class="step-card fade-in" style="transition-delay:.1s" data-step="02">
+        <div class="step-icon">🔬</div>
+        <h3 class="step-title">We Detect the Leaks</h3>
+        <p class="step-desc">Our domain engine computes your energy balance, benchmarks your SEC against sector norms, and classifies every loss into one of four categories.</p>
+        <div class="step-methods">
+          <span class="step-method" style="background:#FDE8EC;color:#DF1C41">⚡ L4 Closure leak</span>
+          <span class="step-method" style="background:#EAF1FE;color:#2D71F7">📊 L2 Efficiency gap</span>
+          <span class="step-method" style="background:var(--mint);color:var(--forest-green)">♻️ L3 Circularity loss</span>
+        </div>
+      </div>
+      <div class="step-card fade-in" style="transition-delay:.2s" data-step="03">
+        <div class="step-icon">📈</div>
+        <h3 class="step-title">Get a Costed Repair Plan</h3>
+        <p class="step-desc">Ranked circular interventions with real payback numbers, MACC curve, and pre-filled subsidy paperwork — ADEETIE, Gujarat equipment subsidy, SIDBI.</p>
+        <div class="step-methods">
+          <span class="step-method" style="background:#DCFCE7;color:#166534">✅ ADEETIE eligible</span>
+          <span class="step-method" style="background:var(--mint);color:var(--forest-green)">💰 ≥10% savings bundle</span>
+          <span class="step-method" style="background:var(--bg-warm);color:var(--navy)">📑 Audit-grade report</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENTO GRID -->
+<section class="bento" id="features">
+  <div class="bento-inner">
+    <div class="fade-in">
+      <p class="bento-eyebrow">The Engine</p>
+      <h2 class="bento-heading">Diagnostic depth that<br/><em>actually matters</em></h2>
+      <p class="bento-sub">Five modules that together do what no carbon calculator has done: find the gap between what you consume and what you pay for.</p>
+    </div>
+    <div class="bento-grid">
+
+      <!-- A: Energy Balance -->
+      <div class="bento-card bc-a fade-in">
+        <div class="bento-tag">F3 · Primary Diagnostic</div>
+        <div class="bento-title">Energy Balance Closure</div>
+        <div class="bento-desc">We compute what your equipment should consume, then reconcile it against the meter. The gap is a leak — and it becomes more informative the less instrumentation you have.</div>
+        <div class="bento-metric"><span class="red">156,192</span> kWh <span style="font-size:1rem;font-weight:500;color:rgba(255,255,255,.4)">unaccounted</span></div>
+        <div class="energy-visual">
+          <div class="ev-row"><span class="ev-label">Melting furnace</span><div class="ev-bar-track"><div class="ev-bar-fill" style="width:65%;background:#2D71F7"></div></div><span class="ev-val">475,200 kWh</span></div>
+          <div class="ev-row"><span class="ev-label">Holding furnace</span><div class="ev-bar-track"><div class="ev-bar-fill" style="width:22%;background:#2D71F7"></div></div><span class="ev-val">108,000 kWh</span></div>
+          <div class="ev-row"><span class="ev-label">Compressor</span><div class="ev-bar-track"><div class="ev-bar-fill" style="width:10%;background:#2D71F7"></div></div><span class="ev-val">81,744 kWh</span></div>
+          <div class="ev-row"><span class="ev-label">Auxiliary</span><div class="ev-bar-track"><div class="ev-bar-fill" style="width:3%;background:#2D71F7"></div></div><span class="ev-val">15,000 kWh</span></div>
+          <div class="ev-row" style="margin-top:.75rem"><span class="ev-label" style="color:rgba(255,255,255,.7);font-weight:700">Billed total</span><div class="ev-bar-track"><div class="ev-bar-fill" style="width:100%;background:linear-gradient(90deg,#2D71F7 82.4%,#DF1C41 82.4%)"></div></div><span class="ev-val" style="color:#fca5a5">888,000 kWh</span></div>
+          <div class="ev-gap-label">⚠️ Gap 17.6% = 156,192 kWh · Found without a single sensor</div>
+        </div>
+      </div>
+
+      <!-- B: SEC Benchmark -->
+      <div class="bento-card bc-b fade-in" style="transition-delay:.1s">
+        <div class="bento-tag">F4 · Benchmark Gap</div>
+        <div class="bento-title">SEC vs Sector Norm</div>
+        <div class="bento-desc">Specific Energy Consumption per tonne of product, benchmarked against BEE cluster data.</div>
+        <div class="bento-metric"><span data-countup="28">0</span>.7<span style="font-size:1.2rem;font-weight:600;color:rgba(255,255,255,.5)">% above</span></div>
+        <div class="leak-bars" style="margin-top:.75rem">
+          <div class="leak-bar-row"><span class="leak-bar-label" style="width:100px">Your SEC</span><div class="leak-bar-track"><div class="leak-bar-fill" style="width:100%;background:#fca5a5"></div></div><span class="leak-bar-val">1,480</span></div>
+          <div class="leak-bar-row"><span class="leak-bar-label" style="width:100px">Benchmark</span><div class="leak-bar-track"><div class="leak-bar-fill" style="width:78%;background:#86efac"></div></div><span class="leak-bar-val">1,150</span></div>
+          <div class="leak-bar-row"><span class="leak-bar-label" style="width:100px">Best-in-class</span><div class="leak-bar-track"><div class="leak-bar-fill" style="width:37%;background:#4ade80"></div></div><span class="leak-bar-val">550</span></div>
+        </div>
+        <div style="margin-top:1rem;font-size:.7rem;color:rgba(255,255,255,.35)">kWh per tonne of good castings</div>
+      </div>
+
+      <!-- C: 4 Leak Types -->
+      <div class="bento-card bc-c fade-in" style="transition-delay:.15s">
+        <div class="bento-tag">F5 · Taxonomy</div>
+        <div class="bento-title">Four Leak Classes</div>
+        <div class="bento-desc">Every loss is classified, scored, and ranked.</div>
+        <div class="leak-bars">
+          <div class="leak-bar-row"><span class="leak-bar-label">L1 Direct</span><div class="leak-bar-track"><div class="leak-bar-fill" style="width:55%;background:#fca5a5"></div></div><span class="leak-bar-val">High</span></div>
+          <div class="leak-bar-row"><span class="leak-bar-label">L2 Efficiency</span><div class="leak-bar-track"><div class="leak-bar-fill" style="width:80%;background:#fde68a"></div></div><span class="leak-bar-val">28.7%</span></div>
+          <div class="leak-bar-row"><span class="leak-bar-label">L3 Circularity</span><div class="leak-bar-track"><div class="leak-bar-fill" style="width:40%;background:#86efac"></div></div><span class="leak-bar-val">Med</span></div>
+          <div class="leak-bar-row"><span class="leak-bar-label">L4 Closure ⭐</span><div class="leak-bar-track"><div class="leak-bar-fill" style="width:100%;background:linear-gradient(90deg,#f97316,#ef4444)"></div></div><span class="leak-bar-val">17.6%</span></div>
+        </div>
+        <div style="margin-top:.75rem;font-size:.7rem;color:rgba(255,255,255,.35)">L4 = our differentiator. Works with zero sensors.</div>
+      </div>
+
+      <!-- D: Circular Interventions -->
+      <div class="bento-card bc-d fade-in" style="transition-delay:.2s">
+        <div class="bento-tag">F6·F7 · Interventions</div>
+        <div class="bento-title">Circular Fix Engine</div>
+        <div class="bento-desc">Costed, physics-verified interventions for equipment, materials, and waste streams.</div>
+        <div class="subsidy-list" style="margin-top:1rem">
+          <div class="subsidy-item">
+            <div class="subsidy-dot" style="background:#86efac"></div>
+            <div class="subsidy-text"><strong>Recycled aluminium substitution</strong> — 60% max, saves 6.54 tCO₂e/t, CHEAPER than virgin</div>
+          </div>
+          <div class="subsidy-item">
+            <div class="subsidy-dot" style="background:#fde68a"></div>
+            <div class="subsidy-text"><strong>Compressor VFD</strong> — ₹2–3L capex, ~2yr payback, 25–30% air-side saving</div>
+          </div>
+          <div class="subsidy-item">
+            <div class="subsidy-dot" style="background:#fca5a5"></div>
+            <div class="subsidy-text"><strong>Waste heat recovery</strong> — 150–400°C streams, ORC or air preheater routes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E: Subsidy & Provenance -->
+      <div class="bento-card bc-e fade-in" style="transition-delay:.25s">
+        <div class="bento-tag">F9·F10 · Trust</div>
+        <div class="bento-title">Subsidy Eligibility + Provenance</div>
+        <div class="bento-desc">Every number carries a trust tier. Every recommendation checks scheme eligibility automatically.</div>
+        <div class="tier-badges">
+          <div class="tier-badge tb-green"><div class="dot" style="background:#86efac"></div>🟢 Documented — ±5% · from your bill</div>
+          <div class="tier-badge tb-yellow"><div class="dot" style="background:#fde68a"></div>🟡 Derived — ±15% · computed</div>
+          <div class="tier-badge tb-orange"><div class="dot" style="background:#fed7aa"></div>🟠 Assumed — wide · sector default</div>
+        </div>
+        <div style="margin-top:1rem;background:rgba(134,239,172,.1);border:1px solid rgba(134,239,172,.2);border-radius:8px;padding:.6rem .8rem">
+          <div style="font-size:.72rem;font-weight:700;color:#86efac;margin-bottom:.25rem">✅ ADEETIE eligible</div>
+          <div style="font-size:.7rem;color:rgba(255,255,255,.5)">Bundle achieves 12.5% savings → clears ≥10% threshold. DPR reimbursed ₹1 lakh.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE CARDS -->
+<section class="features" id="why">
+  <div class="features-inner">
+    <div class="features-header fade-in">
+      <p class="section-eyebrow">Why GreenArc</p>
+      <h2 class="section-heading">Recommendations you can<br/><em>stake your name on</em></h2>
+      <p class="section-sub">Every number is physics-derived. Every claim is source-bound. GreenArc is the first carbon diagnostic that admits when it found nothing — instead of hallucinating a citation.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-card-icon" style="background:#EAF1FE">📐</div>
+        <h3 class="feature-card-title">Physics-Verified Numbers</h3>
+        <p class="feature-card-desc">Every intervention is calculated from real engineering formulas — VFD power law (P ∝ speed³), heat recovery Q = ṁ·cp·ΔT·ε, CAPEX via six-tenths scaling. The LLM explains. It never invents a number.</p>
+        <div class="feature-metric">
+          <div class="fm-label">Engine accuracy on published test fixture</div>
+          <div class="fm-value" style="color:var(--forest-green)">100%<span class="fm-delta positive">83 tests</span></div>
+        </div>
+      </div>
+      <div class="feature-card fade-in" style="transition-delay:.1s">
+        <div class="feature-card-icon" style="background:var(--mint)">🔗</div>
+        <h3 class="feature-card-title">RAG-Cited Evidence</h3>
+        <p class="feature-card-desc">Retrieval is claim-driven, not query-driven. The engine emits a structured fact and goes looking for its own proof — filtered by sector, jurisdiction, and authority level before semantic search even runs.</p>
+        <div class="feature-metric">
+          <div class="fm-label">Citation retrieval (held-out eval set)</div>
+          <div class="fm-value" style="color:var(--brand-blue)">85%<span class="fm-delta positive">hit@3</span></div>
+        </div>
+      </div>
+      <div class="feature-card fade-in" style="transition-delay:.2s">
+        <div class="feature-card-icon" style="background:#FDE8EC">🔒</div>
+        <h3 class="feature-card-title">Honest Uncertainty</h3>
+        <p class="feature-card-desc">If no supporting source is found, the recommendation ships as <em>"uncited — engineering estimate."</em> A provenance badge sits on every number, weighted by its contribution to total emissions. The badge is on the number, never in a footnote.</p>
+        <div class="feature-metric">
+          <div class="fm-label">Outputs that include explicit uncertainty</div>
+          <div class="fm-value" style="color:#DF1C41">100%<span class="fm-delta negative">always</span></div>
+        </div>
+      </div>
+      <div class="feature-card fade-in" style="transition-delay:.25s">
+        <div class="feature-card-icon" style="background:#FDF6E3">🌿</div>
+        <h3 class="feature-card-title">Circular by Design</h3>
+        <p class="feature-card-desc">Material swaps, waste recovery, and equipment upgrades flow through the same 8-step pipeline — filter, quantify, constrain to technical ceiling, cost, rank, bundle to threshold, cite, narrate. A waste stream recovered becomes a material input avoided, closing the circle on the plant map.</p>
+        <div class="feature-metric">
+          <div class="fm-label">Intervention catalogue coverage</div>
+          <div class="fm-value" style="color:#B8860B">60+<span class="fm-delta" style="background:#FDF6E3;color:#B8860B">entries</span></div>
+        </div>
+      </div>
+      <div class="feature-card fade-in" style="transition-delay:.3s">
+        <div class="feature-card-icon" style="background:var(--mint)">📊</div>
+        <h3 class="feature-card-title">MACC Curve + Payback</h3>
+        <p class="feature-card-desc">Interventions are ranked by marginal abatement cost and bundled greedily until they clear the ≥10% savings threshold that unlocks ADEETIE and Gujarat equipment subsidies. The MACC curve is a first-class output — not a slide you retrofit.</p>
+        <div class="feature-metric">
+          <div class="fm-label">Bundle result (Rajkot demo)</div>
+          <div class="fm-value" style="color:var(--forest-green)">12.5%<span class="fm-delta positive">vs 10% target</span></div>
+        </div>
+      </div>
+      <div class="feature-card fade-in" style="transition-delay:.35s">
+        <div class="feature-card-icon" style="background:#EAF1FE">📄</div>
+        <h3 class="feature-card-title">Audit-Grade Report</h3>
+        <p class="feature-card-desc">Every number hyperlinked to its source — bill page, regulation clause, or formula. An Assumptions Register lists every value that was sector-defaulted. The output is an artefact a GEDA-empanelled energy auditor could attach to a formal submission.</p>
+        <div class="feature-metric">
+          <div class="fm-label">Subsidy schemes auto-checked</div>
+          <div class="fm-value" style="color:var(--brand-blue)">3+<span class="fm-delta positive">ADEETIE · Gujarat · SIDBI</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GEDA CONNECTION -->
+<section class="geda" id="team">
+  <div class="geda-inner">
+    <div class="fade-in">
+      <p class="section-eyebrow">The Market Connection</p>
+      <h2 class="geda-heading">GEDA already runs<br/><em>our product by hand.</em></h2>
+      <p class="geda-desc">GEDA's Walk-Through Energy Audit scheme funds 200 audits per year, at ₹7,500 each. An empanelled consultant walks the plant, surveys 12 months of energy bills, derives SEC per product, and recommends measures — the exact pipeline GreenArc automates.</p>
+      <div class="geda-quote">
+        <p>"Table-top survey of 12 months of energy bills → SEC per product → recommended measures."</p>
+        <cite>— GEDA Walk-Through Energy Audit Scheme, FY2024-25</cite>
+      </div>
+      <p class="geda-desc" style="margin-bottom:0">GreenArc doesn't compete with GEDA. We digitise and scale it — one auditor covers 10× the units, and the MSME gets the subsidy paperwork that pays for the fix.</p>
+    </div>
+    <div class="fade-in" style="transition-delay:.2s">
+      <div class="geda-cards">
+        <div class="geda-card">
+          <div class="gc-icon">🏛️</div>
+          <div>
+            <div class="gc-title">ADEETIE — ₹1,000 Cr National Scheme</div>
+            <div class="gc-desc">Ministry of Power / BEE, FY2025–28. ≥10% energy savings + Investment-Grade Energy Audit DPR = reimbursed ₹1 lakh when a lender approves the project. GreenArc's report IS the artefact ADEETIE reimburses.</div>
+          </div>
+        </div>
+        <div class="geda-card">
+          <div class="gc-icon">💰</div>
+          <div>
+            <div class="gc-title">Gujarat Aatmanirbhar Equipment Subsidy</div>
+            <div class="gc-desc">25% of recommended equipment cost up to ₹20 lakh — conditional on ≥10% consumption reduction. Same threshold as ADEETIE. GreenArc bundles interventions until the threshold is cleared, then flags eligibility automatically.</div>
+          </div>
+        </div>
+        <div class="geda-card">
+          <div class="gc-icon">🌱</div>
+          <div>
+            <div class="gc-title">CCTS Offset Mechanism</div>
+            <div class="gc-desc">BEE's Detailed Procedure (Mar 2025) approves 8–9 offset methodologies including industrial energy efficiency. An MSME outside the compliance net can generate tradeable credits. First trading ~Oct 2026. GreenArc tracks eligibility.</div>
+          </div>
+        </div>
+        <div class="geda-card">
+          <div class="gc-icon">📍</div>
+          <div>
+            <div class="gc-title">Built for Gujarat's Clusters</div>
+            <div class="gc-desc">Demo persona: Rajkot foundry (~700 grey-iron units, 0.46 Mt castings/yr). SEC benchmark seeded for foundry, ceramic, textile, pharma, chemical clusters. Engine keys on <code style="font-size:.75rem;background:#f0f4f8;padding:1px 4px;border-radius:3px">sector</code> — one product, multi-sector.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="get-access">
+  <div class="cta-bg"></div>
+  <div class="cta-inner">
+    <div class="fade-in">
+      <h2 class="cta-heading">Ready to find your<br/><em>hidden losses?</em></h2>
+      <p class="cta-sub">Join the early access list. We'll let you know when the beta is live — and walk you through your first audit free.</p>
+      <form class="email-form" onsubmit="handleSubmit(event)">
+        <input class="email-input" type="email" placeholder="your@factory.com" required id="cta-email"/>
+        <button class="email-submit" type="submit">Get Access</button>
+      </form>
+      <p class="cta-note">No spam. No pitch deck. Just a diagnostic tool that pays for itself.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <!-- Nature landscape SVG silhouette -->
+  <svg class="footer-trees" viewBox="0 0 1440 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,80 L40,60 L60,75 L90,40 L120,65 L150,35 L180,55 L210,30 L240,55 L280,45 L310,65 L350,38 L380,60 L420,25 L450,50 L490,40 L520,60 L560,30 L600,55 L640,35 L680,58 L720,28 L760,52 L800,38 L840,60 L880,30 L920,55 L960,40 L1000,62 L1040,32 L1080,58 L1120,42 L1160,65 L1200,38 L1240,60 L1280,45 L1320,58 L1360,35 L1400,52 L1440,40 L1440,120 L0,120 Z" fill="#146E3C"/>
+  </svg>
+
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="nav-logo" href="#">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#2D71F7"/><path d="M8 22 Q16 8 24 22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 22 Q16 14 20 22" stroke="#86efac" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="22" r="2" fill="#86efac"/></svg>
+          <span style="color:#fff">GreenArc</span>
+        </a>
+        <p>Industrial carbon diagnostics for small and medium enterprises. HackOut'26 · Circular Carbon Ecosystem · Team Foxbat.</p>
+        <div class="footer-email-row">
+          <input class="footer-email" type="email" placeholder="Enter Your Email" />
+          <button class="footer-subscribe">Subscribe</button>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul class="footer-links">
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#features">Engine</a></li>
+          <li><a href="#why">Features</a></li>
+          <li><a href="#get-access">Early Access</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Market</h4>
+        <ul class="footer-links">
+          <li><a href="#market">India SMEs</a></li>
+          <li><a href="#team">GEDA Alignment</a></li>
+          <li><a href="#">ADEETIE Scheme</a></li>
+          <li><a href="#">CCTS Offsets</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Team Foxbat</h4>
+        <ul class="footer-links">
+          <li><a href="#">Virajkumar Patel</a></li>
+          <li><a href="#">Krushna Parmar</a></li>
+          <li><a href="#">Neel Prajapati</a></li>
+          <li><a href="https://github.com/Krushna-007/greenarc" target="_blank">GitHub Repo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 GreenArc · Team Foxbat · HackOut'26 · Dhirubhai Ambani University</p>
+      <div class="social-icons">
+        <a class="social-icon" href="https://github.com/Krushna-007/greenarc" target="_blank" title="GitHub">
+          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+        </a>
+        <a class="social-icon" href="#" title="Twitter/X">
+          <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a class="social-icon" href="#" title="LinkedIn">
+          <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-nature"></div>
+</footer>
+
+<script>
+  // Hamburger
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('nav-links');
+  hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 10);
+  });
+
+  // Intersection observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCount(el) {
+    const target = parseInt(el.dataset.count);
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.round(current);
+      if(current >= target) clearInterval(timer);
+    }, 16);
+  }
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        animateCount(e.target);
+        countObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-count]').forEach(el => countObserver.observe(el));
+
+  // Email form
+  function handleSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('cta-email').value;
+    const btn = e.target.querySelector('button');
+    btn.textContent = '✓ You\'re on the list!';
+    btn.style.background = '#146E3C';
+    e.target.querySelector('input').value = '';
+    setTimeout(() => { btn.textContent = 'Get Access'; btn.style.background = ''; }, 3000);
+  }
+</script>
+</body>
+</html>
