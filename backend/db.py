@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 SCHEMA = Path(__file__).with_name("schema.sql")
@@ -33,3 +35,22 @@ def apply_schema(con: sqlite3.Connection) -> None:
 
 def snapshot_count(con: sqlite3.Connection) -> int:
     return con.execute("SELECT count(*) FROM assessment").fetchone()[0]
+
+
+@contextmanager
+def write(con: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
+    """A write transaction that takes the lock up front.
+
+    BEGIN IMMEDIATE, not BEGIN: with WAL and a busy_timeout, a deferred
+    transaction that reads first and writes later can still fail with
+    "database is locked" when two writers race to upgrade. Taking the write
+    lock at the start makes the timeout do its job.
+    """
+    con.execute("BEGIN IMMEDIATE")
+    try:
+        yield con
+    except BaseException:
+        con.execute("ROLLBACK")
+        raise
+    else:
+        con.execute("COMMIT")
