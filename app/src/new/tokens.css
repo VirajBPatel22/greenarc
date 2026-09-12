@@ -1,0 +1,212 @@
+/* Hallmark · LOCKED tokens for GreenArc · forged once
+ * genre: modern-minimal · paper: light · display: grotesk-sans · accent: cool (261°)
+ * pre-emit critique: P5 H5 E5 S5 R5 V4
+ *
+ * Palette authority: the licensed Figma kit, harvested from three screens by
+ * frequency and converted to OKLCH. Not invented, not sampled by eye:
+ *
+ *   156×  #2B6BE2  oklch(55.6% 0.193 261)   anchor
+ *    86×  #ECEFF3  oklch(95.1% 0.006 255)   hairline
+ *    62×  #F6F8FA  oklch(97.8% 0.003 248)   page
+ *    61×  #DFE1E7  oklch(91.0% 0.008 271)   border
+ *    43×  #80A6EE  oklch(72.6% 0.113 263)   blue 300
+ *    30×  #5589E8  oklch(63.9% 0.154 261)   blue 400
+ *    12×  #DF1C41  oklch(58.1% 0.221  19)   danger
+ *    10×  #28806F  oklch(54.3% 0.087 177)   success
+ *     8×  #FFBE4C  oklch(84.2% 0.147  78)   warning
+ *
+ * Two deliberate departures from the kit, both agreed:
+ *
+ * 1. Ink is oklch(18% 0.010 265), not the kit's #000000 (294 uses). Pure black
+ *    body text is the crudest thing in the file; this reads the same at a
+ *    glance and keeps the kit's cool cast. AA on every surface below.
+ * 2. The kit sets Inter on 147 of 148 text runs. One face doing display and
+ *    body is an anti-slop failure, so display splits to Space Grotesk and a
+ *    mono joins for codes and figures. Inter keeps all UI and body text.
+ *
+ * Nothing in this system hardcodes a value. Every colour, face, step, radius,
+ * duration and easing below is referenced by name.
+ *
+ * Every name is prefixed `--ga-`. That is not decoration: the app's existing
+ * `src/tokens.css` carries shadcn's variable contract, where `--accent`,
+ * `--success`, `--warning`, `--border`, `--chart-1..5` and `--radius-card` are
+ * bare `H S% L%` triplets. Ten names collided, and the unprefixed system was
+ * silently losing three of its colours to the cascade. The prefix makes
+ * ownership explicit and survives the move to root.
+ */
+
+:root {
+  /* ---------------------------------------------------------------- colour
+   * One anchor hue. The accent covers well under 5% of any screen: primary
+   * action, active nav, focus ring, and the one number a screen is about.
+   * Never a background wash, never a gradient hero.
+   */
+  --ga-blue-50:  oklch(97.6% 0.011 270);
+  --ga-blue-100: oklch(88.0% 0.058 264);
+  --ga-blue-200: oklch(81.7% 0.072 262);
+  --ga-blue-300: oklch(72.6% 0.113 263);
+  --ga-blue-400: oklch(63.9% 0.154 261);
+  --ga-blue-500: oklch(55.6% 0.193 261);   /* #2B6BE2 — the kit's anchor */
+  --ga-blue-600: oklch(48.0% 0.186 261);
+  --ga-blue-700: oklch(40.0% 0.164 261);
+
+  /* Cool-cast neutrals. The kit's greys carry 0.003–0.008 chroma around 265°,
+   * so the ramp is normalised onto that hue rather than dead grey. */
+  --ga-grey-0:   oklch(100%  0     0);
+  --ga-grey-25:  oklch(98.4% 0.003 265);
+  --ga-grey-50:  oklch(97.8% 0.004 265);
+  --ga-grey-100: oklch(95.1% 0.006 265);
+  --ga-grey-200: oklch(91.0% 0.008 265);
+  --ga-grey-300: oklch(85.0% 0.009 265);
+  --ga-grey-400: oklch(72.0% 0.012 265);
+  --ga-grey-500: oklch(58.0% 0.014 265);
+  --ga-grey-600: oklch(50.0% 0.016 265);
+  --ga-grey-700: oklch(40.0% 0.014 265);
+  --ga-grey-800: oklch(29.0% 0.012 265);
+  --ga-grey-900: oklch(18.0% 0.010 265);
+
+  /* Semantic. Muted, not candy. Each has an ink for text on its own tint. */
+  --ga-danger:        oklch(58.1% 0.221  19);
+  --ga-danger-tint:   oklch(96.5% 0.020  19);
+  --ga-danger-ink:    oklch(45.0% 0.180  19);
+  --ga-success:       oklch(54.3% 0.087 177);
+  --ga-success-tint:  oklch(98.5% 0.017 178);
+  --ga-success-ink:   oklch(45.0% 0.080 177);
+  --ga-warning:       oklch(84.2% 0.147  78);
+  --ga-warning-tint:  oklch(97.0% 0.030  80);
+  --ga-warning-ink:   oklch(48.0% 0.100  70);
+
+  /* Roles. Components reference these, not the ramps above. */
+  --ga-page:          var(--ga-grey-50);
+  --ga-surface:       var(--ga-grey-0);
+  --ga-surface-sunk:  var(--ga-grey-50);
+  --ga-surface-tint:  var(--ga-blue-50);
+  --ga-hairline:      var(--ga-grey-100);
+  --ga-border:        var(--ga-grey-200);
+  --ga-border-strong: var(--ga-grey-300);
+  --ga-ink:           var(--ga-grey-900);
+  --ga-ink-2:         var(--ga-grey-600);
+  --ga-ink-3:         var(--ga-grey-500);
+  --ga-ink-on-accent: var(--ga-grey-0);
+  --ga-accent:        var(--ga-blue-500);
+  --ga-accent-hover:  var(--ga-blue-600);
+  --ga-accent-quiet:  var(--ga-blue-50);
+  --ga-focus:         var(--ga-blue-500);
+
+  /* Provenance tiers. The product's own vocabulary: how a number was arrived
+   * at. T4 is deliberately unfilled — the absence of a meter is information. */
+  --ga-tier-1: var(--ga-success);
+  --ga-tier-2: var(--ga-accent);
+  --ga-tier-3: var(--ga-warning-ink);
+  --ga-tier-4: var(--ga-grey-400);
+
+  /* Severity. Four steps, monotone-to-hot — a meaning ramp, not a rainbow. */
+  --ga-sev-none:     var(--ga-grey-300);
+  --ga-sev-low:      var(--ga-blue-200);
+  --ga-sev-moderate: var(--ga-blue-400);
+  --ga-sev-high:     var(--ga-warning);
+  --ga-sev-critical: var(--ga-danger);
+
+  /* Chart series. One hue stepped by lightness, plus grey for the reference
+   * line. A five-colour rainbow is the fastest way to look generated. */
+  --ga-chart-1: var(--ga-blue-500);
+  --ga-chart-2: var(--ga-blue-300);
+  --ga-chart-3: var(--ga-blue-100);
+  --ga-chart-4: var(--ga-grey-300);
+  --ga-chart-5: var(--ga-grey-200);
+
+  /* ------------------------------------------------------------------ type
+   * Two faces and a mono. Display carries page titles and the figures a
+   * screen exists to show; Inter carries every label, control and paragraph;
+   * mono carries codes, ids, keyboard hints and tier badges.
+   */
+  --ga-font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --ga-font-sans:    "Inter", system-ui, -apple-system, sans-serif;
+  --ga-font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  --ga-text-xs:   0.6875rem;  /* 11 */
+  --ga-text-sm:   0.75rem;    /* 12 */
+  --ga-text-base: 0.8125rem;  /* 13 */
+  --ga-text-md:   0.875rem;   /* 14 — default UI */
+  --ga-text-lg:   1rem;       /* 16 */
+  --ga-text-xl:   1.125rem;   /* 18 */
+  --ga-text-2xl:  1.375rem;   /* 22 */
+  --ga-text-3xl:  1.75rem;    /* 28 */
+  --ga-text-4xl:  2.25rem;    /* 36 */
+
+  --ga-leading-tight: 1.15;
+  --ga-leading-snug:  1.3;
+  --ga-leading-body:  1.55;
+
+  --ga-tracking-display: -0.022em;
+  --ga-tracking-tight:   -0.011em;
+  --ga-tracking-normal:  0;
+  --ga-tracking-caps:    0.06em;
+
+  --ga-weight-regular: 400;
+  --ga-weight-medium:  500;
+  --ga-weight-semi:    600;
+
+  /* ---------------------------------------------------------------- space
+   * 4pt base. 8 and its multiples carry structure; 4 is the sub-step inside
+   * a component. Named, so a screen never types a number.
+   */
+  --ga-space-1:  0.25rem;   /*  4 */
+  --ga-space-2:  0.5rem;    /*  8 */
+  --ga-space-3:  0.75rem;   /* 12 */
+  --ga-space-4:  1rem;      /* 16 */
+  --ga-space-5:  1.25rem;   /* 20 */
+  --ga-space-6:  1.5rem;    /* 24 */
+  --ga-space-8:  2rem;      /* 32 */
+  --ga-space-10: 2.5rem;    /* 40 */
+  --ga-space-12: 3rem;      /* 48 */
+  --ga-space-16: 4rem;      /* 64 */
+
+  /* --------------------------------------------------------------- shape
+   * The kit's radii. 12 on a card, 8 on a control, 6 on a chip.
+   */
+  --ga-radius-chip:    0.375rem;  /*  6 */
+  --ga-radius-control: 0.5rem;    /*  8 */
+  --ga-radius-card:    0.75rem;   /* 12 */
+  --ga-radius-surface: 1rem;      /* 16 */
+  --ga-radius-pill:    999px;
+
+  /* The kit separates with hairlines, not shadows. One ambient tier exists
+   * for things that genuinely float — menus, drawers, popovers. */
+  --ga-shadow-none: none;
+  --ga-shadow-pop:  0 1px 2px oklch(18% 0.01 265 / 0.04),
+                 0 12px 32px -8px oklch(18% 0.01 265 / 0.16);
+  --ga-shadow-rail: 1px 0 0 var(--ga-hairline);
+
+  /* -------------------------------------------------------------- motion
+   * Transform and opacity only. Never a layout property, never a background.
+   */
+  --ga-dur-1: 120ms;
+  --ga-dur-2: 160ms;
+  --ga-dur-3: 240ms;
+  --ga-ease-out:    cubic-bezier(0.2, 0, 0, 1);
+  --ga-ease-in:     cubic-bezier(0.4, 0, 1, 1);
+  --ga-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---------------------------------------------------------------- shell */
+  --ga-rail-width:      16rem;    /* 256 */
+  --ga-rail-collapsed:  3rem;     /*  48 */
+  --ga-control-height:  2.25rem;  /*  36 */
+  --ga-row-height:      2rem;     /*  32 */
+}
+
+/* Spatial motion collapses to a short crossfade; nothing is removed, and the
+ * focus ring is never animated in either mode. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ga-dur-1: 1ms;
+    --ga-dur-2: 120ms;
+    --ga-dur-3: 120ms;
+  }
+  *, *::before, *::after {
+    animation-duration: var(--ga-dur-2) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--ga-dur-2) !important;
+    scroll-behavior: auto !important;
+  }
+}
