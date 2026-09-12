@@ -3,6 +3,45 @@
 **Team**: Foxbat · HackOut'26 · Circular Carbon Ecosystem  
 **Branch**: `neel-ui-work` → merged into `main`
 
+**Current focus:** Landing page; later intake, evidence binding and reporting
+**Features owned:** landing · then F1 · F12 · F13
+
+---
+
+## 📝 Working Notes & History
+
+Append new entries at the top with a date. Do not rewrite history — if you changed your mind, say so in a new entry and explain why.
+
+### Open questions
+*(things you need from the other two, or from the brief)*
+- 
+
+### Decisions
+*(a choice you made that someone else would otherwise have to rediscover)*
+- Replaced the initial dashboard template in main with a complete Facility Overview Dashboard, Asset Register, and Trend & Benchmark section.
+- Simplified sidebar to a click-only toggle to prevent layout jitter on hover.
+
+### Tried and rejected
+*(save the next person the dead end)*
+- Hover-to-expand sidebar: rejected due to layout recalculation and DOM flashing.
+
+### Links
+*(anything you keep reopening)*
+- 
+
+---
+
+## 2026-09-12 — start
+
+Repository set up. Contract frozen at `engine/domain/schema.py`.
+Read `refs/MASTER-CONTEXT.md` before starting.
+
+---
+
+## 2026-09-12 — assignment
+
+Landing page; later intake, evidence binding and reporting
+
 ---
 
 ## 📋 Summary of Contributions
