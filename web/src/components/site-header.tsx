@@ -95,7 +95,7 @@ export default function SiteHeader({
               href="#"
               className="focus-ring inline-flex min-h-10 items-center gap-2 text-lg font-normal tracking-brand text-copy transition-[opacity,transform] duration-control ease-out hover:opacity-75 active:scale-[0.96]"
             >
-              <LogoIcon className="size-8" />
+              <LogoIcon className="size-8 text-brand" />
               {brandName}
             </a>
 

@@ -43,6 +43,25 @@
   --color-muted: #f4f1ea; /* stat tiles + track fills, on a panel */
   --color-muted-foreground: #6b716c;
   --color-primary: var(--color-brand-vivid);
+
+  /* --- Data marks -------------------------------------------------------
+     One hue at two steps, plus a de-emphasis neutral. Verified with the
+     palette validator against the panel surface (#fffefb):
+
+       mark ↔ mark-soft    ΔE 14.5 protan / 14.8 tritan   PASS
+       mark ↔ mark-muted   ΔE 17.1 protan / 21.6 tritan   PASS
+
+     A red "leak" mark beside the green one was ΔE 3.9 under deuteranopia —
+     invisible to a red/green colourblind reader, on the one comparison that
+     carries the product's whole claim. So absence is encoded by a lighter
+     step of the same hue, never by a rival colour, and every segment is
+     directly labelled. `--color-destructive` is reserved for the signed
+     delta and the warning icon, never for a mark sitting next to the accent.
+     -------------------------------------------------------------------- */
+  --color-mark: var(--color-brand-vivid);
+  --color-mark-soft: #7cb795; /* same hue, light step — "unaccounted" */
+  --color-mark-muted: #b8b5aa; /* context series, deliberately chromaless */
+  --color-mark-track: #e9e6dd; /* unfilled track */
   --color-primary-foreground: #ffffff;
   --color-destructive: #bf4536;
 
@@ -56,8 +75,6 @@
   --shadow-bento: inset 0 0 2px 2px rgb(255 255 255 / 1),
     inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.06),
     0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 4px 0 rgb(0 0 0 / 0.06);
-  --shadow-glow: 0 0 8px var(--color-primary);
-  --drop-shadow-glow: 0 0 4px var(--color-primary);
 
   /* --- Radius ----------------------------------------------------------- */
   --radius-control: 0.25rem;
