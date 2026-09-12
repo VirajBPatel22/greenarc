@@ -1,37 +1,225 @@
 @import "tailwindcss";
 
-@theme {
-  /* primary matches reference image bright green */
-  --color-background: #fafaf9;
-  --color-foreground: #022c22;
-  --color-card: #ffffff;
-  --color-card-foreground: #022c22;
-  --color-primary: #6BBF45;
-  --color-primary-foreground: #ffffff;
-  --color-muted: #f0f0ec;
-  --color-muted-foreground: #6b7280;
-  --color-border: #e5e7eb;
-  --color-destructive: #ef4444;
+/* ============================================================================
+   DESIGN TOKENS
+   Single source of truth. Every component consumes these — no raw hex,
+   no one-off arbitrary values. Change a token here, the whole site follows.
+   ========================================================================= */
 
-  --radius-4xl: 2rem;
+@theme {
+  /* --- Brand ------------------------------------------------------------ */
+  --color-brand: #5f7c65; /* chrome: buttons, logo, nav */
+  --color-brand-hover: #5f7c65;
+  --color-brand-vivid: #3b8f52; /* data marks: bars, dials, deltas */
+
+  /* --- Surfaces ---------------------------------------------------------
+     A deliberate three-step stack so content separates on textured paper:
+     paper  →  card  →  panel
+     -------------------------------------------------------------------- */
+  --color-surface: #fafaf9; /* base under the hero scene */
+  --color-paper: #f3f0eb; /* base under the paper grain */
+  --color-card: #ebe7dd; /* card shell sitting on the paper */
+  --color-footer: #f9eee2; /* warmer ground, sampled from the footer art */
+  --color-glass: rgb(255 255 255 / 0.3); /* frosted chip on top of a surface */
+  --color-glass-hover: rgb(255 255 255 / 0.15);
+
+  /* --- Ink (type) ------------------------------------------------------- */
+  --color-ink: #022c22; /* display + body on textured surfaces */
+  --color-copy: #171717; /* UI text */
+  --color-copy-strong: #0a0a0a;
+  --color-copy-soft: #737373;
+
+  /* --- Edges ------------------------------------------------------------ */
+  --color-edge: rgb(0 0 0 / 0.2);
+  --color-edge-soft: rgb(0 0 0 / 0.1);
+  --color-border: #d9d4c8; /* hairline that takes an opacity modifier */
+
+  /* --- Semantic aliases -------------------------------------------------
+     Lets shadcn-shaped components (`bg-background`, `text-muted-foreground`,
+     `text-primary`…) drop in unchanged while still resolving to this palette.
+     -------------------------------------------------------------------- */
+  --color-background: #fffefb; /* raised panel inside a card */
+  --color-foreground: var(--color-ink);
+  --color-muted: #f4f1ea; /* stat tiles + track fills, on a panel */
+  --color-muted-foreground: #6b716c;
+  --color-primary: var(--color-brand-vivid);
+  --color-primary-foreground: #ffffff;
+  --color-destructive: #bf4536;
+
+  /* --- Elevation -------------------------------------------------------- */
+  --shadow-control: inset 0 2px 6px 0 rgb(255 255 255 / 0.15),
+    inset 0 -2px 6px 0 rgb(0 0 0 / 0.15);
+  --shadow-hairline: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  --shadow-hairline-strong: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+  --shadow-panel: 0 3px 8px -1px rgb(0 0 0 / 0.03), 0 1px 2px -1px rgb(0 0 0 / 0.04),
+    0 2px 4px 0 rgb(0 0 0 / 0.04);
+  --shadow-bento: inset 0 0 2px 2px rgb(255 255 255 / 1),
+    inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px -1px rgb(0 0 0 / 0.08), 0 2px 4px 0 rgb(0 0 0 / 0.06);
+  --shadow-glow: 0 0 8px var(--color-primary);
+  --drop-shadow-glow: 0 0 4px var(--color-primary);
+
+  /* --- Radius ----------------------------------------------------------- */
+  --radius-control: 0.25rem;
+  --radius-panel: 2rem; /* raised panel inside a card */
+  --radius-card: 2.5rem; /* outer feature card */
+
+  /* --- Typography ------------------------------------------------------- */
+  --font-display: Georgia, "Times New Roman", serif;
+
+  --text-display: clamp(3.4rem, 4.5vw, 5.55rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.065em;
+
+  --text-section: clamp(2.25rem, 3.2vw, 3rem);
+  --text-section--line-height: 1.1;
+  --text-section--letter-spacing: -0.035em;
+
+  --text-eyebrow: 0.7rem;
+  --text-md: 1rem;
+  --text-feature: 0.87rem;
+  --text-control: 0.78rem;
+  --text-caption: 0.72rem;
+
+  --tracking-brand: -0.045em;
+  --tracking-accent: -0.075em;
+  --tracking-eyebrow: 0.18em;
+
+  /* --- Layout rhythm ---------------------------------------------------- */
+  --spacing-gutter: 5.25rem; /* page gutter at lg+ */
+  --spacing-section: 7rem; /* outer breathing room at a section boundary */
+  --spacing-header: 5.5rem; /* floating header height + its top gap */
+  --spacing-nav: 2.85rem; /* nav link gap */
+  --spacing-panel: 21.875rem; /* 350px — feature panel min height */
+  --spacing-footer-art: 18.75rem; /* 300px — footer art band, and the space kept clear for it */
+  --spacing-footer-art-lg: 25rem; /* 400px */
+  --spacing-footer-art-xl: 50rem; /* 800px */
+
+  /* --- Motion ----------------------------------------------------------- */
+  --duration-control: 200ms;
 }
 
-@layer base {
+@theme {
+  /* Loaded from Google Fonts in index.html — next/font is not available here. */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
 
+/* ============================================================================
+   SURFACES
+   Two shared backdrops, both defined once here:
+
+   • scene — the full hero illustration (paper + tree + building)
+   • grain — paper texture only, tiled; the default ground for inner pages
+
+   Because both the color and the image come from these variables, every page
+   written today or later inherits the same surface automatically.
+   ========================================================================= */
+
+:root {
+  --surface-scene-image: url("/textures/hero-bg.avif");
+  --surface-scene-position: center;
+  --surface-scene-size: cover;
+
+  --surface-grain-image: url("/textures/paper-grain.png");
+  --surface-grain-size: 256px; /* 1024px tile at 4× — matches the hero's grain */
+
+  --surface-footer-image: url("/textures/footer-art.avif");
+
+  /* Shape of the paper → footer blend. */
+  --seam-fade-height: 14rem;
+  --seam-fade-mask: radial-gradient(200% 120% at 50% 0%, #000 32%, transparent 78%);
+}
+
+/* Paper texture only. Default backdrop for any page that is not the hero. */
+@utility surface-grain {
+  background-color: var(--color-paper);
+  background-image: var(--surface-grain-image);
+  background-size: var(--surface-grain-size);
+  background-repeat: repeat;
+}
+
+/* Circular blend where the paper page meets the footer's warmer ground.
+   It is the textured paper itself, masked by an ellipse, so the grain fades
+   out rather than stopping at a hard line. */
+@utility seam-fade-top {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--seam-fade-height);
+  background-color: var(--color-paper);
+  background-image: var(--surface-grain-image);
+  background-size: var(--surface-grain-size);
+  background-repeat: repeat;
+  -webkit-mask-image: var(--seam-fade-mask);
+  mask-image: var(--seam-fade-mask);
+}
+
+/* Full illustration, as a static background. */
+@utility surface-scene {
+  background-color: var(--color-surface);
+  background-image: var(--surface-scene-image);
+  background-size: var(--surface-scene-size);
+  background-position: var(--surface-scene-position);
+  background-repeat: no-repeat;
+}
+
+/* Full illustration, as the <img> layer painted by <TexturedSurface />. */
+@utility surface-scene-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: var(--surface-scene-position);
+}
+
+/* Soft paper wash anchored bottom-left of the hero, so the headline always has
+   ground to sit on no matter how the illustration crops. The building on the
+   right stays untouched. */
+@utility hero-scrim {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    115% 78% at 0% 100%,
+    color-mix(in oklab, var(--color-paper) 94%, transparent) 0%,
+    color-mix(in oklab, var(--color-paper) 45%, transparent) 34%,
+    transparent 64%
+  );
+}
+
+/* One focus treatment for every interactive element on the page. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-brand-vivid);
+    outline-offset: 3px;
+    border-radius: var(--radius-control);
+  }
+}
+
+/* `duration-*` is not theme-backed in Tailwind v4, so expose the token here. */
+@utility duration-control {
+  transition-duration: var(--duration-control);
+}
+
+html,
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Respect the OS setting. Motion components are handled by <MotionProvider>;
+   this covers CSS transitions and animations. */
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    box-sizing: border-box;
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: 'Inter', system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

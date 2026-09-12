@@ -1,7 +1,6 @@
-'use client';
-
 import { Card, CardContent } from '@/components/base-ui/card';
-import { motion, type Variants } from 'motion/react';
+import { cn } from '@/lib/utils';
+import SectionIntro, { TitleAccent } from '@/components/ui/section-intro';
 
 import {
   HiSignal,
@@ -12,235 +11,219 @@ import {
   HiExclamationTriangle,
 } from 'react-icons/hi2';
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 32, filter: 'blur(6px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { type: 'spring', stiffness: 200, damping: 26 } },
-};
-
-const stagger: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.14, delayChildren: 0.1 } },
-};
+/** Shared shell for the raised panel inside each card. */
+const panelClass =
+  'flex min-h-panel flex-col justify-between gap-6 rounded-panel bg-background p-5 shadow-panel';
 
 export default function Features4() {
   return (
-    <motion.section
-      className="flex w-full flex-col items-center justify-center px-6 py-16 bg-[#F5F1E8]"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={stagger}
+    <section
+      id="features"
+      className="flex w-full scroll-mt-header flex-col items-center justify-center px-7 pt-section pb-16 sm:px-12 lg:px-gutter"
     >
-      <motion.h1 variants={fadeUp} className="text-foreground text-center text-4xl font-semibold tracking-tight md:text-5xl">
-        Diagnose faster, act smarter
-      </motion.h1>
+      <SectionIntro
+        title={
+          <>
+            Diagnostic depth that <TitleAccent>actually matters</TitleAccent>
+          </>
+        }
+        lede="Five modules that together do what no carbon calculator has: find the gap between what you consume and what you pay for."
+      />
 
-      <motion.p variants={fadeUp} className="text-muted-foreground mt-4 max-w-2xl text-center">
-        Get clarity on where energy leaks, uncover the closure gap, and take action
-        with a costed intervention plan — all from your utility bills.
-      </motion.p>
+      <div className="mt-16 grid w-full max-w-6xl items-stretch gap-6 md:grid-cols-3">
+        {/* --- F3 Energy balance closure --------------------------------- */}
+        <Card className="flex h-full flex-col rounded-card bg-card p-0 shadow-hairline">
+          <CardContent className="flex h-full flex-col gap-8 p-4">
+            <div className="px-2 pt-4 text-center">
+              <h3 className="text-2xl font-semibold text-foreground">
+                Energy Balance Closure
+              </h3>
+              <p className="mt-2 text-md/6 text-pretty text-muted-foreground">
+                We compute what your equipment should draw, then reconcile it
+                against the meter. The gap is a leak — found without a sensor.
+              </p>
+            </div>
 
-      <motion.div variants={stagger} className="mt-12 grid w-full max-w-7xl items-stretch gap-6 md:grid-cols-3">
-
-        {/* Card 1 — Energy Balance Stream */}
-        <motion.div variants={fadeUp}>
-          <Card className="bg-muted/40 flex h-full flex-col rounded-[40px] p-0">
-            <CardContent className="flex h-full flex-col gap-8 p-4">
-              <div className="text-center">
-                <h3 className="text-foreground text-2xl font-semibold">
-                  Energy balance stream
-                </h3>
-                <p className="text-muted-foreground text-md/6">
-                  Track energy attribution vs. billing in real time, helping
-                  you quantify the closure gap without a single sensor.
-                </p>
+            <div className={panelClass}>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <HiSignal className="h-4 w-4 text-primary" />
+                  Equipment draw vs meter
+                </span>
+                <span className="text-xs text-primary">F3</span>
               </div>
 
-              <div className="bg-background dark:bg-background/60 flex min-h-[350px] flex-col justify-between rounded-4xl p-4 shadow-[0px_3px_8px_-1px_rgba(0,0,0,0.03),0px_1px_2px_-1px_rgba(0,0,0,0.04),0px_2px_4px_0px_rgba(0,0,0,0.04)] dark:shadow-[0px_3px_8px_-1px_rgba(0,0,0,0.06),0px_1px_2px_-1px_rgba(0,0,0,0.04),0px_2px_4px_0px_rgba(0,0,0,0.04),inset_0px_2px_0px_0px_rgba(255,255,255,0.05)]">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground flex items-center gap-1 text-sm">
-                    <HiSignal className="text-primary h-4 w-4" />
-                    Live attribution
-                  </span>
-                  <span className="text-primary text-xs">● live</span>
+              <div className="flex items-end justify-between">
+                <div className="text-4xl font-semibold tabular-nums text-foreground">
+                  888,000
                 </div>
+                <div className="text-sm text-destructive">17.6% gap</div>
+              </div>
 
-                <div className="flex items-end justify-between">
-                  <div className="text-foreground text-4xl font-semibold">
+              <div className="flex h-24 items-end gap-2">
+                {[
+                  { label: 'Melting furnace', kwh: 475_200 },
+                  { label: 'Holding furnace', kwh: 108_000 },
+                  { label: 'Compressor', kwh: 81_744 },
+                  { label: 'Auxiliary', kwh: 15_000 },
+                  { label: 'Unaccounted', kwh: 156_192 },
+                ].map((bar) => (
+                  <div
+                    key={bar.label}
+                    title={`${bar.label}: ${bar.kwh.toLocaleString()} kWh`}
+                    className={cn(
+                      'min-h-[3px] w-full rounded-md',
+                      bar.label === 'Unaccounted'
+                        ? 'bg-destructive/70'
+                        : 'bg-primary',
+                    )}
+                    style={{ height: `${(bar.kwh / 475_200) * 100}%` }}
+                  />
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="rounded-lg bg-muted p-3">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <HiClock className="h-3 w-3" />
+                    Attributed
+                  </div>
+                  <div className="mt-1 text-lg font-medium tabular-nums text-foreground">
+                    731,808
+                  </div>
+                </div>
+                <div className="rounded-lg bg-muted p-3">
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <HiExclamationTriangle className="h-3 w-3" />
+                    Unaccounted
+                  </div>
+                  <div className="mt-1 text-lg font-medium tabular-nums text-destructive">
                     156,192
                   </div>
-                  <div className="text-primary text-sm">kWh gap</div>
-                </div>
-
-                <div className="flex h-24 items-end gap-2">
-                  {[40, 60, 35, 80, 55, 90, 70].map((h, i) => (
-                    <motion.div
-                      key={i}
-                      className="bg-primary/80 w-full rounded-md"
-                      initial={{ height: 0 }}
-                      whileInView={{ height: `${h}%` }}
-                      transition={{ type: "spring", stiffness: 100, damping: 15, delay: i * 0.1 }}
-                      viewport={{ once: true }}
-                    />
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="bg-muted rounded-lg p-3">
-                    <div className="text-muted-foreground flex items-center gap-1 text-xs">
-                      <HiClock className="h-3 w-3" />
-                      Closure gap
-                    </div>
-                    <div className="text-foreground text-lg font-medium">
-                      17.6%
-                    </div>
-                  </div>
-                  <div className="bg-muted rounded-lg p-3">
-                    <div className="text-muted-foreground flex items-center gap-1 text-xs">
-                      <HiExclamationTriangle className="h-3 w-3" />
-                      Sensors used
-                    </div>
-                    <div className="text-destructive text-lg font-medium">
-                      Zero
-                    </div>
-                  </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* Card 2 — Plant sectors */}
-        <motion.div variants={fadeUp}>
-          <Card className="bg-muted/40 flex h-full flex-col rounded-4xl p-0">
-            <CardContent className="flex h-full flex-col gap-8 p-4">
-              <div className="text-center">
-                <h3 className="text-foreground text-2xl font-semibold">
-                  Plant sectors
-                </h3>
-                <p className="text-muted-foreground text-md/6">
-                  Understand how different industrial clusters compare on SEC
-                  benchmarks and identify high-impact plant types quickly.
-                </p>
+        {/* --- F4 Benchmark gap ------------------------------------------ */}
+        <Card className="flex h-full flex-col rounded-card bg-card p-0 shadow-hairline">
+          <CardContent className="flex h-full flex-col gap-8 p-4">
+            <div className="px-2 pt-4 text-center">
+              <h3 className="text-2xl font-semibold text-foreground">
+                SEC Benchmark Gap
+              </h3>
+              <p className="mt-2 text-md/6 text-pretty text-muted-foreground">
+                Specific Energy Consumption per tonne of good castings, set
+                against BEE cluster data for your sector.
+              </p>
+            </div>
+
+            <div className={panelClass}>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <HiUsers className="h-4 w-4 text-primary" />
+                  SEC vs sector norm
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  kWh / tonne
+                </span>
               </div>
 
-              <div className="bg-background dark:bg-background/60 flex min-h-[350px] flex-col justify-between rounded-4xl p-4 shadow-[0px_3px_8px_-1px_rgba(0,0,0,0.03),0px_1px_2px_-1px_rgba(0,0,0,0.04),0px_2px_4px_0px_rgba(0,0,0,0.04)] dark:shadow-[0px_3px_8px_-1px_rgba(0,0,0,0.06),0px_1px_2px_-1px_rgba(0,0,0,0.04),0px_2px_4px_0px_rgba(0,0,0,0.04),inset_0px_2px_0px_0px_rgba(255,255,255,0.05)]">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground flex items-center gap-1 text-sm">
-                    <HiUsers className="text-primary h-4 w-4" />
-                    Active sectors
+              <div className="flex items-center justify-center">
+                <div className="relative flex h-28 w-28 items-center justify-center rounded-full border-8 border-primary/20">
+                  <div className="absolute h-full w-full rotate-45 rounded-full border-8 border-primary border-t-transparent" />
+                  <span className="text-xl font-semibold tabular-nums text-foreground">
+                    28.7%
                   </span>
-                  <span className="text-muted-foreground text-xs">4 clusters</span>
                 </div>
+              </div>
 
-                <div className="flex flex-col items-center justify-center gap-2">
-                  <div className="border-primary/20 relative flex h-28 w-28 items-center justify-center rounded-full border-8">
-                    <motion.div 
-                      className="border-primary absolute h-full w-full rotate-45 rounded-full border-8 border-t-transparent border-l-transparent"
-                      initial={{ rotate: 45, opacity: 0 }}
-                      whileInView={{ rotate: 225, opacity: 1 }}
-                      transition={{ duration: 1.5, type: "spring" }}
-                      viewport={{ once: true }}
-                    />
-                    <span className="text-foreground text-xl font-semibold">
-                      82%
+              <div className="space-y-3">
+                {[
+                  { name: 'Your SEC', value: '1,480' },
+                  { name: 'Sector norm', value: '1,150' },
+                  { name: 'Best-in-class', value: '550' },
+                ].map((item, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between text-sm"
+                  >
+                    <span className="text-muted-foreground">{item.name}</span>
+                    <span className="font-medium tabular-nums text-foreground">
+                      {item.value}
                     </span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Efficiency Index</span>
-                </div>
+                ))}
+              </div>
 
-                <div className="space-y-3">
-                  {[
-                    { name: 'Foundry (Rajkot)', value: 48 },
-                    { name: 'Ceramics (Morbi)', value: 32 },
-                    { name: 'Textile (Surat)', value: 47 },
-                  ].map((item, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span className="text-muted-foreground">{item.name}</span>
-                      <span className="text-foreground font-medium">
-                        {item.value}%
-                      </span>
+              <div className="flex gap-2">
+                <div className="h-2 flex-1 rounded-full bg-primary" />
+                <div className="h-2 flex-1 rounded-full bg-primary/60" />
+                <div className="h-2 flex-1 rounded-full bg-primary/30" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* --- F5 Leak taxonomy ------------------------------------------ */}
+        <Card className="flex h-full flex-col rounded-card bg-card p-0 shadow-hairline">
+          <CardContent className="flex h-full flex-col gap-8 p-4">
+            <div className="px-2 pt-4 text-center">
+              <h3 className="text-2xl font-semibold text-foreground">
+                Leak Taxonomy
+              </h3>
+              <p className="mt-2 text-md/6 text-pretty text-muted-foreground">
+                Every loss is classified, scored and ranked, so you know which
+                gap is worth closing first.
+              </p>
+            </div>
+
+            <div className={panelClass}>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <HiChartBar className="h-4 w-4 text-primary" />
+                  Leak classes
+                </span>
+                <span className="rounded-3xl border border-primary/20 bg-primary/5 px-2 py-0.5 text-xs text-primary">
+                  F5
+                </span>
+              </div>
+
+              <div className="text-5xl font-semibold text-foreground">L4</div>
+
+              <div className="space-y-4">
+                {[
+                  { label: 'L2 Efficiency', value: 28.7 },
+                  { label: 'L4 Closure', value: 17.6 },
+                  { label: 'L3 Circularity', value: 11.2 },
+                ].map((item, i) => (
+                  <div key={i} className="space-y-1">
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>{item.label}</span>
+                      <span>{item.value}%</span>
                     </div>
-                  ))}
-                </div>
-
-                <div className="flex gap-2">
-                  <div className="bg-primary h-2 flex-1 rounded-full" />
-                  <div className="bg-primary/60 h-2 flex-1 rounded-full" />
-                  <div className="bg-primary/30 h-2 flex-1 rounded-full" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Card 3 — Audit momentum */}
-        <motion.div variants={fadeUp}>
-          <Card className="bg-muted/40 flex h-full flex-col rounded-4xl p-0">
-            <CardContent className="flex h-full flex-col gap-8 p-4">
-              <div className="text-center">
-                <h3 className="text-foreground text-2xl font-semibold">
-                  Audit momentum
-                </h3>
-                <p className="text-muted-foreground text-md/6">
-                  Monitor savings across key diagnostic modules with a unified
-                  audit score, revealing efficiency trends at a glance.
-                </p>
-              </div>
-
-              <div className="bg-background dark:bg-background/60 flex min-h-[350px] flex-col justify-between rounded-4xl p-4 shadow-[0px_3px_8px_-1px_rgba(0,0,0,0.03),0px_1px_2px_-1px_rgba(0,0,0,0.04),0px_2px_4px_0px_rgba(0,0,0,0.04)] dark:shadow-[0px_3px_8px_-1px_rgba(0,0,0,0.06),0px_1px_2px_-1px_rgba(0,0,0,0.04),0px_2px_4px_0px_rgba(0,0,0,0.04),inset_0px_2px_0px_0px_rgba(255,255,255,0.05)]">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground flex items-center gap-1 text-sm">
-                    <HiChartBar className="text-primary h-4 w-4" />
-                    Audit score
-                  </span>
-                  <span className="text-primary border-primary/20 bg-primary/5 rounded-3xl border px-2 text-xs">
-                    +12.5%
-                  </span>
-                </div>
-
-                <div className="text-foreground text-5xl font-semibold">83</div>
-
-                <div className="space-y-4">
-                  {[
-                    { label: 'Closure gap found', value: 82 },
-                    { label: 'SEC benchmarked', value: 68 },
-                    { label: 'Circularity scored', value: 74 },
-                  ].map((item, i) => (
-                    <div key={i} className="space-y-1">
-                      <div className="text-muted-foreground flex justify-between text-xs">
-                        <span>{item.label}</span>
-                        <span>{item.value}%</span>
-                      </div>
-                      <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
-                        <motion.div
-                          className="bg-primary h-2 rounded-full"
-                          initial={{ width: 0 }}
-                          whileInView={{ width: `${item.value}%` }}
-                          transition={{ duration: 1.2, delay: i * 0.2, type: "spring" }}
-                          viewport={{ once: true }}
-                        />
-                      </div>
+                    <div className="h-2 w-full rounded-full bg-muted">
+                      <div
+                        className="h-2 rounded-full bg-primary"
+                        style={{ width: `${item.value}%` }}
+                      />
                     </div>
-                  ))}
-                </div>
-
-                <div className="bg-muted flex justify-between rounded-lg p-3 text-sm">
-                  <span className="text-muted-foreground flex items-center gap-1">
-                    <HiArrowTrendingUp className="h-4 w-4" />
-                    Savings trend
-                  </span>
-                  <span className="text-primary font-medium">Accelerating</span>
-                </div>
+                  </div>
+                ))}
               </div>
-            </CardContent>
-          </Card>
-        </motion.div>
 
-      </motion.div>
-    </motion.section>
+              <div className="flex justify-between rounded-lg bg-muted p-3 text-sm">
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <HiArrowTrendingUp className="h-4 w-4" />
+                  Differentiator
+                </span>
+                <span className="font-medium text-primary">Zero sensors</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </section>
   );
 }

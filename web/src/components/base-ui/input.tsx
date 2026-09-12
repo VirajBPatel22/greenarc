@@ -1,16 +1,22 @@
-import { type InputHTMLAttributes, forwardRef } from 'react';
+import type { ComponentProps } from 'react';
+
 import { cn } from '@/lib/utils';
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, ...props }, ref) => (
+export function Input({ className, ...props }: ComponentProps<'input'>) {
+  return (
     <input
-      ref={ref}
+      data-slot="input"
       className={cn(
-        'flex h-10 w-full rounded-sm border border-border bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-primary',
+        'min-h-11 w-full min-w-0 rounded-control border border-edge-soft bg-transparent px-4 text-sm text-ink',
+        'placeholder:text-muted-foreground',
+        'transition-[border-color,box-shadow] duration-control ease-out',
+        'focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand focus-visible:outline-none',
+        'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
     />
-  ),
-);
-Input.displayName = 'Input';
+  );
+}
+
+export default Input;
