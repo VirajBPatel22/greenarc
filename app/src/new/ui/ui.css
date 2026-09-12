@@ -1,0 +1,971 @@
+/* Hallmark · component inventory for GreenArc
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * contrast: pass
+ *
+ * Plain CSS against the --ga-* tokens rather than Tailwind, for two reasons:
+ * the token system IS custom properties, so a stylesheet consumes it directly;
+ * and /new must stay portable to root without dragging the old Tailwind config
+ * with it.
+ *
+ * Every `:hover` / `:focus-visible` / `:active` rule is paired with an
+ * `.is-hover` / `.is-focus` / `.is-active` class so the 8-state demo page can
+ * render all of them at once. The forcing classes are demo-only; nothing in
+ * the product sets them.
+ *
+ * BUTTON — geometry and paint are the kit's, from Figma component set
+ * 4189:92759 via tools/extract_specs.py:
+ *
+ *   size   h   pad      gap  radius  text
+ *   sm     32  0/10     6    6       13/18   ← ours; the kit has no dense size
+ *   md     36  10/16    12   8       14/20   ← the kit's "Small"
+ *   lg     44  12/16    12   12      14/20   ← the kit's "Medium"
+ *
+ *   variant     default fill                         hover fill
+ *   primary     grad 180° #2B6BE2 → #5589E8          grad #80A6EE → #5589E8
+ *   secondary   grad 180° #565657 → #2C2C2D          grad #808081 → #565657
+ *   stroke      none, gradient border #80A6EE→#2B6BE2  solid #2B6BE2
+ *   ghost       none                                  #F4F7FF, ink → accent
+ *   disabled    #ECEFF3, ink #818898                   (all variants)
+ *
+ * The kit ships only default / hover / disabled. focus-visible, active,
+ * loading, error and success are ours, derived from the same palette — a
+ * control with five missing states is not shippable in a product.
+ */
+
+/* ------------------------------------------------------------------ button */
+
+.ga-btn {
+  --h: var(--ga-control-height);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ga-space-3);
+  height: var(--h);
+  padding-inline: var(--ga-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--ga-radius-control);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+  font-weight: var(--ga-weight-medium);
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--ga-dur-1) var(--ga-ease-out),
+    color var(--ga-dur-1) var(--ga-ease-out),
+    transform var(--ga-dur-1) var(--ga-ease-out),
+    box-shadow var(--ga-dur-1) var(--ga-ease-out);
+}
+
+/* Sizes */
+.ga-btn--sm { --h: 2rem;    padding-inline: var(--ga-space-3); gap: var(--ga-space-2);
+              border-radius: var(--ga-radius-chip); font-size: var(--ga-text-base); }
+.ga-btn--md { --h: 2.25rem; }
+.ga-btn--lg { --h: 2.75rem; border-radius: var(--ga-radius-card); }
+
+/* The focus ring never animates and never moves the button. */
+.ga-btn:focus-visible,
+.ga-btn.is-focus {
+  outline: 2px solid var(--ga-focus);
+  outline-offset: 2px;
+  transition-property: background-color, color, transform;
+}
+
+/* A 1px nudge, not a bounce. */
+.ga-btn:active:not(:disabled),
+.ga-btn.is-active { transform: translateY(1px); }
+
+.ga-btn:disabled,
+.ga-btn[aria-disabled="true"] {
+  background: var(--ga-surface-disabled);
+  background-image: none;
+  border-color: transparent;
+  color: var(--ga-ink-disabled);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Primary — the kit's gradient fill inside a gradient border. The padding box
+ * has to be painted opaque or the border gradient shows through the middle. */
+.ga-btn--primary {
+  background-image:
+    linear-gradient(180deg, var(--ga-blue-500) 0%, var(--ga-blue-400) 100%),
+    linear-gradient(180deg, var(--ga-blue-400) 0%, var(--ga-blue-500) 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: var(--ga-ink-on-accent);
+}
+.ga-btn--primary:hover:not(:disabled),
+.ga-btn--primary.is-hover {
+  background-image:
+    linear-gradient(180deg, var(--ga-blue-300) 0%, var(--ga-blue-400) 100%),
+    linear-gradient(180deg, var(--ga-blue-200) 0%, var(--ga-blue-700) 100%);
+}
+
+/* Secondary — the kit's graphite gradient. */
+.ga-btn--secondary {
+  background-image:
+    linear-gradient(180deg, var(--ga-grey-600) 0%, var(--ga-grey-800) 100%),
+    linear-gradient(180deg, var(--ga-grey-400) 0%, var(--ga-grey-900) 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: var(--ga-ink-on-accent);
+}
+.ga-btn--secondary:hover:not(:disabled),
+.ga-btn--secondary.is-hover {
+  background-image:
+    linear-gradient(180deg, var(--ga-grey-500) 0%, var(--ga-grey-700) 100%),
+    linear-gradient(180deg, var(--ga-grey-400) 0%, var(--ga-grey-900) 100%);
+}
+
+/* Stroke — gradient border over the surface, accent ink. Hover fills solid. */
+.ga-btn--stroke {
+  background-image:
+    linear-gradient(var(--ga-surface), var(--ga-surface)),
+    linear-gradient(180deg, var(--ga-blue-300) 0%, var(--ga-blue-500) 100%);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  color: var(--ga-accent);
+}
+.ga-btn--stroke:hover:not(:disabled),
+.ga-btn--stroke.is-hover {
+  background-image: none;
+  background-color: var(--ga-accent);
+  color: var(--ga-ink-on-accent);
+}
+
+/* Ghost — nothing until touched. */
+.ga-btn--ghost { background: transparent; color: var(--ga-ink); }
+.ga-btn--ghost:hover:not(:disabled),
+.ga-btn--ghost.is-hover { background: var(--ga-surface-tint); color: var(--ga-accent); }
+
+/* Danger — ours. A data product needs a destructive action and the kit has none. */
+.ga-btn--danger { background: var(--ga-danger); color: var(--ga-ink-on-accent); }
+.ga-btn--danger:hover:not(:disabled),
+.ga-btn--danger.is-hover { background: var(--ga-danger-ink); }
+.ga-btn--danger:focus-visible,
+.ga-btn--danger.is-focus { outline-color: var(--ga-danger); }
+
+/* Loading — the label stays in place so the button does not resize, and the
+ * control is genuinely inert. A spinner that lets you click twice is a bug. */
+.ga-btn[data-state="loading"] { cursor: progress; pointer-events: none; }
+.ga-btn[data-state="loading"] .ga-btn__label { opacity: 0.55; }
+
+/* Error and success are transient result states, not variants: the button
+ * keeps its shape and swaps its skin for a moment. */
+.ga-btn[data-state="error"] {
+  background: var(--ga-danger-tint);
+  background-image: none;
+  border-color: var(--ga-danger);
+  color: var(--ga-danger-ink);
+}
+.ga-btn[data-state="success"] {
+  background: var(--ga-success-tint);
+  background-image: none;
+  border-color: var(--ga-success);
+  color: var(--ga-success-ink);
+}
+
+.ga-btn__label { display: inline-flex; align-items: center; gap: inherit; }
+
+/* ----------------------------------------------------------------- spinner */
+
+.ga-spin {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--ga-radius-pill);
+  animation: ga-spin var(--ga-dur-3) linear infinite;
+}
+@keyframes ga-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Spinning is the information here, so it survives — just slower. */
+  .ga-spin { animation-duration: 900ms; }
+}
+
+/* -------------------------------------------------------------------- tier
+ * Provenance. Sits beside the number it qualifies, never in a footnote.
+ * T4 is an unfilled dashed slot: the absence of a meter is information.
+ */
+
+.ga-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  padding: 0 var(--ga-space-1);
+  border: 1px solid currentColor;
+  border-radius: var(--ga-radius-chip);
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-xs);
+  font-weight: var(--ga-weight-medium);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.ga-tier--t1 { color: var(--ga-tier-1); }
+.ga-tier--t2 { color: var(--ga-tier-2); }
+.ga-tier--t3 { color: var(--ga-tier-3); }
+.ga-tier--t4 { color: var(--ga-tier-4); border-style: dashed; }
+
+/* -------------------------------------------------------------------- pill */
+
+.ga-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  height: 1.5rem;
+  padding-inline: var(--ga-space-2);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-chip);
+  background: var(--ga-surface);
+  font-size: var(--ga-text-base);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-2);
+  white-space: nowrap;
+}
+.ga-pill__dot {
+  width: 0.5rem; height: 0.5rem; flex: none;
+  border-radius: var(--ga-radius-pill);
+  background: currentColor;
+}
+.ga-pill--ok       { background: var(--ga-success-tint); border-color: transparent; color: var(--ga-success-ink); }
+.ga-pill--warn     { background: var(--ga-warning-tint); border-color: transparent; color: var(--ga-warning-ink); }
+.ga-pill--bad      { background: var(--ga-danger-tint);  border-color: transparent; color: var(--ga-danger-ink); }
+.ga-pill--info     { background: var(--ga-surface-tint);  border-color: transparent; color: var(--ga-accent); }
+.ga-pill--unmeasured {
+  background: transparent;
+  border-style: dashed;
+  color: var(--ga-ink-3);
+}
+
+/* --------------------------------------------------------------- severity */
+
+.ga-sev { display: inline-flex; align-items: center; gap: var(--ga-space-2); font-size: var(--ga-text-base); color: var(--ga-ink-2); }
+.ga-sev__mark { width: 0.625rem; height: 0.625rem; flex: none; border-radius: 2px; }
+.ga-sev--none     .ga-sev__mark { background: var(--ga-sev-none); }
+.ga-sev--low      .ga-sev__mark { background: var(--ga-sev-low); }
+.ga-sev--moderate .ga-sev__mark { background: var(--ga-sev-moderate); }
+.ga-sev--high     .ga-sev__mark { background: var(--ga-sev-high); }
+.ga-sev--critical .ga-sev__mark { background: var(--ga-sev-critical); }
+
+/* ------------------------------------------------------------------- field */
+
+.ga-field { display: grid; gap: var(--ga-space-2); }
+.ga-field__label {
+  font-size: var(--ga-text-base);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink);
+}
+.ga-field__req { color: var(--ga-danger); margin-inline-start: 2px; }
+
+.ga-input {
+  height: var(--ga-control-height);
+  width: 100%;
+  padding-inline: var(--ga-space-3);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-control);
+  background: var(--ga-field);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+  color: var(--ga-ink);
+  transition: border-color var(--ga-dur-1) var(--ga-ease-out),
+              box-shadow var(--ga-dur-1) var(--ga-ease-out);
+}
+.ga-input::placeholder { color: var(--ga-ink-3); }
+.ga-input:hover:not(:disabled), .ga-input.is-hover { border-color: var(--ga-border-strong); }
+/* The kit's focus treatment: a 1px ring plus a soft 3px glow, border removed
+ * so the ring is the only edge. Shadow is not transitioned — the ring must
+ * appear instantly. */
+.ga-input:focus-visible, .ga-input.is-focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: var(--ga-ring-focus);
+  transition-property: border-color;
+}
+.ga-input.is-active { border-color: var(--ga-accent); }
+.ga-input:disabled {
+  background: var(--ga-page);   /* the kit drops to #F6F8FA when disabled */
+  color: var(--ga-ink-disabled);
+  cursor: not-allowed;
+}
+.ga-field[data-state="loading"] .ga-input { color: transparent; }
+.ga-field[data-state="error"] .ga-input { border-color: var(--ga-danger-300); }
+.ga-field[data-state="error"] .ga-input:focus-visible,
+.ga-field[data-state="error"] .ga-input.is-focus {
+  border-color: transparent;
+  box-shadow: var(--ga-ring-error);
+}
+.ga-field[data-state="success"] .ga-input { border-color: var(--ga-success); }
+
+.ga-field__note { font-size: var(--ga-text-base); color: var(--ga-ink-3); }
+.ga-field[data-state="error"]   .ga-field__note { color: var(--ga-danger-ink); }
+.ga-field[data-state="success"] .ga-field__note { color: var(--ga-success-ink); }
+
+/* --------------------------------------------------------------------- kbd */
+
+.ga-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: var(--ga-space-1);
+  border: 1px solid var(--ga-border);
+  border-radius: 4px;
+  background: var(--ga-grey-25);
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-xs);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-3);
+}
+
+/* ---------------------------------------------------------------- skeleton
+ * Mirrors the real layout it replaces. Never a bare spinner, never a blank
+ * flash. The shimmer is opacity only, and reduced motion holds it still.
+ */
+
+.ga-skel {
+  background: var(--ga-grey-100);
+  border-radius: var(--ga-radius-chip);
+  animation: ga-pulse 1.4s var(--ga-ease-in-out) infinite;
+}
+@keyframes ga-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .ga-skel { animation: none; opacity: 0.85; }
+}
+
+/* --------------------------------------------------------- empty and error */
+
+.ga-state {
+  display: grid;
+  gap: var(--ga-space-3);
+  justify-items: center;
+  text-align: center;
+  padding: var(--ga-space-10) var(--ga-space-6);
+  border: 1px dashed var(--ga-border);
+  border-radius: var(--ga-radius-card);
+}
+.ga-state__icon {
+  display: grid; place-items: center;
+  width: 2.5rem; height: 2.5rem;
+  border-radius: var(--ga-radius-control);
+  background: var(--ga-surface-sunk);
+  color: var(--ga-ink-3);
+}
+.ga-state--error .ga-state__icon { background: var(--ga-danger-tint); color: var(--ga-danger); }
+.ga-state__title {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-lg);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-tight);
+  color: var(--ga-ink);
+}
+.ga-state__body {
+  margin: 0;
+  max-width: 34rem;
+  font-size: var(--ga-text-md);
+  line-height: var(--ga-leading-body);
+  color: var(--ga-ink-2);
+}
+
+/* ---------------------------------------------------------------------------
+ * Demo-page chrome. Only the 8-state pages use these; no product screen does.
+ * Kept in this file so the components and the page that proves them travel
+ * together — delete both when the kit is settled.
+ */
+
+/* Gate 34: clip, never hidden — `hidden` on the root kills position:sticky in
+ * every descendant, which the rail depends on. */
+html:has(.ga-doc), body:has(.ga-doc) { overflow-x: clip; }
+
+.ga-doc {
+  min-height: 100vh;
+  background: var(--ga-page);
+  color: var(--ga-ink);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+  padding: var(--ga-space-10) var(--ga-space-6) var(--ga-space-16);
+  display: grid;
+  gap: var(--ga-space-10);
+  justify-items: stretch;
+}
+.ga-doc > * { width: 100%; max-width: 72rem; margin-inline: auto; }
+
+.ga-doc__head { display: grid; gap: var(--ga-space-2); }
+.ga-doc__eyebrow {
+  margin: 0;
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-sm);
+  letter-spacing: var(--ga-tracking-caps);
+  text-transform: uppercase;
+  color: var(--ga-ink-3);
+}
+.ga-doc__h1 {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-4xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  line-height: var(--ga-leading-tight);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ga-doc__lede {
+  margin: 0;
+  max-width: 46rem;
+  line-height: var(--ga-leading-body);
+  color: var(--ga-ink-2);
+}
+
+.ga-doc__section { display: grid; gap: var(--ga-space-4); }
+.ga-doc__section-head { display: grid; gap: var(--ga-space-1); }
+.ga-doc__h2 {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-tight);
+}
+.ga-doc__note { margin: 0; max-width: 52rem; font-size: var(--ga-text-base); line-height: var(--ga-leading-snug); color: var(--ga-ink-3); }
+.ga-doc__hint { font-size: var(--ga-text-base); color: var(--ga-ink-3); display: inline-flex; align-items: center; gap: var(--ga-space-1); }
+.ga-doc__hint code { font-family: var(--ga-font-mono); color: var(--ga-accent); }
+
+.ga-doc__row   { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-4); }
+.ga-doc__stack { display: grid; gap: var(--ga-space-4); }
+.ga-doc__grid  { display: grid; gap: var(--ga-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.ga-doc__pair  { display: grid; gap: var(--ga-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+
+/* The matrix is wide by nature, so it scrolls inside itself — the page never
+ * scrolls sideways. */
+.ga-doc__scroll { overflow-x: auto; padding-bottom: var(--ga-space-2); }
+.ga-doc__table { border-collapse: collapse; font-size: var(--ga-text-base); }
+.ga-doc__table th,
+.ga-doc__table td { padding: var(--ga-space-2) var(--ga-space-3); text-align: left; }
+.ga-doc__table thead th {
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-xs);
+  font-weight: var(--ga-weight-regular);
+  letter-spacing: var(--ga-tracking-caps);
+  text-transform: uppercase;
+  color: var(--ga-ink-3);
+  border-bottom: 1px solid var(--ga-border);
+}
+.ga-doc__table tbody th {
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-2);
+  white-space: nowrap;
+}
+.ga-doc__table tbody tr + tr th,
+.ga-doc__table tbody tr + tr td { border-top: 1px solid var(--ga-hairline); }
+
+.ga-doc__figure { display: inline-flex; align-items: baseline; gap: var(--ga-space-2); }
+.ga-doc__figure-value {
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-2xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  font-variant-numeric: tabular-nums;
+}
+.ga-doc__figure-unit { font-size: var(--ga-text-base); color: var(--ga-ink-3); }
+
+.ga-doc__skel-row { display: grid; gap: var(--ga-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.ga-doc__skel-card {
+  display: grid; gap: var(--ga-space-5);
+  padding: var(--ga-space-4);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-card);
+  background: var(--ga-surface);
+}
+
+/* ===========================================================================
+ * SHELL — rail · header · command menu
+ *
+ * Structure is the kit's (Figma component set `sidebar` on page 6041:51814,
+ * and `profile` in node 20165:34892). Scale is ours, from design/layout.ts.
+ * The kit ships size=small 66 / size=big 261 / size=mobile 261x844; ours is
+ * 48 / 256 because 66 is 12+42+12 around its 42px logo box and 40px rows,
+ * and our row is 32: 8+32+8.
+ */
+
+.ga-app { display: flex; min-height: 100vh; background: var(--ga-page); }
+html:has(.ga-app), body:has(.ga-app) { overflow-x: clip; }
+
+/* ------------------------------------------------------------------- rail */
+
+.ga-rail-slot { position: sticky; top: 0; height: 100vh; flex: none; }
+
+.ga-rail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: var(--ga-rail-width);
+  padding: var(--ga-space-2);
+  background: var(--ga-surface);
+  border-right: 1px solid var(--ga-hairline);
+  overflow: hidden;
+  transition: width var(--ga-dur-2) var(--ga-ease-out);
+}
+.ga-rail[data-collapsed="true"] { width: var(--ga-rail-collapsed); }
+
+.ga-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ga-space-2);
+  height: 2.5rem;
+  flex: none;
+  padding-inline: var(--ga-space-1);
+}
+.ga-rail__brand {
+  display: flex; align-items: center; gap: var(--ga-space-2);
+  min-width: 0; overflow: hidden;
+}
+.ga-rail__mark { width: 1.5rem; height: 1.5rem; flex: none; }
+.ga-rail__word {
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-lg);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  color: var(--ga-ink);
+  white-space: nowrap;
+}
+
+/* Only the region below the pinned head scrolls, so a scrollbar can never be
+ * drawn over the collapse toggle. The bar is hidden: a fixed list in a fixed
+ * column does not need a track, and page content keeps its own. */
+.ga-rail__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: var(--ga-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ga-space-2);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.ga-rail__scroll::-webkit-scrollbar { width: 0; height: 0; }
+
+.ga-rail__group { display: flex; flex-direction: column; }
+.ga-rail__heading {
+  display: flex; align-items: center;
+  height: 2rem; flex: none;
+  padding-inline: var(--ga-space-2);
+  font-size: var(--ga-text-sm);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-3);
+  white-space: nowrap;
+}
+.ga-rail__divider { display: flex; align-items: center; justify-content: center; height: 2rem; flex: none; }
+.ga-rail__divider span { width: 1rem; height: 1px; background: var(--ga-border); }
+
+.ga-rail__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ga-space-2);
+  height: var(--ga-row-height);
+  flex: none;
+  padding-inline: var(--ga-space-2);
+  border-radius: var(--ga-radius-chip);
+  font-size: var(--ga-text-md);
+  color: var(--ga-grey-700);
+  text-decoration: none;
+  overflow: hidden;
+  transition: background-color var(--ga-dur-1) var(--ga-ease-out),
+              color var(--ga-dur-1) var(--ga-ease-out);
+}
+.ga-rail[data-collapsed="true"] .ga-rail__row { justify-content: center; padding-inline: 0; }
+.ga-rail__row:hover { background: var(--ga-grey-50); color: var(--ga-ink); }
+.ga-rail__row:focus-visible {
+  outline: 2px solid var(--ga-focus);
+  outline-offset: -2px;
+  transition-property: background-color, color;
+}
+.ga-rail__row[aria-current="page"] {
+  background: var(--ga-surface-tint);
+  color: var(--ga-accent);
+  font-weight: var(--ga-weight-medium);
+}
+.ga-rail__rail {
+  position: absolute;
+  inset-block: var(--ga-space-1);
+  inset-inline-start: 0;
+  width: 2px;
+  border-start-end-radius: 2px;
+  border-end-end-radius: 2px;
+  background: var(--ga-accent);
+}
+.ga-rail__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ga-rail__soon {
+  margin-inline-start: auto;
+  font-family: var(--ga-font-mono);
+  font-size: var(--ga-text-xs);
+  color: var(--ga-ink-3);
+}
+
+/* The upgrade slot goes last, because it is the only element whose height
+ * changes between states — put anything below it and collapsing shoves that
+ * thing down the rail. */
+.ga-rail__foot { flex: none; padding-top: var(--ga-space-3); margin-top: auto; }
+.ga-rail__promo {
+  display: grid; gap: var(--ga-space-2);
+  padding: var(--ga-space-3);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-card);
+  background: var(--ga-grey-25);
+}
+.ga-rail__promo-title {
+  margin: 0;
+  display: flex; align-items: center; gap: var(--ga-space-2);
+  font-size: var(--ga-text-base);
+  font-weight: var(--ga-weight-semi);
+  color: var(--ga-ink);
+}
+.ga-rail__promo-body { margin: 0; font-size: var(--ga-text-sm); line-height: var(--ga-leading-snug); color: var(--ga-ink-2); }
+
+/* ----------------------------------------------------------------- header */
+
+.ga-main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+
+.ga-head {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: var(--ga-space-4);
+  min-height: 3.5rem;
+  padding: var(--ga-space-2) var(--ga-space-5);
+  background: color-mix(in oklab, var(--ga-page) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--ga-hairline);
+}
+.ga-head__title { display: grid; min-width: 0; }
+.ga-head__h1 {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-lg);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  line-height: 1.3;
+  color: var(--ga-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ga-head__sub {
+  margin: 0;
+  font-size: var(--ga-text-sm);
+  line-height: 1.35;
+  color: var(--ga-ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ga-head__actions { display: flex; align-items: center; gap: var(--ga-space-2); margin-inline-start: auto; }
+
+.ga-iconbtn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--ga-control-height); height: var(--ga-control-height); flex: none;
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-control);
+  background: var(--ga-surface);
+  color: var(--ga-grey-700);
+  cursor: pointer;
+  transition: background-color var(--ga-dur-1) var(--ga-ease-out), color var(--ga-dur-1) var(--ga-ease-out);
+}
+.ga-iconbtn:hover { background: var(--ga-grey-50); color: var(--ga-ink); }
+.ga-iconbtn:focus-visible { outline: 2px solid var(--ga-focus); outline-offset: 2px; transition-property: background-color, color; }
+.ga-iconbtn__dot {
+  position: absolute; inset-block-start: 0.4rem; inset-inline-end: 0.4rem;
+  width: 0.375rem; height: 0.375rem;
+  border-radius: var(--ga-radius-pill);
+  background: var(--ga-danger);
+  box-shadow: 0 0 0 2px var(--ga-page);
+}
+
+/* The ⌘K trigger reads as a field because it behaves like one. */
+.ga-omni {
+  display: flex; align-items: center; gap: var(--ga-space-2);
+  height: var(--ga-control-height);
+  width: 15rem; min-width: 2.25rem;
+  padding-inline: var(--ga-space-3);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-control);
+  background: var(--ga-field);
+  color: var(--ga-ink-3);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+  text-align: start;
+  cursor: text;
+  transition: border-color var(--ga-dur-1) var(--ga-ease-out);
+}
+.ga-omni:hover { border-color: var(--ga-border-strong); }
+.ga-omni:focus-visible { outline: none; border-color: transparent; box-shadow: var(--ga-ring-focus); }
+.ga-omni__text { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-omni__keys { display: inline-flex; gap: var(--ga-space-1); flex: none; }
+
+/* ----------------------------------------------------------- command menu */
+
+.ga-cmd__veil {
+  position: fixed; inset: 0; z-index: 60;
+  background: color-mix(in oklab, var(--ga-grey-900) 28%, transparent);
+  display: grid; place-items: start center;
+  padding: 12vh var(--ga-space-4) var(--ga-space-4);
+  animation: ga-fade var(--ga-dur-2) var(--ga-ease-out);
+}
+.ga-cmd {
+  width: min(34rem, 100%);
+  background: var(--ga-surface);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-surface);
+  box-shadow: var(--ga-shadow-pop);
+  overflow: hidden;
+  animation: ga-rise var(--ga-dur-2) var(--ga-ease-out);
+}
+@keyframes ga-fade { from { opacity: 0; } }
+@keyframes ga-rise { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ga-cmd__veil, .ga-cmd { animation: ga-fade var(--ga-dur-2) var(--ga-ease-out); }
+}
+
+.ga-cmd__field {
+  display: flex; align-items: center; gap: var(--ga-space-3);
+  padding: var(--ga-space-3) var(--ga-space-4);
+  border-bottom: 1px solid var(--ga-hairline);
+}
+.ga-cmd__input {
+  flex: 1 1 auto; min-width: 0;
+  border: 0; background: transparent; outline: none;
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-lg);
+  color: var(--ga-ink);
+}
+.ga-cmd__input::placeholder { color: var(--ga-ink-3); }
+
+.ga-cmd__list { max-height: 22rem; overflow-y: auto; padding: var(--ga-space-2); margin: 0; list-style: none; }
+.ga-cmd__group {
+  padding: var(--ga-space-2) var(--ga-space-2) var(--ga-space-1);
+  font-size: var(--ga-text-sm);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-3);
+}
+.ga-cmd__opt {
+  display: flex; align-items: center; gap: var(--ga-space-3);
+  width: 100%;
+  padding: var(--ga-space-2) var(--ga-space-2);
+  border: 0; border-radius: var(--ga-radius-chip);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  color: var(--ga-ink);
+  font-family: var(--ga-font-sans);
+  font-size: var(--ga-text-md);
+}
+.ga-cmd__opt[data-active="true"] { background: var(--ga-surface-tint); color: var(--ga-accent); }
+.ga-cmd__opt-hint {
+  margin-inline-start: auto;
+  font-size: var(--ga-text-sm);
+  color: var(--ga-ink-3);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 16rem;
+}
+.ga-cmd__none { padding: var(--ga-space-6) var(--ga-space-4); text-align: center; color: var(--ga-ink-2); font-size: var(--ga-text-md); }
+.ga-cmd__foot {
+  display: flex; gap: var(--ga-space-4); align-items: center;
+  padding: var(--ga-space-2) var(--ga-space-4);
+  border-top: 1px solid var(--ga-hairline);
+  background: var(--ga-grey-25);
+  font-size: var(--ga-text-sm);
+  color: var(--ga-ink-3);
+}
+.ga-cmd__foot span { display: inline-flex; align-items: center; gap: var(--ga-space-1); }
+
+/* --------------------------------------------------------------- content */
+
+.ga-content { flex: 1 1 auto; min-width: 0; padding: var(--ga-space-5); display: grid; gap: var(--ga-space-4); align-content: start; }
+
+/* ----------------------------------------------------------------- mobile */
+
+@media (max-width: 767px) {
+  .ga-rail-slot { display: none; }
+  .ga-head { padding-inline: var(--ga-space-4); }
+  .ga-omni { width: var(--ga-control-height); padding-inline: 0; justify-content: center; }
+  .ga-omni__text, .ga-omni__keys { display: none; }
+  /* Five controls beside the title leaves it ~40px and "Facility Overview"
+     truncates to "Facilit…". The facility switcher and the gear both have a
+     home in the sheet and in Settings, so they stand down here and the title
+     gets its room back. */
+  .ga-head__facility, .ga-head__gear { display: none; }
+  .ga-content { padding: var(--ga-space-4); }
+  /* The rail becomes a sheet. Same rows, same order, full width. */
+  .ga-sheet { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-columns: min(17rem, 84%) 1fr; }
+  .ga-sheet__veil { grid-column: 2; background: color-mix(in oklab, var(--ga-grey-900) 28%, transparent); border: 0; }
+  .ga-sheet .ga-rail { width: 100%; border-right: 1px solid var(--ga-border); animation: ga-slide var(--ga-dur-2) var(--ga-ease-out); }
+  @keyframes ga-slide { from { transform: translateX(-100%); } }
+}
+@media (min-width: 768px) { .ga-sheet, .ga-burger { display: none; } }
+
+/* ===========================================================================
+ * SURFACES — panel · KPI · figure · table · note
+ */
+
+.ga-panel {
+  display: grid;
+  gap: var(--ga-space-4);
+  align-content: start;
+  padding: var(--ga-space-4);
+  background: var(--ga-surface);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-card);
+  min-width: 0;
+}
+.ga-panel--flush { padding: 0; overflow: hidden; }
+
+.ga-panel__head { display: flex; align-items: flex-start; gap: var(--ga-space-3); }
+.ga-panel--flush .ga-panel__head { padding: var(--ga-space-4) var(--ga-space-4) 0; }
+.ga-panel__titles { display: grid; gap: 2px; min-width: 0; }
+.ga-panel__title {
+  margin: 0;
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-lg);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-tight);
+  line-height: 1.3;
+  color: var(--ga-ink);
+}
+.ga-panel__sub { margin: 0; font-size: var(--ga-text-base); line-height: 1.4; color: var(--ga-ink-3); }
+.ga-panel__aside { margin-inline-start: auto; flex: none; display: flex; align-items: center; gap: var(--ga-space-2); }
+
+/* ------------------------------------------------------------------- KPI */
+
+.ga-kpis {
+  display: grid;
+  gap: var(--ga-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.ga-kpi {
+  display: grid;
+  gap: var(--ga-space-3);
+  align-content: space-between;
+  padding: var(--ga-space-4);
+  background: var(--ga-surface);
+  border: 1px solid var(--ga-border);
+  border-radius: var(--ga-radius-card);
+  min-width: 0;
+}
+.ga-kpi__top { display: flex; align-items: center; gap: var(--ga-space-2); min-width: 0; }
+.ga-kpi__icon {
+  display: grid; place-items: center;
+  width: 1.75rem; height: 1.75rem; flex: none;
+  border-radius: var(--ga-radius-chip);
+  background: var(--ga-surface-tint);
+  color: var(--ga-accent);
+}
+.ga-kpi__label {
+  margin: 0; min-width: 0;
+  font-size: var(--ga-text-base);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ga-kpi__body { display: grid; gap: 2px; }
+.ga-kpi__sub { margin: 0; font-size: var(--ga-text-sm); line-height: 1.4; color: var(--ga-ink-3); }
+
+/* ---------------------------------------------------------------- figure
+ * A number, its unit and its provenance. The tier sits beside the figure
+ * because it qualifies the figure, not the heading above it.
+ */
+.ga-figure { display: flex; align-items: baseline; gap: var(--ga-space-2); min-width: 0; }
+.ga-figure__n {
+  font-family: var(--ga-font-display);
+  font-size: var(--ga-text-2xl);
+  font-weight: var(--ga-weight-semi);
+  letter-spacing: var(--ga-tracking-display);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ga-ink);
+}
+.ga-figure--lg .ga-figure__n { font-size: var(--ga-text-3xl); }
+.ga-figure--sm .ga-figure__n { font-size: var(--ga-text-lg); }
+.ga-figure__u { font-size: var(--ga-text-base); color: var(--ga-ink-3); white-space: nowrap; }
+.ga-figure__t { align-self: center; flex: none; }
+
+/* ------------------------------------------------------------------ table */
+
+.ga-tablewrap { overflow-x: auto; }
+.ga-table { width: 100%; border-collapse: collapse; font-size: var(--ga-text-base); }
+.ga-table th, .ga-table td {
+  padding: var(--ga-space-2) var(--ga-space-4);
+  text-align: left;
+  vertical-align: middle;
+}
+.ga-table thead th {
+  position: sticky; top: 0;
+  background: var(--ga-surface);
+  font-size: var(--ga-text-sm);
+  font-weight: var(--ga-weight-medium);
+  color: var(--ga-ink-3);
+  border-bottom: 1px solid var(--ga-border);
+  white-space: nowrap;
+}
+.ga-table tbody tr { border-bottom: 1px solid var(--ga-hairline); }
+.ga-table tbody tr:last-child { border-bottom: 0; }
+.ga-table tbody tr:hover { background: var(--ga-grey-25); }
+.ga-table__num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ga-table__strong { font-weight: var(--ga-weight-medium); color: var(--ga-ink); }
+
+/* ------------------------------------------------------------------- note
+ * Qualifications render verbatim. A tool that hides its limits is worth less
+ * than one that states them.
+ */
+.ga-note {
+  display: flex; gap: var(--ga-space-3);
+  padding: var(--ga-space-3);
+  border: 1px solid var(--ga-warning);
+  border-radius: var(--ga-radius-chip);
+  background: var(--ga-warning-tint);
+  font-size: var(--ga-text-base);
+  line-height: var(--ga-leading-snug);
+  color: var(--ga-warning-ink);
+}
+.ga-note__icon { flex: none; margin-top: 1px; }
+.ga-note ul { margin: 0; padding-inline-start: var(--ga-space-4); display: grid; gap: var(--ga-space-1); }
+
+/* ------------------------------------------------------------------ chart */
+
+.ga-chart { width: 100%; display: block; overflow: visible; }
+.ga-chart text { font-family: var(--ga-font-sans); fill: var(--ga-ink-3); font-size: 11px; }
+.ga-chart .ga-chart__val {
+  font-family: var(--ga-font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  fill: var(--ga-ink);
+}
+
+.ga-legend { display: grid; gap: var(--ga-space-2); }
+.ga-legend__row { display: flex; align-items: center; gap: var(--ga-space-2); font-size: var(--ga-text-base); }
+.ga-legend__key { width: 0.625rem; height: 0.625rem; flex: none; border-radius: 2px; }
+.ga-legend__name { color: var(--ga-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-legend__val { margin-inline-start: auto; flex: none; font-variant-numeric: tabular-nums; color: var(--ga-ink); font-weight: var(--ga-weight-medium); }
+
+/* Stacked bar: one row per asset, widths proportional, gap carries the
+ * accent so the residual reads as the finding it is. */
+.ga-bars { display: grid; gap: var(--ga-space-3); }
+.ga-bars__row { display: grid; gap: var(--ga-space-1); }
+.ga-bars__head { display: flex; align-items: baseline; gap: var(--ga-space-2); font-size: var(--ga-text-base); }
+.ga-bars__name { color: var(--ga-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ga-bars__val { margin-inline-start: auto; flex: none; font-variant-numeric: tabular-nums; color: var(--ga-ink); }
+.ga-bars__track { height: 0.5rem; border-radius: var(--ga-radius-pill); background: var(--ga-grey-100); overflow: hidden; }
+.ga-bars__fill { height: 100%; border-radius: var(--ga-radius-pill); }
+
+/* -------------------------------------------------------------- two-up */
+
+.ga-split {
+  display: grid;
+  gap: var(--ga-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+}
+.ga-split--wide { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+@media (max-width: 1023px) { .ga-split--wide { grid-template-columns: minmax(0, 1fr); } }

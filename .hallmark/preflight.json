@@ -1,0 +1,11 @@
+{
+  "date": "2026-09-12",
+  "framework": "React 19 + Vite 6 + TypeScript (app/package.json)",
+  "fonts": "Inter via Google Fonts (app/index.html); Space Grotesk + JetBrains Mono added for display and mono",
+  "palette": "licensed Figma kit, harvested by frequency from 3 screens, converted to OKLCH (app/src/new/tokens.css header)",
+  "motion": "none installed — motion-cut project",
+  "spacing": "4pt, shadcn-sourced (app/src/design/layout.ts)",
+  "collision": "app/src/tokens.css carries shadcn's bare H S% L% contract; 10 names collided, so the new system is prefixed --ga-",
+  "preserve": ["Inter for UI and body", "Phosphor icons", "Radix primitives", "src/data/assessment.json as the only source of figures"],
+  "introduce": ["OKLCH token system", "Space Grotesk display + JetBrains Mono", "8-state components", "58-gate slop test as the merge gate"]
+}

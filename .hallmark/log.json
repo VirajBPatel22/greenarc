@@ -1,0 +1,36 @@
+[
+  {
+    "date": "2026-09-12",
+    "scope": "screen",
+    "macrostructure": "n/a \u2014 screen assembled from the locked inventory, per reskin-docs/08 \u00a71",
+    "theme": "GreenArc locked (design.md)",
+    "enrichment": "none \u2014 engine data and hand-built SVG marks",
+    "brief": "Facility Overview: 4 KPIs, energy balance bars, footprint donut, SEC gauge, scheme panel, ranked findings table, warnings verbatim. All figures from assessment.json."
+  },
+  {
+    "date": "2026-09-12",
+    "scope": "shell",
+    "macrostructure": "n/a \u2014 app shell; nav/footer archetypes are page-scope",
+    "theme": "GreenArc locked (design.md)",
+    "enrichment": "none",
+    "brief": "AppShell: collapsible Rail (256/48), sticky Header, real Cmd-K command menu, mobile sheet. Every nav route resolves."
+  },
+  {
+    "date": "2026-09-12",
+    "scope": "component",
+    "macrostructure": "n/a \u2014 component scope, skipped per SKILL.md",
+    "theme": "GreenArc locked (design.md)",
+    "enrichment": "none",
+    "brief": "Component inventory: Button (5 variants x 3 sizes x 8 states), Tier, Pill, Sev, Field, Kbd, Skeleton, Empty, ErrorState + 8-state demo at /new/states"
+  },
+  {
+    "date": "2026-09-12",
+    "scope": "system",
+    "macrostructure": "n/a \u2014 app shell, not a page",
+    "theme": "custom (licensed-kit palette + Cobalt-family type voice)",
+    "theme_axes": "light / grotesk-sans / cool-261",
+    "vibe": "audit report, not monitoring console",
+    "enrichment": "none \u2014 typography and engine data only",
+    "brief": "GreenArc \u00b7 industrial emission assessment dashboard \u00b7 forged once per reskin-docs/08 \u00a71"
+  }
+]

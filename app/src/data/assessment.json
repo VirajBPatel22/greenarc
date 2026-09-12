@@ -1,0 +1,380 @@
+{
+  "_generated_by": "tools/make_fixture.py",
+  "_note": "Real engine output. Do not hand-edit.",
+  "facility": {
+    "id": "fac-001",
+    "name": "Illustrative casting unit",
+    "sector": "non_ferrous_casting",
+    "district": "Rajkot",
+    "contractDemandKva": 150.0,
+    "productOutput": {
+      "value": 600.0,
+      "unit": "t",
+      "tier": "T1"
+    },
+    "tariff": 7.5
+  },
+  "closure": {
+    "attributableKwh": 731808,
+    "billedKwh": 888000,
+    "gapKwh": 156192,
+    "rho": 0.1758918918918919,
+    "isMaterial": true,
+    "gapCostInr": 1171440,
+    "tier": "T3",
+    "perAsset": [
+      {
+        "nodeId": "u-melt",
+        "name": "Melting furnace",
+        "kwh": 528000,
+        "tier": "T2"
+      },
+      {
+        "nodeId": "u-hold",
+        "name": "Holding furnaces",
+        "kwh": 108000,
+        "tier": "T2"
+      },
+      {
+        "nodeId": "u-comp",
+        "name": "Air compressor",
+        "kwh": 80808,
+        "tier": "T2"
+      },
+      {
+        "nodeId": "u-aux",
+        "name": "Lighting and auxiliaries",
+        "kwh": 15000,
+        "tier": "T3"
+      }
+    ]
+  },
+  "sec": {
+    "value": 1480.0,
+    "unit": "kWh/t",
+    "benchmark": 1150.0,
+    "bestObserved": 980.0,
+    "gamma": 0.28695652173913044,
+    "exceedsBenchmark": true,
+    "recoverableKwh": 198000,
+    "citation": "Cluster energy-efficiency literature, 2026 compilation",
+    "tier": "T1"
+  },
+  "emissions": {
+    "baselineT": 7893.576,
+    "lines": [
+      {
+        "source": "Primary aluminium ingot",
+        "t": 7248.0,
+        "share": 0.918215014335708,
+        "quantity": 480.0,
+        "unit": "t",
+        "tier": "T1",
+        "citation": "International Aluminium Institute, 2022 global average"
+      },
+      {
+        "source": "Purchased electricity",
+        "t": 645.576,
+        "share": 0.08178498566429208,
+        "quantity": 888000.0,
+        "unit": "kWh",
+        "tier": "T1",
+        "citation": "Central Electricity Authority, CO2 Baseline Database for the Indian Power Sector, v21.0, November 2025"
+      }
+    ]
+  },
+  "losses": [
+    {
+      "id": "L1-aluminium_primary",
+      "class": "L1",
+      "title": "Primary aluminium ingot dominates the footprint",
+      "detail": "7,248 tCO2e per year, 92% of the facility total, from 480 t.",
+      "t": 7248.0,
+      "score": 0.615,
+      "tier": "T1",
+      "nodeId": null,
+      "components": {
+        "magnitude": 1.0,
+        "benchmark": 0.0,
+        "recoverability": 0.45,
+        "actionability": 0.25
+      },
+      "evidence": {
+        "share": 0.918215014335708,
+        "quantity": 480.0,
+        "unit": "t",
+        "factor_key": "aluminium_primary",
+        "citation": "International Aluminium Institute, 2022 global average"
+      }
+    },
+    {
+      "id": "L2-sec",
+      "class": "L2",
+      "title": "Specific energy consumption above sector benchmark",
+      "detail": "1,480 kWh/t against good practice of 1,150, a gap of 28.7%. Closing it would recover about 198,000 kWh per year.",
+      "t": 143.946,
+      "score": 0.4021301167397774,
+      "tier": "T1",
+      "nodeId": null,
+      "components": {
+        "magnitude": 0.004260233479554811,
+        "benchmark": 1.0,
+        "recoverability": 0.7,
+        "actionability": 0.6
+      },
+      "evidence": {
+        "sec": 1480.0,
+        "benchmark": 1150.0,
+        "gamma": 0.28695652173913044,
+        "recoverable_kwh": 198000.0,
+        "citation": "Cluster energy-efficiency literature, 2026 compilation"
+      }
+    },
+    {
+      "id": "L4-closure",
+      "class": "L4",
+      "title": "Unattributed electricity consumption",
+      "detail": "156,192 kWh per year, 17.6% of the bill, is not explained by any declared asset. Typically idle-running equipment, undeclared load, or machines operating well below rated efficiency.",
+      "t": 113.551584,
+      "score": 0.19,
+      "tier": "T3",
+      "nodeId": null,
+      "components": {
+        "magnitude": 0.0,
+        "benchmark": 0.0,
+        "recoverability": 0.5,
+        "actionability": 0.9
+      },
+      "evidence": {
+        "billed_kwh": 888000.0,
+        "attributable_kwh": 731808.0,
+        "gap_kwh": 156192.0,
+        "rho": 0.1758918918918919
+      }
+    }
+  ],
+  "macc": [
+    {
+      "key": "holding_insulation",
+      "label": "Holding-furnace insulation and schedule discipline",
+      "family": "equipment",
+      "nodeId": "u-hold",
+      "nodeName": "Holding furnaces",
+      "t": 23.554800000000004,
+      "mac": -8883.967464658312,
+      "cumulative": 23.554800000000004,
+      "energyKwh": 32400,
+      "capex": 180000,
+      "annualSaving": 243000,
+      "paybackMonths": 8.88888888888889,
+      "lifeYears": 8,
+      "paysForItself": true,
+      "relation": "standing-loss reduction: insulation upgrade plus elimination of idle holding",
+      "ceiling": "Standing losses cannot be removed entirely; refractory and access openings remain",
+      "constraints": [
+        "Requires a shutdown window for the insulation work",
+        "Schedule discipline must be sustained or the saving decays"
+      ],
+      "tier": "T2",
+      "evidence": {
+        "base_kwh": 108000.0,
+        "saving_fraction": 0.3,
+        "tariff": 7.5,
+        "capex_scaled_from": 180000,
+        "capacity_kw": 60.0
+      }
+    },
+    {
+      "key": "compressor_vsd",
+      "label": "Variable-speed drive on the compressor",
+      "family": "equipment",
+      "nodeId": "u-comp",
+      "nodeName": "Air compressor",
+      "t": 14.334369503999998,
+      "mac": -7756.728413754177,
+      "cumulative": 37.889169504,
+      "energyKwh": 19717,
+      "capex": 250000,
+      "annualSaving": 147879,
+      "paybackMonths": 20.286905532807175,
+      "lifeYears": 12,
+      "paysForItself": true,
+      "relation": "affinity laws, Equation (5), averaged over the part-load duty cycle",
+      "ceiling": "Saves only during throttled hours; a machine at constant full load gains nothing",
+      "constraints": [
+        "Requires part-load operation over a meaningful share of hours",
+        "Motor must be drive-rated or replaced",
+        "Harmonic mitigation may be required on a weak supply"
+      ],
+      "tier": "T2",
+      "evidence": {
+        "base_kwh": 80808.0,
+        "saving_fraction": 0.24399999999999994,
+        "tariff": 7.5,
+        "capex_scaled_from": 250000,
+        "capacity_kw": 37.0
+      }
+    },
+    {
+      "key": "air_leak_repair",
+      "label": "Compressed-air leak survey and repair",
+      "family": "equipment",
+      "nodeId": "u-comp",
+      "nodeName": "Air compressor",
+      "t": 12.924431520000002,
+      "mac": -7671.7835936077545,
+      "cumulative": 50.81360102400001,
+      "energyKwh": 17778,
+      "capex": 85000,
+      "annualSaving": 133333,
+      "paybackMonths": 7.65000765000765,
+      "lifeYears": 3,
+      "paysForItself": true,
+      "relation": "leakage survey: recoverable share is typical leakage less the good-practice norm",
+      "ceiling": "Leakage cannot be driven below about 5 percent in a working plant",
+      "constraints": [
+        "Requires an ultrasonic survey and a repair round",
+        "Recurs: leakage returns within 12 to 18 months without a standing programme"
+      ],
+      "tier": "T2",
+      "evidence": {
+        "base_kwh": 80808.0,
+        "saving_fraction": 0.22000000000000003,
+        "tariff": 7.5,
+        "capex_scaled_from": 85000,
+        "capacity_kw": 37.0
+      }
+    },
+    {
+      "key": "charge_preheat",
+      "label": "Flue-gas heat recovery to charge pre-heating",
+      "family": "equipment",
+      "nodeId": "u-melt",
+      "nodeName": "Melting furnace",
+      "t": 29.940768,
+      "mac": -6676.072725917449,
+      "cumulative": 80.754369024,
+      "energyKwh": 41184,
+      "capex": 620000,
+      "annualSaving": 290880,
+      "paybackMonths": 25.57755775577558,
+      "lifeYears": 12,
+      "paysForItself": true,
+      "relation": "sensible heat recovery, Q = m_dot cp dT epsilon, returned to the charge",
+      "ceiling": "Bounded by available flue temperature and by the moisture the charge will tolerate",
+      "constraints": [
+        "Requires flue temperature above 200 C",
+        "Charge handling must be reconfigured around the pre-heater",
+        "Not applicable where the charge is wet or oily"
+      ],
+      "tier": "T2",
+      "evidence": {
+        "base_kwh": 528000.0,
+        "saving_fraction": 0.078,
+        "tariff": 7.5,
+        "capex_scaled_from": 620000,
+        "capacity_kw": 300.0
+      }
+    },
+    {
+      "key": "secondary_aluminium",
+      "label": "Raise secondary aluminium charge share",
+      "family": "material",
+      "nodeId": "in-ingot",
+      "nodeName": "Primary aluminium ingot",
+      "t": 1312.2000000000005,
+      "mac": -1191.1592072787082,
+      "cumulative": 1392.9543690240005,
+      "energyKwh": 0,
+      "capex": 350000,
+      "annualSaving": 1620000,
+      "paybackMonths": 2.5925925925925917,
+      "lifeYears": 10,
+      "paysForItself": true,
+      "relation": "material substitution, Equation (6)",
+      "ceiling": "Up to about 60 percent secondary content for non-structural castings; above that alloy impurity limits bind",
+      "constraints": [
+        "Incoming scrap must be graded and analysed",
+        "Alloy specification must tolerate the resulting impurity profile",
+        "Not applicable to structural or pressure-rated castings"
+      ],
+      "tier": "T1",
+      "evidence": {
+        "switched_t": 90.00000000000003,
+        "current_secondary_share": 0.3846153846153846,
+        "target_share": 0.5,
+        "technical_ceiling": 0.6,
+        "ef_from": 15.1,
+        "ef_to": 0.52,
+        "price_delta_per_t": -18000,
+        "capex_note": "Charge preparation and a spectrometer for incoming quality control"
+      }
+    }
+  ],
+  "bundle": {
+    "keys": [
+      "holding_insulation",
+      "compressor_vsd",
+      "air_leak_repair",
+      "charge_preheat",
+      "secondary_aluminium"
+    ],
+    "qualifyingKeys": [
+      "holding_insulation",
+      "compressor_vsd",
+      "air_leak_repair",
+      "charge_preheat"
+    ],
+    "energySavedKwh": 111079,
+    "energySavingFraction": 0.12508886486486487,
+    "abatementT": 1392.9543690240005,
+    "emissionsSavingFraction": 0.17646683442637412,
+    "capex": 1485000,
+    "annualSaving": 2435092,
+    "paybackMonths": 7.317999143720179,
+    "netCapex": 371250,
+    "threshold": 0.1,
+    "clearsThreshold": true,
+    "tier": "T2",
+    "warnings": [
+      "2 measures act on the same unit (Variable-speed drive on the compressor, Compressed-air leak survey and repair); savings may not be fully additive",
+      "1 measure(s) carrying 94% of the abatement save no energy, so they do not count toward scheme eligibility"
+    ],
+    "eligible": [
+      {
+        "key": "adeetie",
+        "name": "Assistance in Deploying Energy Efficient Technologies in Industries and Establishments",
+        "authority": "Ministry of Power and Bureau of Energy Efficiency",
+        "support": 1113750,
+        "requires": [
+          "Udyam registration",
+          "Investment-grade energy audit and a project report a lender will accept",
+          "Demonstrated saving of at least 10 percent, sustained"
+        ],
+        "note": "Interest subvention of 5 percent for micro and small enterprises, 3 percent for medium. The audit-derived project report is reimbursed separately."
+      },
+      {
+        "key": "gujarat_aatmanirbhar",
+        "name": "Aatmanirbhar Gujarat Scheme for MSMEs: assistance for saving in consumption of energy and water",
+        "authority": "Industries and Mines Department, Government of Gujarat",
+        "support": 371250,
+        "requires": [
+          "Energy audit by an approved consultant",
+          "Reduction of at least 10 percent in consumption"
+        ],
+        "note": "Also reimburses 75 percent of the audit cost, capped at 50,000 rupees."
+      },
+      {
+        "key": "sidbi_4e",
+        "name": "SIDBI End-to-End Energy Efficiency",
+        "authority": "Small Industries Development Bank of India",
+        "support": 0,
+        "requires": [
+          "Bankable detailed project report"
+        ],
+        "note": "Debt rather than a grant: finance at a concessional rate, including the walk-through and detailed audit."
+      }
+    ],
+    "ineligible": []
+  }
+}
