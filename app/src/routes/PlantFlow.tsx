@@ -1,8 +1,8 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import {
   SlidersHorizontal, List, LayoutGrid, Plus, X, Pencil, Save, Trash2, ArrowLeft,
-  Search, Bell, Settings, MousePointer2, GitCommit, Undo, Scan
+  MousePointer2, GitCommit, Undo, Scan
 } from 'lucide-react';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
