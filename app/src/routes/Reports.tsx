@@ -155,8 +155,9 @@ export default function Reports() {
           </div>
         </div>
 
-        {reportView === "esg" && <EsgAuditPanel a={a} />}
-        {reportView === "trend" && selected && (
+        {reportView === "esg" ? <EsgAuditPanel a={a} /> : (
+        <>
+        {selected && (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Gauge title="Demand" subtitle="Attributable" value={formatMetric("demand", metricValue(selected.id, "demand", a))} unit={selected.plant?.kwhDisplay === "unmeasured" ? "" : "kWh"} max={a.closure.attributableKwh} raw={metricValue(selected.id, "demand", a)} color="#2B6BE2" icon={Waveform} />
             <Gauge title="Share" subtitle="Of attributable" value={formatMetric("share", metricValue(selected.id, "share", a))} unit="%" max={100} raw={metricValue(selected.id, "share", a)} color="#F5A623" icon={Lightning} />
@@ -165,7 +166,7 @@ export default function Reports() {
           </div>
         )}
 
-        {reportView === "trend" && <div className="flex flex-col gap-4 xl:flex-row">
+        <div className="flex flex-col gap-4 xl:flex-row">
           <aside className="fig-card h-fit w-full shrink-0 p-5 xl:w-[200px]">
             <h3 className="mb-4 text-[14px] font-medium text-black">Select Graphic</h3>
             <ul className="flex flex-col gap-3">
@@ -341,7 +342,8 @@ export default function Reports() {
               </table>
             </div>
           )}
-        </section>}
+        </section>
+        </>)}
       </div>
     </DashboardLayout>
   );
@@ -378,7 +380,7 @@ function EsgAuditPanel({ a }: { a: ReturnType<typeof useAssessment> }) {
   ];
 
   const gri305 = [
-    { label: "GRI 305-1 Direct (Scope 1)", ok: scope1 != null },
+    { label: "GRI 305-1 Direct (Scope 1)", ok: scope1Lines.length > 0 },
     { label: "GRI 305-2 Energy indirect (Scope 2)", ok: scope2 != null },
     { label: "GRI 305-4 GHG emissions intensity", ok: intensityKgPerT != null },
   ];
