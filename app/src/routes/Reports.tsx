@@ -321,7 +321,18 @@ export default function Reports() {
             <Button className="bg-[#2D71F7] hover:bg-blue-600 text-white rounded-xl h-10 px-5 text-[13px] font-semibold shadow-sm gap-2">
               <Download className="w-4 h-4" /> Export
             </Button>
+          </div>
+        </div>
 
+        {/* ── Drill-down Gauges (Only visible when a date is selected) ── */}
+        {selectedDate && (
+          <div className="grid grid-cols-4 gap-6 mb-2 animate-in fade-in duration-200">
+            <MetricGauge title="Avg. SEC" subtitle="Total Runtime" value={averages.sec} max={100} unit="kWh/t" color="#2D71F7" icon={LineChart} />
+            <MetricGauge title="Avg. Emissions" subtitle="Power Performance" value={averages.emissions} max={100} unit="tCO₂e" color="#F5A623" icon={Settings} />
+            <MetricGauge title="Avg. Leak Loss" subtitle="Current Loss" value={averages.leak} max={100} unit="kWh" color="#146E3C" icon={HelpCircle} />
+            <MetricGauge title="Avg. At Risk" subtitle="Current Flow Rate" value={averages.cost} max={100} unit="₹k" color="#D0021B" icon={Database} />
+          </div>
+        )}
 
         {/* ── Middle Section: Graphic (Main View) ── */}
         <div className="flex gap-6 h-[400px]">
