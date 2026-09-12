@@ -3,10 +3,88 @@
 **Team**: Foxbat · HackOut'26 · Circular Carbon Ecosystem  
 **Branch**: `neel-ui-work` → merged into `main`
 
-**Current focus:** Landing page; later intake, evidence binding and reporting
-**Features owned:** landing · then F1 · F12 · F13
+**Current focus:** Backend wiring, live data integration, notifications  
+**Features owned:** landing · F1 · F12 · F13 · Settings backend · Notification system
 
 ---
+
+## 2026-09-13 — UI Layout & Scrolling Fixes
+
+### Layout Standardization & Dynamic Scrolling
+- **Dashboard Layout Engine**: Upgraded `DashboardLayout.tsx`'s main `<main>` container to a full Flexbox column (`flex-1 flex flex-col min-h-0`). This architectural upgrade allows all dashboard pages to dynamically measure available screen height and safely stretch their internal components without causing unwanted full-page scrolling.
+- **Trend & Benchmark**:
+  - Re-engineered the "Performance Report" table to use `flex-1 min-h-0` so it dynamically grows to absorb all empty vertical space at the bottom of the screen.
+  - Refactored the top charts (`SEC History` & `Demand Comparison`) to use `flex flex-col` and `flex-1` so CSS Grid perfectly equates their heights, regardless of differing header text sizes.
+  - Re-applied `scrollbar-none` for a sleek, scrollbar-less internal scroll experience.
+  - Fixed a z-index painting bug where sticky table headers (`z-10`) painted over the Filter dropdown. Upgraded filter dropdowns to `z-30`.
+- **Action Plan**:
+  - Upgraded the three Kanban columns (Critical, Overdue, In Progress) to `flex-1 min-h-0`, forcing them to stretch to the bottom of the viewport.
+  - Enabled independent, scrollbar-less internal scrolling (`overflow-y-auto scrollbar-none`) for task lists that exceed the column height.
+  - Fixed the Date Picker arrows: Clicking `<` or `>` next to the date now correctly steps the selected date forward or backward by one day (`shiftDate`), instead of silently changing the background calendar's month.
+- **Dashboard**:
+  - Fixed the `SECGauge` and `LeakScore` components to conform to the CSS Grid row height by wrapping their scrollable alert/suggestion containers in `absolute inset-0` inside a `relative` wrapper. This forces CSS grid to ignore their intrinsic height and perfectly match the middle column.
+  - Standardized `LeaksTable` to a fixed height (`320px`) with a sticky header and internal scroll.
+- **Asset Register**:
+- **Compliance Report**:
+  - Re-engineered both the unit-specific and summary Performance Report tables to use `flex-1 min-h-0`, forcing them to stretch to the bottom of the section.
+  - Enabled scrollbar-less internal scrolling with perfectly sticky headers (`z-10` with before/after borders). Fixed table filter dropdown `z-index` to `z-30`.
+- **Settings**:
+  - Standardized the dashboard layout using `flex-1 min-h-0` on container wrappers to ensure components stretch to fill viewport height without causing page-level overflow.
+- **Compliance & Settings Pages:**
+  - Applied the "dynamic growth + hidden scrollbar" pattern to the Compliance Report (Performance tables) and the Settings pane (all 4 tabs: Profile, Employees, Devices, Notification).
+  - Implemented sticky table headers (`z-10` with before/after borders) for data tables to improve readability during internal scrolling.
+  - Upgraded filter/action dropdowns to `z-30` to prevent them from being clipped or painted behind headers.
+- **Component Fixes:**
+  - Fixed `Toggle` component styling: Added `left-0` to the absolute-positioned slider dot so it correctly stays within the button track bounds.
+- **Emission Factors Settings Tab:**
+  - Added a new `GET /api/v1/workspace/factors` endpoint to the FastAPI backend to securely expose the core engine's authoritative emission factors to the frontend.
+  - Designed and implemented a Read-Only "Emission Factors" tab in the Settings section. This provides regulatory transparency (showing exact SI values, CO2 equivalents, and regulatory citations like CEA/IAI) while preventing users from fraudulently editing their math formulas.
+- **Help & Reference Section:**
+  - Overhauled the Help section from a basic FAQ into a full-screen "Platform Reference Guide".
+  - Implemented the `flex-1 min-h-0` pattern to stretch the component across the entire dashboard viewport, maximizing spatial usage.
+  - Re-framed the content away from generic AI-style Q&A into highly professional, engineering-focused documentation cards (Asset Mapping, Traceability & Provenance, SEC, MACC, Subsidy Mechanics, and Investment-Grade Auditing).
+  - Used a responsive CSS Grid with color-coded Phosphor icons for each documentation card, and anchored technical support and navigation links to the top and bottom of the view.
+  - **Refined Aesthetics**: Increased font sizes (`text-[16px]` for titles, `text-[14px]` for body) for better readability, and stripped out all unnecessary CSS hover animations to strictly align with the project's minimalist, static B2B design language.
+- **Documentation:**
+  - Maintained `neel.md` as the official project work log, capturing all UI layout, scrolling, and Z-index modifications.
+
+---
+
+## 2026-09-13 — Settings Backend + Live Notifications
+
+### Settings Page — Backend Verification & Confirmation
+- Audited all 4 Settings tabs (Profile, Employees, Devices, Notification) against the backend.
+- Confirmed all 6 workspace API endpoints are fully implemented and connected to SQLite:
+  - `GET/PUT /api/v1/workspace/profile` → `profile` table
+  - `GET/PUT /api/v1/workspace/employees` → `employee` table
+  - `GET/PUT /api/v1/workspace/notify` → `notify_prefs` table
+- Ran full end-to-end test suite (8 tests): profile save/load, employee add/remove, notify prefs toggle — all PASS with SQLite persistence verified.
+- Backend was already implemented in `backend/routers/state.py` + `backend/state.py`. No new backend code needed.
+
+### Notification System — Live Data Wiring
+- **Diagnosed the problem**: Topbar bell showed static `losses[]` array and had a hardcoded always-on red dot — completely ignoring the 5 notification toggles saved in Settings.
+- **Created `app/src/data/notifications.ts`** — new data layer that derives live `AppNotification[]` from:
+  - `useAssessment()` — closure gap, SEC, scheme eligibility
+  - `usePlan()` — overdue/critical action-plan tasks
+  - `useRoster()` — unmeasured assets
+  - `useNotify()` — user's toggle preferences from Settings
+- **5 alert categories** (matching the 5 Settings toggles):
+  | Category | Trigger |
+  |---|---|
+  | `closureGap` | `closure.isMaterial === true` (17.6% gap found in live data) |
+  | `secGap` | `sec.exceedsBenchmark === true` (1480 vs 1150 kWh/t) |
+  | `measureDue` | tasks with `column=critical` or past-due date |
+  | `unmeasured` | roster units with `status === "Unmeasured"` |
+  | `scheme` | `bundle.eligible.length > 0` (3 GEDA/BEE schemes found) |
+- **Wired `Topbar.tsx`** — `Findings` component now uses `useNotifications()`. Same exact UI/design preserved. Red dot only appears when there are active alerts (respects `muted` toggle). Items navigate to the correct route per category.
+- Zero TypeScript errors. Vite HMR confirmed live.
+
+### Data Source Analysis
+- Mapped every dashboard section against its data source (static fixture vs. live DB).
+- Produced full categorization: Static / Hybrid / Live DB for all routes.
+- Identified backend gaps per sidebar section for future work.
+
+
 
 ## 📝 Working Notes & History
 
@@ -55,7 +133,9 @@ Landing page; later intake, evidence binding and reporting
 | Trend & Benchmark | 1 | Historical chart, Comparison, Filters, Report | ✅ Done |
 | Compliance & Report | 1 | General Report, Drill-down Gauges, Hourly Chart | ✅ Done |
 | Routing & App Shell | 2 | 10 routes wired to sidebar | ✅ Done |
-| **Total** | **20+ files** | **40+ components/features** | ✅ |
+| Settings Backend | 0 (verified existing) | 6 API endpoints tested end-to-end | ✅ Done |
+| Live Notifications | 2 | `notifications.ts` data layer + Topbar wiring | ✅ Done |
+| **Total** | **22+ files** | **45+ components/features** | ✅ |
 
 ---
 
@@ -205,3 +285,7 @@ Built the General Report page matching the SmartyAir design, mapped to the Green
 | 8 | `feat: implement smooth collapsible sidebar with hover-to-expand and content sync` | Sidebar, DashboardLayout |
 | 9 | `fix: simplify sidebar to click-only toggle, remove hover expand` | Sidebar, DashboardLayout |
 | 10 | `docs: update neel.md with full module breakdown` | neel.md |
+| 11 | `feat: verify settings backend — all 6 workspace endpoints tested e2e` | backend/routers/state.py, backend/state.py |
+| 12 | `feat: add notifications.ts — live alert derivation from assessment + notify prefs` | app/src/data/notifications.ts |
+| 13 | `feat: wire topbar bell to live notifications respecting settings toggles` | app/src/components/layout/Topbar.tsx |
+| 14 | `docs: update neel.md with 2026-09-13 session work` | neel.md |
