@@ -53,8 +53,9 @@ Landing page; later intake, evidence binding and reporting
 | Facility Overview Dashboard | 8 | KPIs, SEC Gauge, Charts, 3 Modals | ✅ Done |
 | Asset Register | 4 | Grid, Table, Detail Modal + PDF Export | ✅ Done |
 | Trend & Benchmark | 1 | Historical chart, Comparison, Filters, Report | ✅ Done |
-| Routing & App Shell | 1 | 10 routes wired to sidebar | ✅ Done |
-| **Total** | **18+ files** | **35+ components/features** | ✅ |
+| Compliance & Report | 1 | General Report, Drill-down Gauges, Hourly Chart | ✅ Done |
+| Routing & App Shell | 2 | 10 routes wired to sidebar | ✅ Done |
+| **Total** | **20+ files** | **40+ components/features** | ✅ |
 
 ---
 
@@ -154,6 +155,24 @@ Full historical analytics and machine comparison page — matching the uploaded 
 ### Performance Report Table
 - Columns: Date, SEC (kWh/t), Emissions (tCO₂e), Leak Loss (kWh), At Risk (₹k), Efficiency (%), Status pill, View action.
 - All data deterministically seeded — updates live with machine/date range selection.
+
+---
+
+## 🏗️ Module 6 — Compliance & Report (`/reports`)
+
+Built the General Report page matching the SmartyAir design, mapped to the GreenArc Carbon MRI domain.
+
+### General Report View
+- **Top Bar Controls**: Machine Selector (`COMP-01`), Granularity Toggle (`Daily`, `Weekly`, `Monthly`), Date Range Navigator (`<`, `>`), and Export button.
+- **Graphic Selection Panel**: 4 interactive checkboxes mapped to domain metrics (SEC, Emissions, Leak Loss, At Risk). Selecting a checkbox instantly shows/hides the corresponding line on the chart.
+- **Performance Graphic**: Interactive `Recharts LineChart` displaying selected metrics with a multi-series tooltip. Chart data is dynamically filtered using a custom dropdown.
+- **Performance Report Table**: Data table showing daily aggregations (Date, SEC, Emissions, Leak Loss, At Risk, Efficiency, Status). The table can be filtered by status (`OK`, `Warning`, `Leaking`) using the interactive "Filter" dropdown.
+
+### Drill-down Hourly View
+- Clicking **View** on any row in the Performance Report transitions the page to a Drill-down view for that specific date.
+- **Header**: Displays a back button (`← COMP-01 - 2026-07-09`) to easily return to the general view.
+- **Top Gauges**: 4 beautifully animated SVG half-circle gauges displaying the average metrics for that specific day.
+- **Hourly Data**: The Performance Graphic and Report Table switch from daily data to **hourly data** (e.g., `08:00`, `08:30`), maintaining full interactive filtering functionality.
 
 ---
 
