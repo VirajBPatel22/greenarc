@@ -1,4 +1,11 @@
-import { Factory, AlertTriangle, Coins, ShieldAlert } from 'lucide-react';
+import { Factory, Wallet, Coins, ShieldAlert } from 'lucide-react';
+
+import { kpi } from '@/data/figures';
+import { TierBadge } from '@/components/ui/pill';
+
+/* Values come from data/figures.ts, which derives them from engine output.
+ * Two of these tiles used to carry numbers the engine does not produce —
+ * see the header of that file for what they were and why they changed. */
 
 export function KPIGrid() {
   return (
@@ -11,12 +18,13 @@ export function KPIGrid() {
           </div>
           <div>
             <h3 className="text-[#132649] font-semibold text-[15px]">Annual Emissions</h3>
-            <p className="text-[#666D80] text-[12px] mt-0.5">Total Baseline tCO₂e</p>
+            <p className="text-[#666D80] text-[12px] mt-0.5">{kpi.emissions.note}</p>
           </div>
         </div>
         <div className="mt-5 flex items-baseline gap-2">
-          <span className="text-[28px] font-bold text-[#132649] tracking-tight">7,894</span>
-          <span className="text-[#666D80] text-[13px] font-medium">tCO₂e/yr</span>
+          <span className="text-[28px] font-bold text-[#132649] tracking-tight">{kpi.emissions.value}</span>
+          <span className="text-[#666D80] text-[13px] font-medium">{kpi.emissions.unit}</span>
+          <TierBadge tier={kpi.emissions.tier} className="ml-auto self-center" />
         </div>
       </div>
 
@@ -24,16 +32,17 @@ export function KPIGrid() {
       <div className="bg-white rounded-2xl p-5 border border-[#E4E7EE] shadow-[0_2px_10px_rgba(19,38,73,0.02)]">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-[#2D71F7]">
-            <AlertTriangle className="w-6 h-6" />
+            <Wallet className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-[#132649] font-semibold text-[15px]">CBAM Exposure</h3>
-            <p className="text-[#666D80] text-[12px] mt-0.5">Capital at Risk</p>
+            <h3 className="text-[#132649] font-semibold text-[15px]">Capital Required</h3>
+            <p className="text-[#666D80] text-[12px] mt-0.5">{kpi.capital.note}</p>
           </div>
         </div>
         <div className="mt-5 flex items-baseline gap-2">
-          <span className="text-[28px] font-bold text-[#132649] tracking-tight">₹ 14.5M</span>
-          <span className="text-[#666D80] text-[13px] font-medium">/ yr</span>
+          <span className="text-[28px] font-bold text-[#132649] tracking-tight">{kpi.capital.value}</span>
+          <span className="text-[#666D80] text-[13px] font-medium">{kpi.capital.unit}</span>
+          <TierBadge tier={kpi.capital.tier} className="ml-auto self-center" />
         </div>
       </div>
 
@@ -45,12 +54,13 @@ export function KPIGrid() {
           </div>
           <div>
             <h3 className="text-[#132649] font-semibold text-[15px]">Free Abatement</h3>
-            <p className="text-[#666D80] text-[12px] mt-0.5">Negative MAC Savings</p>
+            <p className="text-[#666D80] text-[12px] mt-0.5">{kpi.freeAbatement.note}</p>
           </div>
         </div>
         <div className="mt-5 flex items-baseline gap-2">
-          <span className="text-[28px] font-bold text-[#132649] tracking-tight">₹ 2.8M</span>
-          <span className="text-[#666D80] text-[13px] font-medium">/ yr</span>
+          <span className="text-[28px] font-bold text-[#132649] tracking-tight">{kpi.freeAbatement.value}</span>
+          <span className="text-[#666D80] text-[13px] font-medium">{kpi.freeAbatement.unit}</span>
+          <TierBadge tier={kpi.freeAbatement.tier} className="ml-auto self-center" />
         </div>
       </div>
 
@@ -67,7 +77,7 @@ export function KPIGrid() {
         </div>
         <div className="mt-5">
           <div className="inline-flex items-center justify-center w-full bg-[#E3F7F2]/50 text-[#146E3C] py-2 rounded-lg font-bold text-[15px] border border-[#146E3C]/10">
-            17.6% (156,192 kWh)
+            {kpi.closureGap.value} {kpi.closureGap.unit}
           </div>
         </div>
       </div>
