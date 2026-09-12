@@ -6,7 +6,7 @@ import { current, fmtInr, fmtInt, fmtPct, fmtT, type Assessment } from "./assess
 import { figuresFor } from "./figures";
 import { unitsFromAssessment, type PlantUnit } from "./plant";
 
-export type Topic = "graphic" | "maintenance" | "findings" | "optimize";
+export type Topic = "graphic" | "maintenance" | "findings" | "optimize" | "circular" | "compliance";
 
 export const TOPICS: {
   id: Topic;
@@ -29,7 +29,7 @@ export const TOPICS: {
   {
     id: "findings",
     title: "Ranked Findings",
-    blurb: "The engine does not forecast failure. These are the ranked losses from the a.",
+    blurb: "The engine does not forecast failure. These are the ranked losses from the assessment.",
     prompt: "Show the ranked findings.",
   },
   {
@@ -37,6 +37,18 @@ export const TOPICS: {
     title: "Operational Optimization",
     blurb: "Bundle energy saved, abatement, and payback — the figures the action plan is built from.",
     prompt: "How should we optimize operations from the bundle?",
+  },
+  {
+    id: "circular",
+    title: "Circular Interventions",
+    blurb: "Alternative materials, recycling routes, and waste loop closures specific to this facility's stream profile.",
+    prompt: "What circular economy interventions apply to this facility — alternative materials, recycling loops, and waste stream closures?",
+  },
+  {
+    id: "compliance",
+    title: "Compliance & Subsidies",
+    blurb: "ESG (BRSR, GRI 305), CBAM exposure, and scheme eligibility — ADEETIE, SIDBI, GEDA — derived from the assessment.",
+    prompt: "Show ESG compliance status, CBAM exposure, and subsidy scheme eligibility for this facility based on the assessment data.",
   },
 ];
 

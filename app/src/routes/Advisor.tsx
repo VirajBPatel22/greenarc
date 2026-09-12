@@ -1,18 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, ArrowRight, ArrowSquareOut, Paperclip, ShareNetwork, Sparkle,
+  ArrowLeft, ArrowRight, ArrowSquareOut, CircleNotch, Paperclip, ShareNetwork, Sparkle,
 } from "@phosphor-icons/react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import {
-  TOPICS, findingsText, graphicFor, maintenanceFor, optimizeText, replyToPrompt,
+  TOPICS, findingsText, graphicFor, maintenanceFor, optimizeText,
   unitPickerText, type Topic,
 } from "@/data/advisor";
 import { unitsFromAssessment, type PlantUnit } from "@/data/plant";
 import { useAssessment } from "@/api/assessment";
 import { current } from "@/data/assessment";
+import { post } from "@/api/client";
+
+async function askAdvisor(query: string, topic: string | null): Promise<{ body: string; bullets: string[] }> {
+  try {
+    const r = await post("/advisor/chat", { query, topic, facility_id: "fac-001" }) as { body: string; bullets: string[] };
+    return r;
+  } catch {
+    return { body: "The assessment server is unavailable. Check that the backend is running.", bullets: [] };
+  }
+}
 
 interface Msg {
   id: string;
@@ -21,6 +31,7 @@ interface Msg {
   bullets?: string[];
   pickUnits?: boolean;
   graphic?: PlantUnit;
+  loading?: boolean;
 }
 
 export default function Advisor() {
@@ -62,7 +73,7 @@ function Landing({
       <p className="mt-2 max-w-xl text-center text-[14px] text-ui-muted">
         Four entry points into retrieved and computed content. A language model may compose a sentence around them. It may not produce a figure.
       </p>
-      <div className="mt-10 grid w-full max-w-4xl gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-10 grid w-full max-w-5xl gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {TOPICS.map((t) => (
           <article key={t.id} className="flex flex-col overflow-hidden rounded-xl border border-neutral-300 bg-white">
             <div className="bg-gradient-to-b from-ui-tint to-white px-4 pb-6 pt-8">
@@ -98,32 +109,49 @@ function Chat({
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState<string[]>([]);
   const seeded = useRef(false);
+  const topicSeeded = useRef(false);
+
+  useEffect(() => {
+    if (topicSeeded.current || (initialTopic !== "circular" && initialTopic !== "compliance")) return;
+    topicSeeded.current = true;
+    const topic = TOPICS.find((t) => t.id === initialTopic);
+    if (!topic) return;
+    askAdvisor(topic.prompt, initialTopic).then((reply) => {
+      setMsgs((m) => m.map((msg) => msg.id === "a0" ? { ...msg, ...reply, loading: false } : msg));
+    });
+  }, [initialTopic]);
 
   useEffect(() => {
     if (seeded.current || !initialPrompt?.trim()) return;
     seeded.current = true;
-    const reply = replyToPrompt(initialPrompt, units);
+    const loadId = `a-q-load`;
     setMsgs((m) => [
       ...m,
       { id: "u-q", role: "user", body: initialPrompt },
-      { id: "a-q", role: "assistant", ...reply },
+      { id: loadId, role: "assistant", body: "", loading: true },
     ]);
-  }, [initialPrompt, units]);
+    askAdvisor(initialPrompt, initialTopic).then((reply) => {
+      setMsgs((m) => m.map((msg) => msg.id === loadId ? { ...msg, ...reply, loading: false } : msg));
+    });
+  }, [initialPrompt, initialTopic, units]);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [msgs]);
 
-  const send = (text: string) => {
+  const send = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    const reply = replyToPrompt(trimmed, units);
+    setDraft("");
+    const uid = `u-${msgs.length}`;
+    const loadId = `a-${msgs.length}`;
     setMsgs((m) => [
       ...m,
-      { id: `u-${m.length}`, role: "user", body: trimmed },
-      { id: `a-${m.length}`, role: "assistant", ...reply },
+      { id: uid, role: "user", body: trimmed },
+      { id: loadId, role: "assistant", body: "", loading: true },
     ]);
-    setDraft("");
+    const reply = await askAdvisor(trimmed, initialTopic);
+    setMsgs((m) => m.map((msg) => msg.id === loadId ? { ...msg, ...reply, loading: false } : msg));
   };
 
   const pick = (unit: PlantUnit) => {
@@ -193,10 +221,13 @@ function seed(topic: Topic | null, _units: PlantUnit[]): Msg[] {
     const r = optimizeText();
     return [{ id: "a0", role: "assistant", body: r.body, bullets: r.bullets }];
   }
+  if (topic === "circular" || topic === "compliance") {
+    return [{ id: "a0", role: "assistant", body: "", loading: true }];
+  }
   return [{
     id: "a0",
     role: "assistant",
-    body: `I only speak from the ${current().facility.name} current(). Ask about a unit, a finding, or the bundle.`,
+    body: `I only speak from the ${current().facility.name} assessment. Ask about a unit, a finding, circular interventions, or compliance.`,
     pickUnits: true,
   }];
 }
@@ -224,7 +255,13 @@ function Bubble({
         <Sparkle size={16} weight="fill" />
       </span>
       <div className="min-w-0 flex-1 rounded-xl border border-neutral-200 bg-white p-4">
-        <p className="text-[14px] leading-[1.6] text-black">{msg.body}</p>
+        {msg.loading ? (
+          <span className="flex items-center gap-2 text-[13px] text-ui-muted">
+            <CircleNotch size={14} className="animate-spin" /> Thinking…
+          </span>
+        ) : (
+          <p className="text-[14px] leading-[1.6] text-black">{msg.body}</p>
+        )}
         {msg.pickUnits && (
           <ul className="mt-3 space-y-2">
             {units.map((u) => (

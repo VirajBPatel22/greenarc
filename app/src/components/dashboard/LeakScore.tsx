@@ -69,17 +69,19 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
         ))}
       </div>
 
-        <div className="mt-auto shrink-0 rounded-xl bg-ui-page p-4">
-        <div className="mb-2 flex items-center gap-2">
-          <Sparkle size={24} className="text-brand-600" />
-          <h4 className="text-[14px] font-medium text-black">AI Suggestion</h4>
-        </div>
-        <p className="mb-4 text-[13px] leading-[1.55] text-ui-muted">
-          {topMeasure.label}. Abates {topMeasure.abatement} and saves {topMeasure.saving} a year on {topMeasure.capex} of capital — {topMeasure.payback} payback.
-        </p>
-        <Button variant="primary" size="small" className="w-full" onClick={() => onAnalyze("performance")}>
-          View Detail
-        </Button>
+        <div className="mt-auto shrink-0 rounded-xl bg-ui-page px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Sparkle size={14} className="shrink-0 text-brand-600" />
+              <p className="truncate text-[12px] text-ui-muted">
+                <span className="font-medium text-black">{topMeasure.label}</span>
+                {" · "}{topMeasure.saving}/yr · {topMeasure.payback}
+              </p>
+            </div>
+            <Button variant="primary" size="small" className="shrink-0 text-[11px] px-2.5 py-1 h-7" onClick={() => onAnalyze("performance")}>
+              Detail
+            </Button>
+          </div>
         </div>
         </div>
       </div>
