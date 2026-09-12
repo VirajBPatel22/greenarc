@@ -1,8 +1,18 @@
-import { sceneTexture, sceneTextureFallback } from '@/lib/tokens';
+import {
+  sceneTexture,
+  sceneTextureFallback,
+  sceneTextureMobile,
+  sceneTextureMobileFallback,
+} from '@/lib/tokens';
+
+/** Matches the `md` breakpoint at which the hero switches layout. */
+const MOBILE = '(max-width: 767px)';
 
 interface TexturedSurfaceProps {
   src?: string;
   fallbackSrc?: string;
+  mobileSrc?: string;
+  mobileFallbackSrc?: string;
   /** Classes for the layout box (the <picture>). */
   className?: string;
   /** Classes for the image itself — fit and position. */
@@ -25,19 +35,23 @@ interface TexturedSurfaceProps {
 export default function TexturedSurface({
   src = sceneTexture,
   fallbackSrc = sceneTextureFallback,
+  mobileSrc = sceneTextureMobile,
+  mobileFallbackSrc = sceneTextureMobileFallback,
   className,
   imgClassName,
   priority = false,
 }: TexturedSurfaceProps) {
   return (
     <picture aria-hidden className={className}>
+      <source media={MOBILE} srcSet={mobileSrc} type="image/avif" />
+      <source media={MOBILE} srcSet={mobileFallbackSrc} type="image/webp" />
       <source srcSet={src} type="image/avif" />
       <source srcSet={fallbackSrc} type="image/webp" />
       <img
         src={fallbackSrc}
         alt=""
-        width={2560}
-        height={1707}
+        width={1000}
+        height={833}
         fetchPriority={priority ? 'high' : undefined}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"

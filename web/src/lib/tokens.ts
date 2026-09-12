@@ -7,9 +7,18 @@
  */
 
 /** Full hero illustration. Pairs with `--surface-scene-image`. */
-export const sceneTexture = '/textures/hero-bg.avif';
+export const sceneTexture = '/textures/hero-bg.avif?v=5';
 /** WebP twin: AVIF only reached Safari 16.4, and older Android cannot decode it. */
-export const sceneTextureFallback = '/textures/hero-bg.webp';
+export const sceneTextureFallback = '/textures/hero-bg.webp?v=5';
+
+/**
+ * Art-directed crop for phones: the building, its tree, the walking figure and
+ * the ground line, at 1.2:1. The full 3:2 scene reduced to a 375px-wide strip
+ * renders the building at thumbnail size in a mostly empty band, so below `md`
+ * the hero serves this instead.
+ */
+export const sceneTextureMobile = '/textures/hero-mobile.avif?v=2';
+export const sceneTextureMobileFallback = '/textures/hero-mobile.webp?v=2';
 
 /** Paper texture only, seamless tile. Pairs with `--surface-grain-image`. */
 export const grainTexture = '/textures/paper-grain.png';

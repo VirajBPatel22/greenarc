@@ -39,16 +39,14 @@ const copyVariants: Variants = {
 /**
  * The hero.
  *
- * The copy sits centred in the frame rather than pinned to the top: the
- * illustration keeps its open sky above and its ground line below.
- * `hero-scrim` keeps a soft paper wash under the text so it stays legible
- * however the artwork crops.
+ * From `md` up the illustration is the full-bleed backdrop and the copy sits
+ * centred over its empty left half; `hero-scrim` keeps a soft paper wash under
+ * the text so it stays legible however the artwork crops.
  *
- * Below `md` the art is not a backdrop at all. A 3:2 illustration covering a
- * 375×812 viewport shows only the middle fifth of its width — the building and
- * the figure are cropped away and the headline ends up printed over whatever
- * survives. So on phones the art drops below the copy in normal flow, at its
- * own aspect ratio: nothing overlaps and nothing is cropped.
+ * Below `md` there is no empty half: `cover` on a phone fills the width with
+ * the building and prints the headline over the facade. So the art leaves the
+ * background and sits in normal flow under the copy instead — copy, then the
+ * phone crop at its own aspect, no overlap and no scrim.
  *
  * Navigation lives in <SiteHeader>, which floats over this section.
  */
@@ -64,9 +62,17 @@ export default function Hero22({
   backgroundImage = sceneTexture,
 }: Hero22Props) {
   return (
-    <section className="relative isolate flex min-h-viewport flex-col overflow-hidden bg-surface font-sans text-ink antialiased">
+    <section className="relative isolate flex flex-col overflow-hidden bg-surface font-sans text-ink antialiased md:min-h-viewport md:bg-paper">
+      <TexturedSurface
+        src={backgroundImage}
+        priority
+        className="order-last block w-full md:pointer-events-none md:absolute md:inset-0 md:order-none"
+        imgClassName="block h-auto w-full md:surface-scene-layer"
+      />
+      <div aria-hidden className="hero-scrim hidden md:block" />
+
       <motion.div
-        className="relative z-10 flex flex-1 flex-col justify-center px-7 pt-header pb-12 sm:px-12 sm:pb-24 lg:px-gutter"
+        className="relative z-10 flex flex-col px-7 pt-header pb-10 sm:px-12 md:flex-1 md:justify-center md:pb-24 lg:px-gutter"
         initial="hidden"
         animate="visible"
         variants={sectionVariants}
@@ -87,14 +93,14 @@ export default function Hero22({
 
           <motion.p
             variants={copyVariants}
-            className="mt-7 max-w-lg text-md leading-[1.42] font-medium text-pretty text-ink/80"
+            className="mt-6 max-w-lg text-md leading-[1.42] font-medium text-pretty text-ink/80"
           >
             {description}
           </motion.p>
 
           <motion.div
             variants={copyVariants}
-            className="mt-8 flex flex-wrap items-center gap-5"
+            className="mt-7 flex flex-wrap items-center gap-4 sm:gap-5"
           >
             <a
               href={primaryCtaHref}
@@ -112,16 +118,6 @@ export default function Hero22({
           </motion.div>
         </div>
       </motion.div>
-
-      <TexturedSurface
-        src={backgroundImage}
-        priority
-        className="relative block w-full shrink-0 md:absolute md:inset-0 md:h-full md:w-full"
-        imgClassName="block h-auto w-full md:h-full md:w-full md:object-cover md:object-bottom"
-      />
-
-      {/* Only needed where the copy is printed over the art. */}
-      <div aria-hidden className="hero-scrim hidden md:block" />
     </section>
   );
 }
