@@ -168,7 +168,7 @@ flowchart TB
 |---|---|---|---|
 | 🟦 | **Virajkumar Patel** | Dashboard — information architecture and restructuring, ahead of building the Figma screens out | [`refs/virajkumar.md`](refs/virajkumar.md) |
 | 🔵 | **Krushna Parmar** | Domain engine — factors, SEC and benchmark gap, loss taxonomy, interventions, MACC | [`refs/krushna.md`](refs/krushna.md) |
-| 🟡 | **Neel Prajapati** | Landing page | [`refs/neel.md`](refs/neel.md) |
+| 🟡 | **Neel Prajapati** | Landing Page (✅ Done) · Dashboard UI (✅ Done) · Asset Register (✅ Done) | [`refs/neel.md`](refs/neel.md) |
 
 Once the engine is complete and the dashboard structure is settled, all three
 converge on building the dashboard out from the Figma screens in
