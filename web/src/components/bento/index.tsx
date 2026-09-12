@@ -15,14 +15,39 @@ const bentoCardClass = cn(
   'shadow-bento',
 );
 
-/** The clusters CEEW surveyed, as map pins. Codes, not faces — these are places. */
+/**
+ * The clusters CEEW surveyed, as map pins.
+ *
+ * Portraits come from the project's own licensed kit (`design/assets`), cropped
+ * to 144px — the pin renders at 36px, so anything larger is wasted bytes. The
+ * cluster name rides along as the tooltip and the screen-reader label, so a pin
+ * still says *where* it is and identity is never carried by the image alone.
+ */
 const clusters = [
-  { code: 'RJ', name: 'Rajkot — foundry', top: '10%', left: '15%', delay: 0 },
-  { code: 'MB', name: 'Morbi — ceramics', top: '35%', left: '35%', delay: 0.4 },
-  { code: 'SR', name: 'Surat — textiles', top: '5%', left: '60%', delay: 0.2 },
   {
-    code: 'LD',
+    name: 'Rajkot — foundry',
+    img: '/clusters/rajkot.jpg',
+    top: '10%',
+    left: '15%',
+    delay: 0,
+  },
+  {
+    name: 'Morbi — ceramics',
+    img: '/clusters/morbi.jpg',
+    top: '35%',
+    left: '35%',
+    delay: 0.4,
+  },
+  {
+    name: 'Surat — textiles',
+    img: '/clusters/surat.jpg',
+    top: '5%',
+    left: '60%',
+    delay: 0.2,
+  },
+  {
     name: 'Ludhiana — engineering',
+    img: '/clusters/ludhiana.jpg',
     top: '25%',
     left: '85%',
     delay: 0.6,
@@ -395,7 +420,7 @@ export default function Bento2({ className }: Bento2Props) {
             <div className="absolute inset-0 h-full w-full">
               {clusters.map((cluster) => (
                 <motion.div
-                  key={cluster.code}
+                  key={cluster.name}
                   className="absolute flex flex-col items-center"
                   style={{ top: cluster.top, left: cluster.left }}
                   initial={{ y: 0 }}
@@ -416,10 +441,15 @@ export default function Bento2({ className }: Bento2Props) {
                     title={cluster.name}
                     className="relative z-10 flex size-9 items-center justify-center overflow-hidden rounded-full border border-border/80 bg-background shadow-sm"
                   >
-                    <span className="text-[10px] font-semibold tracking-brand text-foreground">
-                      {cluster.code}
-                    </span>
-                    <span className="sr-only">{cluster.name}</span>
+                    <img
+                      src={cluster.img}
+                      alt={cluster.name}
+                      width={36}
+                      height={36}
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full rounded-full object-cover"
+                    />
                     {/* Status Dot */}
                     <motion.div
                       className="absolute right-0 bottom-0 size-2.5 rounded-full border-[1.5px] border-background bg-primary"
