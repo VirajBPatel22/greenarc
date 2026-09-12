@@ -151,7 +151,34 @@ export function unitsFromAssessment(a: Assessment = current(), layout: Layout = 
     };
     return overlay(unit, layout[x.nodeId]);
   });
-  return [...billed, ...airTrain(a, layout)];
+  let defaults = [...billed, ...airTrain(a, layout)];
+  if (layout["_custom"]) {
+     defaults = defaults.filter((u) => layout[u.id]);
+  }
+  const processed = new Set(defaults.map(u => u.id));
+  const VALID_SPRITES = new Set(["beige", "blue", "cooler", "dryer", "tank"]);
+  const custom = Object.entries(layout)
+    .filter(([id]) => id !== "_custom" && !processed.has(id))
+    .map(([id, meta]) => ({
+      id,
+      label: meta.label || id,
+      name: meta.label || id,
+      type: meta.typeLabel || "Custom unit",
+      location: a.facility.district + " foundry",
+      kwh: 0,
+      kwhDisplay: "unmeasured",
+      share: "—",
+      tier: "T4" as Tier,
+      status: "Unmeasured" as const,
+      sprite: VALID_SPRITES.has(meta.sprite as string) ? (meta.sprite as UnitSprite) : "beige",
+      callout: (meta.callout as CalloutSide) || "none",
+      measures: [],
+      x: Number(meta.x) || 100,
+      y: Number(meta.y) || 100,
+      engine: false
+    }));
+
+  return [...defaults, ...custom];
 }
 
 /** Default loop matching Figma 20134:2503 (entrance at lower right). */

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight, FadersHorizontal, SlidersHorizontal,
+  ArrowUpRight, FadersHorizontal, SlidersHorizontal
 } from "@phosphor-icons/react";
 import {
   Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer,
@@ -38,6 +38,7 @@ export default function Trend() {
   const [cmpB, setCmpB] = useState(UNITS[2]?.id ?? UNITS[0].id);
   const [draftA, setDraftA] = useState(cmpA);
   const [draftB, setDraftB] = useState(cmpB);
+
   const [compareOpen, setCompareOpen] = useState(false);
   const [showValue, setShowValue] = useState(true);
   const [showPrior, setShowPrior] = useState(true);
@@ -109,6 +110,7 @@ export default function Trend() {
             </div>
           </div>
         </div>
+
 
         <div className="grid gap-4 xl:grid-cols-5">
           <section className="fig-card relative p-5 xl:col-span-3 flex flex-col">

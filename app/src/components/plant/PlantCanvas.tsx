@@ -54,8 +54,8 @@ function pipeLength(points: Point[]) {
   return len;
 }
 
-function snap(units: PlantUnit[], p: Point) {
-  const targets = [{ id: ENTRANCE_ID, point: ENTRANCE }];
+function snap(units: PlantUnit[], p: Point, hideEntrance: boolean = false) {
+  const targets = hideEntrance ? [] : [{ id: ENTRANCE_ID, point: ENTRANCE }];
   for (const m of units) {
     targets.push({ id: m.id, point: { x: m.x, y: m.y - 40 } });
     targets.push({ id: m.id, point: { x: m.x, y: m.y + 40 } });
@@ -115,10 +115,11 @@ interface PlantCanvasProps {
   onMove: (id: string, x: number, y: number) => void;
   onMoveEnd?: (id: string, x: number, y: number) => void;
   onPipesChange: (pipes: Pipe[]) => void;
+  hideEntrance?: boolean;
 }
 
 export function PlantCanvas({
-  mode, units, pipes, selectedId, onSelect, onOpen, onMove, onMoveEnd, onPipesChange,
+  mode, units, pipes, selectedId, onSelect, onOpen, onMove, onMoveEnd, onPipesChange, hideEntrance,
 }: PlantCanvasProps) {
   const shell = useRef<HTMLDivElement>(null);
   const pathRef = useRef<Point[]>([]);
@@ -222,7 +223,7 @@ export function PlantCanvas({
     }
     if ((e.target as HTMLElement).closest(".draw-ui")) return;
     const p = toLocal(e);
-    const hit = snap(units, p);
+    const hit = snap(units, p, !!hideEntrance);
     if (path.length === 0) {
       setPath([hit ? hit.point : p]);
       setSource(hit?.id ?? null);
@@ -278,7 +279,7 @@ export function PlantCanvas({
       }
     } else if (mode === "draw" && path.length > 0) {
       const p = toLocal(e);
-      const hit = snap(units, p);
+      const hit = snap(units, p, !!hideEntrance);
       setMouse(hit ? hit.point : p);
     }
   };
@@ -387,14 +388,16 @@ export function PlantCanvas({
           )}
         </svg>
 
-        <div
-          className="absolute rounded-lg bg-brand-100 px-2 py-4"
-          style={{ left: ENTRANCE.x + 16, top: ENTRANCE.y - 40 }}
-        >
-          <span className="text-[12px] font-medium text-brand-600" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>
-            Entrance
-          </span>
-        </div>
+        {!hideEntrance && (
+          <div
+            className="absolute rounded-lg bg-brand-100 px-2 py-4"
+            style={{ left: ENTRANCE.x + 16, top: ENTRANCE.y - 40 }}
+          >
+            <span className="text-[12px] font-medium text-brand-600" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>
+              Entrance
+            </span>
+          </div>
+        )}
 
         {path.length > 0 && mouse && (
           <div
