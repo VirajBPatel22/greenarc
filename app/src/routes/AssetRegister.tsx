@@ -6,20 +6,26 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { UnitCard } from "@/components/assets/UnitCard";
 import { UnitDetail } from "@/components/assets/UnitDetail";
 import { EventsPane } from "@/components/assets/EventsPane";
+import { BillingModal } from "@/components/assets/BillingModal";
+import { StreamsPanel } from "@/components/assets/StreamsPanel";
 import { DeviceFormModal } from "@/components/plant/DeviceFormModal";
 import { cn } from "@/lib/utils";
 import { useRoster } from "@/data/roster";
+import { useFacility } from "@/api/facility";
 import type { PlantUnit, UnitStatus } from "@/data/plant";
 
 export default function AssetRegister() {
   const [params, setParams] = useSearchParams();
   const units = useRoster();
+  const facility = useFacility();
   const selected = units.find((u) => u.id === params.get("unit")) ?? null;
-  const tab = params.get("tab") === "events" ? "events" : "machines";
+  const tabParam = params.get("tab");
+  const tab = tabParam === "events" ? "events" : tabParam === "billing" ? "billing" : "machines";
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"All" | UnitStatus>("All");
   const [filterOpen, setFilterOpen] = useState(false);
   const [form, setForm] = useState<PlantUnit | null | "new">(null);
+  const [billingOpen, setBillingOpen] = useState(false);
 
   const shown = units.filter((u) => {
     if (status !== "All" && u.status !== status) return false;
@@ -45,17 +51,17 @@ export default function AssetRegister() {
         <div className="flex flex-col gap-4 pb-10">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex rounded-xl bg-neutral-100 p-1">
-              {(["machines", "events"] as const).map((t) => (
+              {(["machines", "events", "billing"] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
-                  onClick={() => setParams(t === "events" ? { tab: "events" } : {})}
+                  onClick={() => setParams(t === "machines" ? {} : { tab: t })}
                   className={cn(
                     "rounded-lg px-4 py-1.5 text-[13px] font-medium capitalize",
                     tab === t ? "bg-brand-600 text-white" : "text-ui-muted hover:text-black",
                   )}
                 >
-                  {t === "machines" ? "Machines" : "Events"}
+                  {t === "machines" ? "Machines" : t === "events" ? "Events" : "Billing & Streams"}
                 </button>
               ))}
             </div>
@@ -116,8 +122,52 @@ export default function AssetRegister() {
                 <p className="col-span-full py-12 text-center text-[13px] text-ui-muted">No units match.</p>
               )}
             </div>
-          ) : (
+          ) : tab === "events" ? (
             <EventsPane onView={(id) => setParams({ unit: id })} />
+          ) : (
+            <div className="flex flex-col gap-8">
+              {/* Billing periods */}
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-[14px] font-semibold text-black">Billing Periods</h3>
+                    <p className="text-[12px] text-ui-muted">Each period is one electricity bill. Adding a period triggers re-assessment.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setBillingOpen(true)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border-[1.5px] border-brand-400 bg-gradient-to-b from-brand-600 to-brand-400 px-3 text-[13px] font-medium text-white"
+                  >
+                    <Plus size={15} /> Add period
+                  </button>
+                </div>
+                {(facility?.billing ?? []).length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-neutral-300 py-10 text-center text-[13px] text-ui-muted">
+                    No billing periods. Add one to see the closure gap update.
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {(facility?.billing ?? []).map((b) => (
+                      <div key={b.label} className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3">
+                        <div>
+                          <p className="text-[13px] font-medium text-black">{b.label}</p>
+                          <p className="text-[12px] text-ui-muted">
+                            {b.electricity ? `${b.electricity.value.toLocaleString()} kWh` : "—"}
+                            {b.amount ? ` · ₹${b.amount.value}/kWh` : ""}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Streams */}
+              <div>
+                <h3 className="mb-1 text-[14px] font-semibold text-black">Material & Energy Streams</h3>
+                <StreamsPanel />
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -128,6 +178,7 @@ export default function AssetRegister() {
         onClose={() => setForm(null)}
         onSaved={() => setForm(null)}
       />
+      <BillingModal open={billingOpen} onClose={() => setBillingOpen(false)} />
     </DashboardLayout>
   );
 }
