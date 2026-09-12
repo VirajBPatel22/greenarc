@@ -1,539 +1,481 @@
-import { useState } from 'react';
-import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { 
-  AlertCircle, Server, Cable, CheckCircle2, Loader2, Plus, Edit2, Trash2
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { useRef, useState } from "react";
+import {
+  Bell, DotsThreeVertical, Funnel, HardDrives, IdentificationCard, Plus, User,
+} from "@phosphor-icons/react";
+
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { FigModal } from "@/components/dashboard/FigModal";
+import { DeviceFormModal } from "@/components/plant/DeviceFormModal";
+import { StatusChip } from "@/components/chrome/StatusChip";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import {
+  loadEmployees, loadNotify, loadProfile, saveEmployees,
+  saveNotify, saveProfile, type Employee, type NotifyPrefs, type Profile,
+} from "@/data/workspace";
+import { addUnit, isExtra, patchUnit, removeUnit, useRoster } from "@/data/roster";
+import type { PlantUnit } from "@/data/plant";
+
+type Tab = "profile" | "employees" | "notify" | "devices";
 
 export default function SettingsPage() {
-  // --- States for Interactivity ---
-  const [configState, setConfigState] = useState<'idle' | 'saving' | 'saved'>('idle');
-  const [alertsState, setAlertsState] = useState<'idle' | 'saving' | 'saved'>('idle');
-
-  const [connectors, setConnectors] = useState([
-    { id: 1, name: 'Siemens SCADA v8', type: 'Modbus TCP', status: 'Online', lastSync: 'Just now', icon: Server },
-    { id: 2, name: 'Schneider Smart Meter', type: 'OPC-UA', status: 'Online', lastSync: '2 min ago', icon: Cable },
-    { id: 3, name: 'Legacy Pump Sensors', type: 'MQTT', status: 'Offline', lastSync: '4 hours ago', icon: AlertCircle },
-  ]);
-
-  const [users, setUsers] = useState([
-    { id: 1, name: 'Arjun Mehta', email: 'arjun@greenarc.com', role: 'Plant Manager', status: 'Active' },
-    { id: 2, name: 'Sarah Connor', email: 'sarah@greenarc.com', role: 'Sustainability Officer', status: 'Active' },
-    { id: 3, name: 'Vikram Singh', email: 'vikram@greenarc.com', role: 'Maintenance Engineer', status: 'Pending' },
-  ]);
-  
-  const [editingUserId, setEditingUserId] = useState<number | null>(null);
-  const [editFormData, setEditFormData] = useState({ name: '', role: '', status: '' });
-
-  const [notifications, setNotifications] = useState({
-    inApp: true,
-    email: true,
-    sms: false
-  });
-
-  // --- Handlers ---
-  const handleSaveConfig = () => {
-    setConfigState('saving');
-    setTimeout(() => {
-      setConfigState('saved');
-      setTimeout(() => setConfigState('idle'), 2000);
-    }, 800);
-  };
-
-  const handleSaveAlerts = () => {
-    setAlertsState('saving');
-    setTimeout(() => {
-      setAlertsState('saved');
-      setTimeout(() => setAlertsState('idle'), 2000);
-    }, 800);
-  };
-
-  const handleAddConnector = () => {
-    const newId = connectors.length + 1;
-    setConnectors([
-      { id: newId, name: `New Edge Gateway ${newId}`, type: 'REST API', status: 'Online', lastSync: 'Just now', icon: Server },
-      ...connectors
-    ]);
-  };
-
-  const handleRemoveConnector = (id: number) => {
-    setConnectors(connectors.filter(c => c.id !== id));
-  };
-
-  const handleInviteUser = () => {
-    const newId = users.length + 1;
-    setUsers([
-      ...users,
-      { id: newId, name: 'New Engineer', email: `engineer${newId}@greenarc.com`, role: 'Viewer', status: 'Pending' }
-    ]);
-  };
-
-  const handleRemoveUser = (id: number) => {
-    setUsers(users.filter(u => u.id !== id));
-  };
-
-  const startEditing = (u: any) => {
-    setEditingUserId(u.id);
-    setEditFormData({ name: u.name, role: u.role, status: u.status });
-  };
-
-  const saveEdit = (id: number) => {
-    setUsers(users.map(u => u.id === id ? { ...u, name: editFormData.name, role: editFormData.role, status: editFormData.status } : u));
-    setEditingUserId(null);
-  };
-
-  // --- Custom Toggle Switch ---
-  const Toggle = ({ checked, onChange }: { checked: boolean, onChange: () => void }) => (
-    <button 
-      onClick={onChange}
-      className={cn(
-        "w-11 h-6 rounded-full flex items-center transition-colors px-1",
-        checked ? "bg-[#2D71F7]" : "bg-gray-200"
-      )}
-    >
-      <div className={cn(
-        "w-4 h-4 rounded-full bg-white shadow-sm transition-transform",
-        checked ? "translate-x-5" : "translate-x-0"
-      )} />
-    </button>
+  const [tab, setTab] = useState<Tab>("profile");
+  return (
+    <DashboardLayout title="Settings" subtitle="Profile, roster, and which findings reach the bell">
+      <div className="fig-card flex flex-col gap-4 p-4 xl:flex-row">
+        <aside className="h-fit w-full shrink-0 rounded-xl bg-neutral-50 p-3 xl:w-[200px]">
+          <p className="mb-2 px-2 text-[12px] font-medium text-neutral-500">Settings</p>
+          {([
+            { id: "profile" as const, label: "Profile", icon: User },
+            { id: "employees" as const, label: "Employees", icon: IdentificationCard },
+            { id: "devices" as const, label: "Devices", icon: HardDrives },
+            { id: "notify" as const, label: "Notification", icon: Bell },
+          ]).map((item) => {
+            const Ico = item.icon;
+            const on = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={cn(
+                  "relative mb-0.5 flex h-10 w-full items-center gap-2 overflow-hidden px-3 text-[14px] font-medium",
+                  on ? "bg-white text-brand-600" : "text-neutral-700 hover:bg-white/60",
+                )}
+                style={{ borderRadius: "0 8px 8px 0" }}
+              >
+                {on && <span className="absolute inset-y-0 left-0 w-[3px] bg-brand-600" />}
+                <Ico size={18} weight={on ? "fill" : "regular"} />
+                {item.label}
+              </button>
+            );
+          })}
+        </aside>
+        {tab === "profile" && <ProfilePane />}
+        {tab === "employees" && <EmployeesPane />}
+        {tab === "devices" && <DevicesPane />}
+        {tab === "notify" && <NotifyPane />}
+      </div>
+    </DashboardLayout>
   );
+}
+
+function ProfilePane() {
+  const [form, setForm] = useState<Profile>(loadProfile);
+  const [saved, setSaved] = useState(false);
+  const [showPw, setShowPw] = useState({ last: false, next: false, confirm: false });
+  const [pw, setPw] = useState({ last: "", next: "", confirm: "" });
+  const [pwNote, setPwNote] = useState("");
+  const file = useRef<HTMLInputElement>(null);
+
+  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  const save = () => {
+    saveProfile(form);
+    window.dispatchEvent(new Event("greenarc-profile"));
+    if (pw.next) {
+      if (pw.next !== pw.confirm) {
+        setPwNote("New password and confirmation do not match.");
+        return;
+      }
+      setPw({ last: "", next: "", confirm: "" });
+      setPwNote("Password updated on this device only.");
+    } else {
+      setPwNote("");
+    }
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1600);
+  };
 
   return (
-    <DashboardLayout title="Settings">
-      <div className="flex flex-col gap-8 pb-16 animate-in fade-in duration-200 w-full max-w-[1000px] mx-auto pt-6">
-        
-        {/* Page Header */}
-        <div className="mb-2">
-          <h1 className="text-[22px] font-bold text-[#132649] tracking-tight">Platform Settings</h1>
-          <p className="text-[14px] text-[#666D80] mt-1">Manage configurations, alerts, hardware connections, and team access.</p>
+    <section className="min-w-0 flex-1">
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-medium text-black">Profile Settings</h2>
+          <p className="text-[13px] text-ui-muted">Name, employee ID, and access for the plant-manager account.</p>
         </div>
+        <Button variant="primary" size="small" onClick={save}>{saved ? "Saved" : "Save"}</Button>
+      </div>
 
-        {/* ── 1. Configuration Section (List Layout) ── */}
-        <div className="bg-white rounded-3xl border border-[#E4E7EE] shadow-sm overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-[#E4E7EE] bg-[#F9FAFB]/50">
-            <h3 className="text-[16px] font-bold text-[#132649]">Environmental & Financial Baselines</h3>
-            <p className="text-[13px] text-[#666D80] mt-1">These values drive the calculations for carbon footprint algorithms.</p>
+      <Block title="Personal Information">
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="grid size-16 place-items-center overflow-hidden rounded-full bg-[#C6EDE5] text-success-700">
+            {form.photo ? <img src={form.photo} alt="" className="size-full object-cover" /> : <User size={24} />}
           </div>
-          
-          <div className="px-6 flex flex-col">
-            <div className="flex items-center justify-between py-6 border-b border-[#E4E7EE]">
-              <div className="max-w-[60%]">
-                <h4 className="text-[14px] font-bold text-[#132649]">Grid Emission Factor (kgCO₂/kWh)</h4>
-                <p className="text-[13px] text-[#666D80] mt-1">Determines how electricity consumption translates into Scope 2 carbon emissions.</p>
-              </div>
-              <input type="number" defaultValue={0.71} step={0.01} className="h-10 w-32 px-3 text-right bg-white border border-[#E4E7EE] rounded-lg text-[14px] font-semibold text-[#132649] outline-none focus:border-[#2D71F7] transition-all shadow-sm" />
-            </div>
-
-            <div className="flex items-center justify-between py-6 border-b border-[#E4E7EE]">
-              <div className="max-w-[60%]">
-                <h4 className="text-[14px] font-bold text-[#132649]">Internal Carbon Price (₹/tCO₂e)</h4>
-                <p className="text-[13px] text-[#666D80] mt-1">The projected cost per ton of carbon. Used to calculate the 'At Risk' penalty.</p>
-              </div>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#666D80] text-[14px] font-medium">₹</span>
-                <input type="number" defaultValue={2500} className="h-10 w-32 pl-7 pr-3 text-right bg-white border border-[#E4E7EE] rounded-lg text-[14px] font-semibold text-[#132649] outline-none focus:border-[#2D71F7] transition-all shadow-sm" />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between py-6 border-b border-[#E4E7EE]">
-              <div className="max-w-[60%]">
-                <h4 className="text-[14px] font-bold text-[#132649]">Target SEC Baseline (kWh/t)</h4>
-                <p className="text-[13px] text-[#666D80] mt-1">The ideal specific energy consumption benchmark for this manufacturing unit.</p>
-              </div>
-              <input type="number" defaultValue={45.0} className="h-10 w-32 px-3 text-right bg-white border border-[#E4E7EE] rounded-lg text-[14px] font-semibold text-[#132649] outline-none focus:border-[#2D71F7] transition-all shadow-sm" />
-            </div>
-
-            <div className="flex items-center justify-between py-6">
-              <div className="max-w-[60%]">
-                <h4 className="text-[14px] font-bold text-[#132649]">Default Compliance Standard</h4>
-                <p className="text-[13px] text-[#666D80] mt-1">The default framework used when exporting compliance PDFs and logs.</p>
-              </div>
-              <select className="h-10 w-48 px-3 bg-white border border-[#E4E7EE] rounded-lg text-[13px] font-semibold text-[#132649] outline-none focus:border-[#2D71F7] transition-all cursor-pointer shadow-sm">
-                <option>BRSR Core (India)</option>
-                <option>GHG Protocol</option>
-                <option>ISO 50001</option>
-              </select>
-            </div>
+          <div className="mr-auto">
+            <p className="text-[14px] font-medium text-black">Profile Photo</p>
+            <p className="text-[12px] text-ui-muted">Shown in the topbar. Stored on this device.</p>
           </div>
-
-          <div className="p-4 bg-gray-50 border-t border-[#E4E7EE] flex justify-end">
-            <Button 
-              onClick={handleSaveConfig}
-              disabled={configState !== 'idle'}
-              className={cn(
-                "rounded-lg h-10 px-6 text-[13px] font-bold shadow-sm transition-all gap-2",
-                configState === 'saved' ? "bg-green-600 hover:bg-green-700 text-white" : "bg-[#132649] hover:bg-[#0B1730] text-white"
-              )}
-            >
-              {configState === 'saving' && <Loader2 className="w-4 h-4 animate-spin" />}
-              {configState === 'saved' && <CheckCircle2 className="w-4 h-4" />}
-              {configState === 'idle' && 'Save Configuration'}
-              {configState === 'saving' && 'Saving...'}
-              {configState === 'saved' && 'Saved!'}
-            </Button>
-          </div>
+          <input ref={file} type="file" accept="image/*" className="hidden" onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => set("photo", String(reader.result ?? ""));
+            reader.readAsDataURL(f);
+          }} />
+          <Button variant="stroke" size="small" onClick={() => set("photo", "")}>Delete</Button>
+          <Button variant="primary" size="small" onClick={() => file.current?.click()}>Upload</Button>
         </div>
-
-        {/* ── 2. Alerts Section (List Layout) ── */}
-        <div className="bg-white rounded-3xl border border-[#E4E7EE] shadow-sm overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-[#E4E7EE] bg-[#F9FAFB]/50">
-            <h3 className="text-[16px] font-bold text-[#132649]">Machine Status Thresholds</h3>
-            <p className="text-[13px] text-[#666D80] mt-1">Configure exactly when the MRI engine should flag an asset as 'Leaking' or 'Warning'.</p>
-          </div>
-
-          <div className="px-6 flex flex-col">
-            <div className="flex items-center justify-between py-6 border-b border-[#E4E7EE]">
-              <div className="max-w-[60%]">
-                <h4 className="text-[14px] font-bold text-[#132649]">Leak Loss Threshold (kWh/hr)</h4>
-                <p className="text-[13px] text-[#666D80] mt-1">If air/gas leak loss exceeds this amount, the asset drops to 'Leaking' status.</p>
-              </div>
-              <input type="number" defaultValue={10} className="h-10 w-24 px-3 text-center bg-white border border-[#E4E7EE] rounded-lg text-[14px] font-semibold text-[#132649] outline-none focus:border-[#2D71F7] transition-all shadow-sm" />
-            </div>
-
-            <div className="flex items-center justify-between py-6 border-b border-[#E4E7EE]">
-              <div className="max-w-[60%]">
-                <h4 className="text-[14px] font-bold text-[#132649]">Critical SEC Warning (%)</h4>
-                <p className="text-[13px] text-[#666D80] mt-1">If energy consumption spikes this percentage above baseline, flag as 'Warning'.</p>
-              </div>
-              <input type="number" defaultValue={15} className="h-10 w-24 px-3 text-center bg-white border border-[#E4E7EE] rounded-lg text-[14px] font-semibold text-[#132649] outline-none focus:border-[#2D71F7] transition-all shadow-sm" />
-            </div>
-
-            <div className="py-6">
-              <h4 className="text-[14px] font-bold text-[#132649] mb-4">Notification Routing</h4>
-              <div className="flex flex-col gap-0 border border-[#E4E7EE] rounded-xl overflow-hidden bg-white shadow-sm">
-                
-                <div className="flex items-center justify-between p-4 border-b border-[#E4E7EE]">
-                  <div>
-                    <p className="text-[13px] font-semibold text-[#132649]">In-app UI alerts</p>
-                    <p className="text-[12px] text-[#666D80] mt-0.5">Show notifications in the top bell icon.</p>
-                  </div>
-                  <Toggle checked={notifications.inApp} onChange={() => setNotifications(p => ({...p, inApp: !p.inApp}))} />
-                </div>
-
-                <div className="flex items-center justify-between p-4 border-b border-[#E4E7EE]">
-                  <div>
-                    <p className="text-[13px] font-semibold text-[#132649]">Email Summaries</p>
-                    <p className="text-[12px] text-[#666D80] mt-0.5">Dispatch emails for Critical Faults.</p>
-                  </div>
-                  <Toggle checked={notifications.email} onChange={() => setNotifications(p => ({...p, email: !p.email}))} />
-                </div>
-
-                <div className="flex items-center justify-between p-4">
-                  <div>
-                    <p className="text-[13px] font-semibold text-[#132649]">SMS Dispatch</p>
-                    <p className="text-[12px] text-[#666D80] mt-0.5">Send texts to On-site Engineers for immediate action.</p>
-                  </div>
-                  <Toggle checked={notifications.sms} onChange={() => setNotifications(p => ({...p, sms: !p.sms}))} />
-                </div>
-
-              </div>
-            </div>
-          </div>
-          
-          <div className="p-4 bg-gray-50 border-t border-[#E4E7EE] flex justify-end">
-            <Button 
-              onClick={handleSaveAlerts}
-              disabled={alertsState !== 'idle'}
-              className={cn(
-                "rounded-lg h-10 px-6 text-[13px] font-bold shadow-sm transition-all gap-2",
-                alertsState === 'saved' ? "bg-green-600 hover:bg-green-700 text-white" : "bg-[#132649] hover:bg-[#0B1730] text-white"
-              )}
-            >
-              {alertsState === 'saving' && <Loader2 className="w-4 h-4 animate-spin" />}
-              {alertsState === 'saved' && <CheckCircle2 className="w-4 h-4" />}
-              {alertsState === 'idle' && 'Update Thresholds'}
-              {alertsState === 'saving' && 'Updating...'}
-              {alertsState === 'saved' && 'Updated!'}
-            </Button>
-          </div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <Field label="First Name" value={form.firstName} onChange={(v) => set("firstName", v)} />
+          <Field label="Last Name" value={form.lastName} onChange={(v) => set("lastName", v)} />
+          <Field label="Employee ID" value={form.employeeId} onChange={(v) => set("employeeId", v)} />
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium text-black">Department</span>
+            <select value={form.department} onChange={(e) => set("department", e.target.value)} className="h-10 w-full rounded-xl border border-neutral-300 bg-white px-3 text-[14px] outline-none">
+              {["Operations", "Maintenance", "Sustainability", "HR", "Finance"].map((d) => <option key={d}>{d}</option>)}
+            </select>
+          </label>
         </div>
+      </Block>
 
-        {/* ── 3. Integrations Section ── */}
-        <div className="bg-white rounded-3xl border border-[#E4E7EE] shadow-sm flex flex-col overflow-hidden">
-          <div className="p-6 border-b border-[#E4E7EE] bg-[#F9FAFB]/50 flex items-center justify-between">
-            <div>
-              <h3 className="text-[16px] font-bold text-[#132649]">IoT Hardware Connectors</h3>
-              <p className="text-[13px] text-[#666D80] mt-1">Manage ingress endpoints syncing data into GreenArc.</p>
-            </div>
-            <Button 
-              onClick={handleAddConnector}
-              className="bg-white border border-[#E4E7EE] hover:bg-gray-50 text-[#132649] rounded-lg h-9 px-4 text-[12px] font-bold shadow-sm transition-all gap-2"
-            >
-              <Plus className="w-4 h-4" /> Add Connection
+      <Block title="Account Information">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Username" value={form.username} onChange={(v) => set("username", v)} />
+          <Field label="Email" value={form.email} onChange={(v) => set("email", v)} />
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium text-black">Phone Number</span>
+            <span className="flex gap-2">
+              <span className="grid h-10 w-16 place-items-center rounded-xl border border-neutral-300 text-[13px]">{form.country}</span>
+              <input value={form.phone} onChange={(e) => set("phone", e.target.value)} className="h-10 min-w-0 flex-1 rounded-xl border border-neutral-300 px-3 text-[14px] outline-none" />
+            </span>
+          </label>
+          <Field label="Right Access" value={form.access} onChange={(v) => set("access", v)} />
+        </div>
+      </Block>
+
+      <Block title="Change Password">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <PwField label="Last Password" value={pw.last} show={showPw.last} onToggle={() => setShowPw((s) => ({ ...s, last: !s.last }))} onChange={(v) => setPw((p) => ({ ...p, last: v }))} />
+          <span />
+          <PwField label="New Password" value={pw.next} show={showPw.next} onToggle={() => setShowPw((s) => ({ ...s, next: !s.next }))} onChange={(v) => setPw((p) => ({ ...p, next: v }))} />
+          <PwField label="Confirm Password" value={pw.confirm} show={showPw.confirm} onToggle={() => setShowPw((s) => ({ ...s, confirm: !s.confirm }))} onChange={(v) => setPw((p) => ({ ...p, confirm: v }))} />
+        </div>
+        {pwNote && <p className="mt-3 text-[13px] text-ui-muted">{pwNote}</p>}
+      </Block>
+    </section>
+  );
+}
+
+function EmployeesPane() {
+  const [rows, setRows] = useState<Employee[]>(loadEmployees);
+  const [filter, setFilter] = useState<"All" | Employee["access"]>("All");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [draft, setDraft] = useState({ name: "", employeeId: "", position: "", access: "Read-Only" as Employee["access"] });
+
+  const visible = rows.filter((r) => filter === "All" || r.access === filter);
+
+  const persist = (next: Employee[]) => {
+    setRows(next);
+    saveEmployees(next);
+  };
+
+  return (
+    <section className="min-w-0 flex-1">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-medium text-black">Employee List</h2>
+          <p className="text-[13px] text-ui-muted">Who can open the assessment on this facility.</p>
+        </div>
+        <div className="flex gap-2">
+          <div className="relative">
+            <Button variant="stroke" size="small" className="gap-2" onClick={() => setFilterOpen((v) => !v)}>
+              <Funnel size={14} /> Filter
             </Button>
-          </div>
-
-          <div className="p-6">
-            <div className="grid grid-cols-2 gap-4">
-              {connectors.map((conn) => (
-                <div key={conn.id} className="bg-white border border-[#E4E7EE] rounded-xl p-5 shadow-sm flex flex-col gap-5 animate-in fade-in slide-in-from-bottom-2">
-                  <div className="flex justify-between items-start">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-gray-50 border border-[#E4E7EE] flex items-center justify-center shadow-sm">
-                        <conn.icon className="w-5 h-5 text-[#132649]" />
-                      </div>
-                      <div>
-                        <h4 className="text-[14px] font-bold text-[#132649] leading-tight">{conn.name}</h4>
-                        <p className="text-[12px] text-[#666D80] mt-0.5 font-medium">{conn.type}</p>
-                      </div>
-                    </div>
-                    <button 
-                      onClick={() => handleRemoveConnector(conn.id)}
-                      className="text-gray-400 hover:text-red-500 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                  
-                  <div className="flex justify-between items-center pt-3 border-t border-[#E4E7EE]/60 mt-auto">
-                    <span className="text-[11px] text-[#666D80] font-medium">Last Sync: {conn.lastSync}</span>
-                    <span className={cn(
-                      "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider",
-                      conn.status === 'Online' ? "bg-[#E3F7F2] text-[#146E3C] border-[#146E3C]/20" : "bg-red-50 text-red-600 border-red-200"
-                    )}>
-                      <span className={cn("w-1.5 h-1.5 rounded-full", conn.status === 'Online' ? "bg-[#146E3C]" : "bg-red-500")} />
-                      {conn.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-            {connectors.length === 0 && (
-              <div className="text-center py-10 border-2 border-dashed border-[#E4E7EE] rounded-xl">
-                <p className="text-[13px] text-[#666D80] font-medium">No connectors added. Click "Add Connection" to start.</p>
+            {filterOpen && (
+              <div className="absolute right-0 top-11 z-10 w-48 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                {(["All", "Admin", "Operational Control", "Read-Only"] as const).map((f) => (
+                  <button key={f} type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setFilter(f); setFilterOpen(false); }}>
+                    {f}
+                  </button>
+                ))}
               </div>
             )}
           </div>
+          <Button variant="primary" size="small" className="gap-2" onClick={() => setAddOpen(true)}>
+            <Plus size={14} /> Add Employee
+          </Button>
         </div>
-
-        {/* ── 4. RBAC Section ── */}
-        <div className="bg-white rounded-3xl border border-[#E4E7EE] shadow-sm flex flex-col overflow-hidden">
-          <div className="p-6 border-b border-[#E4E7EE] bg-[#F9FAFB]/50 flex items-center justify-between">
-            <div>
-              <h3 className="text-[16px] font-bold text-[#132649]">Role-Based Access Control (RBAC)</h3>
-              <p className="text-[13px] text-[#666D80] mt-1">Govern which team members can modify configurations.</p>
-            </div>
-            <Button 
-              onClick={handleInviteUser}
-              className="bg-[#2D71F7] hover:bg-blue-600 text-white rounded-lg h-9 px-4 text-[12px] font-bold shadow-sm transition-all gap-2"
-            >
-              <Plus className="w-4 h-4" /> Invite Member
-            </Button>
-          </div>
-
-          <div>
-            <table className="w-full text-left">
-              <thead className="bg-white border-b border-[#E4E7EE]">
-                <tr>
-                  <th className="py-3 px-6 text-[11px] font-bold text-[#666D80] uppercase tracking-wider">User</th>
-                  <th className="py-3 px-6 text-[11px] font-bold text-[#666D80] uppercase tracking-wider">Role</th>
-                  <th className="py-3 px-6 text-[11px] font-bold text-[#666D80] uppercase tracking-wider">Status</th>
-                  <th className="py-3 px-6 text-[11px] font-bold text-[#666D80] uppercase tracking-wider text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((u) => (
-                  <tr key={u.id} className="border-b border-[#E4E7EE]/60 last:border-0 hover:bg-gray-50/50 transition-colors animate-in fade-in">
-                    <td className="py-3 px-6">
-                      {editingUserId === u.id ? (
-                        <input 
-                          type="text" 
-                          value={editFormData.name}
-                          onChange={(e) => setEditFormData({...editFormData, name: e.target.value})}
-                          className="h-8 px-2 text-[13px] font-bold text-[#132649] border border-[#2D71F7] rounded w-full outline-none bg-blue-50/50"
-                        />
-                      ) : (
-                        <>
-                          <p className="text-[13px] font-bold text-[#132649]">{u.name}</p>
-                          <p className="text-[12px] font-medium text-[#666D80] mt-0.5">{u.email}</p>
-                        </>
-                      )}
-                    </td>
-                    <td className="py-3 px-6">
-                      {editingUserId === u.id ? (
-                        <select 
-                          value={editFormData.role}
-                          onChange={(e) => setEditFormData({...editFormData, role: e.target.value})}
-                          className="h-8 px-2 text-[12px] font-bold text-[#132649] border border-[#2D71F7] rounded w-full outline-none bg-blue-50/50"
-                        >
-                          <option>Plant Manager</option>
-                          <option>Sustainability Officer</option>
-                          <option>Maintenance Engineer</option>
-                          <option>Viewer</option>
-                        </select>
-                      ) : (
-                        <span className="inline-flex px-2 py-1 bg-gray-100 text-[#132649] text-[11px] font-bold rounded border border-[#E4E7EE]">
-                          {u.role}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-6">
-                      {editingUserId === u.id ? (
-                        <select 
-                          value={editFormData.status}
-                          onChange={(e) => setEditFormData({...editFormData, status: e.target.value})}
-                          className="h-8 px-2 text-[12px] font-bold text-[#132649] border border-[#2D71F7] rounded w-full outline-none bg-blue-50/50"
-                        >
-                          <option>Active</option>
-                          <option>Pending</option>
-                        </select>
-                      ) : (
-                        <span className={cn(
-                          "text-[12px] font-bold",
-                          u.status === 'Active' ? "text-green-600" : "text-amber-600"
-                        )}>
-                          {u.status}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-6 text-right">
-                      <div className="flex items-center justify-end gap-3">
-                        {editingUserId === u.id ? (
-                          <button 
-                            onClick={() => saveEdit(u.id)}
-                            className="text-white bg-[#2D71F7] hover:bg-blue-600 rounded p-1 transition-colors"
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                        ) : (
-                          <button 
-                            onClick={() => startEditing(u)}
-                            className="text-[#666D80] hover:text-[#132649] transition-colors p-1"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                        )}
-                        <button 
-                          onClick={() => handleRemoveUser(u.id)}
-                          className="text-[#666D80] hover:text-red-500 transition-colors p-1"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {users.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="py-10 text-center text-[13px] text-[#666D80] font-medium">
-                      No users found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* ── 5. Activity & Notification History ── */}
-        <div className="bg-white rounded-3xl border border-[#E4E7EE] shadow-sm flex flex-col overflow-hidden">
-          <div className="p-6 border-b border-[#E4E7EE] bg-[#F9FAFB]/50 flex items-center justify-between">
-            <div>
-              <h3 className="text-[16px] font-bold text-[#132649]">Activity & Notification History</h3>
-              <p className="text-[13px] text-[#666D80] mt-1">Audit log of all system alerts, machine status changes, and team activities.</p>
-            </div>
-            <Button className="bg-white border border-[#E4E7EE] hover:bg-gray-50 text-[#132649] rounded-lg h-9 px-4 text-[12px] font-bold shadow-sm transition-all">
-              Export Log (CSV)
-            </Button>
-          </div>
-
-          <div className="divide-y divide-[#E4E7EE]/60">
-            {[
-              {
-                kind: 'alert',
-                actor: { name: 'Compressor C-4', initials: 'C4' },
-                workspace: 'Pneumatic System',
-                summary: 'Air Leak Detected: Asset is losing >10 kWh/hr. Flagged as Leaking.',
-                timestamp: '10 min ago',
-                colorClass: 'bg-red-50 text-red-600 border-red-200',
-                label: 'Critical'
-              },
-              {
-                kind: 'offline',
-                actor: { name: 'Legacy Pump', initials: 'LP' },
-                workspace: 'Water Intake',
-                summary: 'MQTT connection lost for 4 hours. No live data incoming.',
-                timestamp: '4 hours ago',
-                colorClass: 'bg-amber-50 text-amber-600 border-amber-200',
-                label: 'Offline'
-              },
-              {
-                kind: 'insight',
-                actor: { name: 'Circular Advisor', initials: 'AI', avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=Insight&backgroundColor=2D71F7' },
-                workspace: 'Optimization Engine',
-                summary: 'Replacing Valve B seals could lower scope 2 emissions by 2.4%.',
-                timestamp: '1 day ago',
-                colorClass: 'bg-blue-50 text-[#2D71F7] border-blue-200',
-                label: 'Advisor'
-              },
-              {
-                kind: 'invite',
-                actor: { name: 'Sarah Connor', initials: 'SC', avatar: 'https://api.dicebear.com/7.x/notionists/svg?seed=Sarah&backgroundColor=e3f7f2' },
-                workspace: 'Team Management',
-                summary: 'Accepted your invitation to join as Sustainability Officer.',
-                timestamp: '2 days ago',
-                colorClass: 'bg-gray-100 text-[#132649] border-[#E4E7EE]',
-                label: 'Invite'
-              },
-              {
-                kind: 'report',
-                actor: { name: 'System Auto-Gen', initials: 'SYS' },
-                workspace: 'Compliance',
-                summary: 'Monthly BRSR Core compliance PDF is ready for download.',
-                timestamp: '2 days ago',
-                colorClass: 'bg-[#E3F7F2] text-[#146E3C] border-[#146E3C]/30',
-                label: 'Report'
-              },
-              {
-                kind: 'comment',
-                actor: { name: 'Vikram Singh', initials: 'VS' },
-                workspace: 'Action Plan',
-                summary: '"I have ordered the replacement seals for Valve B. Arriving tomorrow."',
-                timestamp: '3 days ago',
-                colorClass: 'bg-gray-100 text-[#132649] border-[#E4E7EE]',
-                label: 'Comment'
-              },
-            ].map((item, idx) => (
-              <div key={idx} className="flex gap-4 p-5 hover:bg-gray-50/50 transition-colors">
-                <div className="relative shrink-0">
-                  <div className="h-10 w-10 rounded-full bg-gray-100 border border-[#E4E7EE] overflow-hidden flex items-center justify-center shadow-sm">
-                    {item.actor.avatar ? (
-                      <img src={item.actor.avatar} alt={item.actor.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-[#666D80] text-[13px] font-bold">
-                        {item.actor.initials}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-[#132649] text-[14px] font-bold">
-                        {item.actor.name}
-                      </span>
-                      <span className={cn('px-1.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider border', item.colorClass)}>
-                        {item.label}
-                      </span>
-                    </div>
-                    <span className="text-[#666D80] text-[12px] font-medium shrink-0">
-                      {item.timestamp}
-                    </span>
-                  </div>
-                  <p className="text-[#666D80] mt-0.5 text-[11px] font-bold uppercase tracking-wider">
-                    {item.workspace}
-                  </p>
-                  <p className="text-[#132649] mt-1.5 text-[13px] font-medium leading-relaxed">
-                    {item.summary}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
       </div>
-    </DashboardLayout>
+      <div className="overflow-x-auto rounded-xl border border-neutral-200">
+        <table className="w-full min-w-[640px] text-left">
+          <thead>
+            <tr className="bg-neutral-50">
+              {["Employee Name", "Employee ID", "Position", "Access", ""].map((h) => (
+                <th key={h} className="px-4 py-3 text-[12px] font-medium text-black">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((r) => (
+              <tr key={r.id} className="border-t border-neutral-200">
+                <td className="px-4 py-3 text-[13px] font-medium">{r.name}</td>
+                <td className="px-4 py-3 text-[13px] text-ui-muted">{r.employeeId}</td>
+                <td className="px-4 py-3 text-[13px]">{r.position}</td>
+                <td className="px-4 py-3 text-[13px]">{r.access}</td>
+                <td className="relative px-4 py-3 text-right">
+                  <button type="button" className="grid size-8 place-items-center rounded-lg hover:bg-neutral-50" onClick={() => setMenu(menu === r.id ? null : r.id)} aria-label="Row actions">
+                    <DotsThreeVertical size={16} />
+                  </button>
+                  {menu === r.id && (
+                    <div className="absolute right-4 top-10 z-10 w-32 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                      <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { persist(rows.map((x) => x.id === r.id ? { ...x, access: x.access === "Read-Only" ? "Operational Control" : "Read-Only" } : x)); setMenu(null); }}>
+                        Toggle access
+                      </button>
+                      <button type="button" className="block w-full px-3 py-2 text-left text-[13px] text-danger hover:bg-neutral-50" onClick={() => { persist(rows.filter((x) => x.id !== r.id)); setMenu(null); }}>
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <FigModal open={addOpen} onClose={() => setAddOpen(false)} labelledBy="add-emp">
+        <h3 id="add-emp" className="text-[18px] font-medium text-black">Add Employee</h3>
+        <div className="mt-4 grid gap-3">
+          <Field label="Name" value={draft.name} onChange={(v) => setDraft((d) => ({ ...d, name: v }))} />
+          <Field label="Employee ID" value={draft.employeeId} onChange={(v) => setDraft((d) => ({ ...d, employeeId: v }))} />
+          <Field label="Position" value={draft.position} onChange={(v) => setDraft((d) => ({ ...d, position: v }))} />
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium">Access</span>
+            <select value={draft.access} onChange={(e) => setDraft((d) => ({ ...d, access: e.target.value as Employee["access"] }))} className="h-10 w-full rounded-xl border border-neutral-300 px-3 text-[14px]">
+              <option>Admin</option>
+              <option>Operational Control</option>
+              <option>Read-Only</option>
+            </select>
+          </label>
+        </div>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="stroke" size="small" onClick={() => setAddOpen(false)}>Cancel</Button>
+          <Button variant="primary" size="small" onClick={() => {
+            if (!draft.name.trim()) return;
+            persist([...rows, { id: `e-${Date.now()}`, ...draft, name: draft.name.trim() }]);
+            setDraft({ name: "", employeeId: "", position: "", access: "Read-Only" });
+            setAddOpen(false);
+          }}>Add</Button>
+        </div>
+      </FigModal>
+    </section>
+  );
+}
+
+function DevicesPane() {
+  const units = useRoster();
+  const [form, setForm] = useState<PlantUnit | null | "new">(null);
+  const [menu, setMenu] = useState<string | null>(null);
+
+  return (
+    <section className="min-w-0 flex-1">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-medium text-black">Devices</h2>
+          <p className="text-[13px] text-ui-muted">
+            Nameplate for billed units and extras declared on the plant graph. Demand is not editable.
+          </p>
+        </div>
+        <Button variant="primary" size="small" className="gap-1.5" onClick={() => setForm("new")}>
+          <Plus size={14} /> Add device
+        </Button>
+      </div>
+      <div className="overflow-hidden rounded-xl border border-neutral-200">
+        <table className="w-full text-left">
+          <thead className="bg-neutral-50">
+            <tr>
+              {["Device", "Kind", "Location", "Demand", "Status", ""].map((h) => (
+                <th key={h} className="px-4 py-3 text-[12px] font-medium text-black">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {units.map((u) => (
+              <tr key={u.id} className="border-t border-neutral-200">
+                <td className="px-4 py-3">
+                  <p className="text-[13px] font-medium">{u.label}</p>
+                  <p className="text-[12px] text-ui-muted">{u.name}</p>
+                </td>
+                <td className="px-4 py-3 text-[13px] text-ui-muted">{u.type}</td>
+                <td className="px-4 py-3 text-[13px] text-ui-muted">{u.location}</td>
+                <td className="px-4 py-3 text-[13px]">{u.kwhDisplay}</td>
+                <td className="px-4 py-3"><StatusChip status={u.status} on="paper" /></td>
+                <td className="relative px-4 py-3 text-right">
+                  <button type="button" className="grid size-8 place-items-center rounded-lg hover:bg-neutral-50" onClick={() => setMenu(menu === u.id ? null : u.id)} aria-label="Row actions">
+                    <DotsThreeVertical size={16} />
+                  </button>
+                  {menu === u.id && (
+                    <div className="absolute right-4 top-10 z-10 w-36 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                      <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setForm(u); setMenu(null); }}>
+                        Edit
+                      </button>
+                      {isExtra(u.id) ? (
+                        <button type="button" className="block w-full px-3 py-2 text-left text-[13px] text-danger hover:bg-neutral-50" onClick={() => { removeUnit(u.id); setMenu(null); }}>
+                          Remove
+                        </button>
+                      ) : (
+                        <p className="px-3 py-2 text-[12px] text-ui-muted">On the bill — keep</p>
+                      )}
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <DeviceFormModal
+        open={form !== null}
+        unit={form && form !== "new" ? form : null}
+        onClose={() => setForm(null)}
+        onSave={(u) => {
+          if (form === "new" || isExtra(u.id)) addUnit(u);
+          else patchUnit(u.id, u);
+          setForm(null);
+        }}
+      />
+    </section>
+  );
+}
+
+function NotifyPane() {
+  const [form, setForm] = useState<NotifyPrefs>(loadNotify);
+  const [saved, setSaved] = useState(false);
+
+  const save = () => {
+    saveNotify(form);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1600);
+  };
+
+  const alerts: { key: keyof NotifyPrefs["alerts"]; label: string }[] = [
+    { key: "closureGap", label: "Material closure gap" },
+    { key: "secGap", label: "SEC above cluster" },
+    { key: "measureDue", label: "Action-plan measure due" },
+    { key: "unmeasured", label: "Unmeasured train assets" },
+    { key: "scheme", label: "Scheme eligibility reminder" },
+  ];
+
+  return (
+    <section className="min-w-0 flex-1">
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-medium text-black">Notification</h2>
+          <p className="text-[13px] text-ui-muted">Which assessment events reach the findings bell.</p>
+        </div>
+        <Button variant="primary" size="small" onClick={save}>{saved ? "Saved" : "Save"}</Button>
+      </div>
+
+      <Block title="Alert Type" hint="Select the types of events you want to be notified about">
+        <ul className="space-y-3">
+          {alerts.map((a) => (
+            <li key={a.key} className="flex items-center justify-between gap-3">
+              <span className="text-[14px] font-medium text-black">{a.label}</span>
+              <Toggle checked={form.alerts[a.key]} onChange={() => setForm((f) => ({ ...f, alerts: { ...f.alerts, [a.key]: !f.alerts[a.key] } }))} />
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      <Block title="Notification Schedule" hint="Set when you want to receive alerts">
+        {([
+          ["receive", "Receive Alert"],
+          ["anytime", "Anytime"],
+          ["hours", "During Work Hours"],
+          ["silent", "Silent Mode"],
+        ] as const).map(([id, label]) => (
+          <label key={id} className="mb-2 flex items-center gap-3 text-[14px]">
+            <span className={cn("grid size-4 place-items-center rounded-full border", form.schedule === id ? "border-brand-600" : "border-neutral-400")}>
+              {form.schedule === id && <span className="size-2 rounded-full bg-brand-600" />}
+            </span>
+            <input type="radio" className="sr-only" checked={form.schedule === id} onChange={() => setForm((f) => ({ ...f, schedule: id }))} />
+            {label}
+          </label>
+        ))}
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-[13px] text-ui-muted">Turn off all notification schedule</span>
+          <Toggle checked={form.muted} onChange={() => setForm((f) => ({ ...f, muted: !f.muted }))} />
+        </div>
+      </Block>
+
+      <Block title="Alert Priority" hint="Decide which alerts are marked as urgent">
+        <label className="mb-3 block">
+          <span className="mb-1.5 block text-[13px] font-medium">High Priority</span>
+          <select value={form.priority.high} onChange={(e) => setForm((f) => ({ ...f, priority: { ...f.priority, high: e.target.value } }))} className="h-10 w-full max-w-xs rounded-xl border border-neutral-300 px-3 text-[14px]">
+            <option>Material findings</option>
+            <option>Critical Alerts</option>
+            <option>Closure gap</option>
+          </select>
+        </label>
+        <label className="mb-3 block">
+          <span className="mb-1.5 block text-[13px] font-medium">Medium Priority</span>
+          <select value={form.priority.medium} onChange={(e) => setForm((f) => ({ ...f, priority: { ...f.priority, medium: e.target.value } }))} className="h-10 w-full max-w-xs rounded-xl border border-neutral-300 px-3 text-[14px]">
+            <option>Action-plan measures</option>
+            <option>Maintenance Alerts</option>
+            <option>SEC gap</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-[13px] font-medium">Low Priority</span>
+          <select value={form.priority.low} onChange={(e) => setForm((f) => ({ ...f, priority: { ...f.priority, low: e.target.value } }))} className="h-10 w-full max-w-xs rounded-xl border border-neutral-300 px-3 text-[14px]">
+            <option>Unmeasured assets</option>
+            <option>Performance Alerts</option>
+            <option>Scheme reminders</option>
+          </select>
+        </label>
+      </Block>
+    </section>
+  );
+}
+
+function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-4 rounded-xl bg-neutral-50 p-5 last:mb-0">
+      <div className="mb-4">
+        <h3 className="text-[16px] font-medium text-black">{title}</h3>
+        {hint && <p className="text-[12px] text-ui-muted">{hint}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[13px] font-medium text-black">{label}</span>
+      <input value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-full rounded-xl border border-neutral-300 bg-white px-3 text-[14px] outline-none focus:border-brand-600" />
+    </label>
+  );
+}
+
+function PwField({
+  label, value, show, onToggle, onChange,
+}: { label: string; value: string; show: boolean; onToggle: () => void; onChange: (v: string) => void }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[13px] font-medium text-black">{label}</span>
+      <span className="relative block">
+        <input type={show ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-full rounded-xl border border-neutral-300 bg-white px-3 pr-10 text-[14px] outline-none" />
+        <button type="button" onClick={onToggle} className="absolute right-2 top-1/2 -translate-y-1/2 text-[12px] text-ui-muted">{show ? "Hide" : "Show"}</button>
+      </span>
+    </label>
+  );
+}
+
+function Toggle({ checked, onChange }: { checked: boolean; onChange: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={onChange}
+      className={cn("relative h-6 w-11 rounded-full transition-colors", checked ? "bg-brand-600" : "bg-neutral-300")}
+    >
+      <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform", checked ? "translate-x-[22px]" : "translate-x-0.5")} />
+    </button>
   );
 }
