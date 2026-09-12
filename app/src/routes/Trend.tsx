@@ -168,7 +168,7 @@ export default function TrendBenchmark() {
   }, [historicalData]);
 
   return (
-    <DashboardLayout>
+    <DashboardLayout title="Trend & Benchmark">
       <div className="flex flex-col gap-6 pb-10">
 
         {/* ── Top controls ── */}

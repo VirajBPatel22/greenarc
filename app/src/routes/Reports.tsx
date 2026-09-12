@@ -252,7 +252,7 @@ export default function Reports() {
   };
 
   return (
-    <DashboardLayout>
+    <DashboardLayout title="Compliance Report">
       <div className="flex flex-col gap-6 pb-10">
         
         {/* ── Header ── */}

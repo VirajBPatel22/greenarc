@@ -16,7 +16,7 @@
      A deliberate three-step stack so content separates on textured paper:
      paper  →  card  →  panel
      -------------------------------------------------------------------- */
-  --color-surface: #fafaf9; /* base under the hero scene */
+  --color-surface: #f8f4eb; /* the hero art's own paper tone — the phone hero's ground, so copy and in-flow art read as one sheet */
   --color-paper: #f3f0eb; /* base under the paper grain */
   --color-card: #ebe7dd; /* card shell sitting on the paper */
   --color-footer: #f9eee2; /* warmer ground, sampled from the footer art */
@@ -67,7 +67,11 @@
   /* --- Typography ------------------------------------------------------- */
   --font-display: Georgia, "Times New Roman", serif;
 
-  --text-display: clamp(3.4rem, 4.5vw, 5.55rem);
+  /* The 3.4rem floor only ever applies below ~1013px, where 4.5vw is smaller —
+     at 375px it forced the headline to four 59px lines and pushed the hero
+     135px past the fold. Lowering the floor leaves every desktop width
+     untouched (4.5vw wins there) and lets the phone hero fit one screen. */
+  --text-display: clamp(2.85rem, 4.5vw, 5.55rem);
   --text-display--line-height: 1.08;
   --text-display--letter-spacing: -0.065em;
 
@@ -114,8 +118,19 @@
    ========================================================================= */
 
 :root {
-  --surface-scene-image: url("/textures/hero-bg.avif");
-  --surface-scene-position: 50% 100%; /* anchor the ground line, crop the empty sky */
+  --surface-scene-image: url("/textures/hero-bg.avif?v=5");
+  /* Horizontal stays where it always was. On a phone `cover` shows only ~31%
+     of the width, and centred that window is mostly empty paper with the
+     figure inside it — which is what keeps the headline legible. Pushing x
+     toward the building framed more architecture but printed the copy over
+     a windowed facade, so it stays at 50%. On desktop there is no horizontal
+     crop at all, so x is inert there either way.
+
+     Vertical is the actual fix: centred, `cover` cuts the walking figure and
+     the ground line clean off on wide, short viewports — 2560x1200, 1680x820,
+     3440x1440 — and clears the figure by only 0.2% at 1920x1080. Anchored to
+     the bottom, the figure is whole at every size tested. */
+  --surface-scene-position: 50% 100%;
   --surface-scene-size: cover;
 
   --surface-grain-image: url("/textures/paper-grain.png");

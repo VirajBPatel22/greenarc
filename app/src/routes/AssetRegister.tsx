@@ -11,7 +11,7 @@ export default function AssetRegister() {
   const [selectedUnit, setSelectedUnit] = useState<string | null>(null);
 
   return (
-    <DashboardLayout>
+    <DashboardLayout title="Asset Register">
       {selectedUnit ? (
         <AssetDetailModal 
           isOpen={true} 
