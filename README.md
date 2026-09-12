@@ -276,6 +276,72 @@ in [`docs/PLAN.md`](docs/PLAN.md); evidence binding and voice intake in
 └── CLAUDE.md          rules for contributors and coding agents
 ```
 
+## What's still open
+
+The engine and dashboard backbone are done. Below is everything left, ordered by what unblocks something else.
+
+### 1 · UI forms (quick wins — APIs already exist, just need the form)
+
+| Screen | API endpoint | What to build |
+|---|---|---|
+| Billing period editor | `GET/PUT /facilities/{fid}/billing-periods` | Form: start date, end date, billed kWh, tariff — saves and triggers re-assessment |
+| Stream editor | `GET/POST/PUT/DELETE /facilities/{fid}/streams` | CRUD list for material / waste streams with weight and stream-type fields |
+
+Both endpoints are tested and wired. The pattern to follow is the **Add Device** flow in [`app/src/routes/AssetRegister.tsx`](app/src/routes/AssetRegister.tsx) — modal + `POST` + listen for the SSE `assessment.updated` event to refresh.
+
+### 2 · Reports page (currently static)
+
+[`app/src/routes/Reports.tsx`](app/src/routes/Reports.tsx) renders hardcoded chart data. Wire it to:
+- `GET /facilities/{fid}/history` for the trend series (same data Trend.tsx already uses)
+- `GET /facilities/{fid}/assessment` for the period summary row
+- Add an Export button — the payload is already fully structured, just `JSON.stringify` or render to CSV
+
+### 3 · Intake pipeline (Block 4 — not started)
+
+Goal: operator uploads a scanned electricity bill → the system extracts `billed_kwh`, `tariff_inr_per_kwh`, and the billing period. Landing zone is `POST /facilities/{fid}/documents`.
+
+What exists already: `docs/EVIDENCE.md` has the full spec. The domain engine is ready; it just needs a populated `FacilityInput` from the extraction step.
+
+Suggested stack: `pdfplumber` or `pypdf` → GPT-4o vision for scanned bills → structured output → `repo.save_facility()`. Keep it in `backend/adapters/ocr.py` so the domain stays clean.
+
+### 4 · RAG recommendation engine (Block 5 — not started)
+
+The MACC module already ranks interventions. What's missing: grounding the recommendation text in real BEE / GEDA / SIDBI scheme documents rather than hardcoded strings.
+
+Suggested stack: `chromadb` or `faiss` with chunked PDFs from `refs/` → retrieval at plan-generation time → LLM composes the recommendation sentence (it may **not** originate a number — see CLAUDE.md rule 4). Wire to `POST /facilities/{fid}/plan`.
+
+### 5 · Voice agent (Block 5 — not started)
+
+Natural-language query over the assessment: *"What would happen if I replaced the compressor?"* Lives in the Action Plan screen. Suggested stack: Whisper STT → system prompt with the current assessment JSON → Claude with tool use to call the engine re-assessment endpoint. See `docs/EVIDENCE.md §Voice` for the spec.
+
+### 6 · Demo replay auto-start
+
+`demo.sh` starts the API and Vite but does not start the replay. The judges will want to see the trend line grow live. Add to `demo.sh`:
+
+```bash
+$PY -m backend.replay --every 8 &
+```
+
+(already works; just wire it in so `./demo.sh` is one command to a full live demo.)
+
+### Running state (as of last commit)
+
+| Feature | Status |
+|---|---|
+| Engine + all 202 tests | done |
+| Dashboard KPIs, findings, advisor | done — live via SSE |
+| Plant Flow + Add Device round-trip | done — pipes seeded on first run |
+| Action Plan CRUD + drag reorder | done |
+| Trend chart (14-period history) | done — run `python -m backend.replay --every 0` to fill |
+| Billing period editor UI | **missing (API done)** |
+| Stream editor UI | **missing (API done)** |
+| Reports page — live data | **static (hardcoded charts)** |
+| Intake / OCR | **not started** |
+| RAG recommendations | **not started** |
+| Voice agent | **not started** |
+
+---
+
 ## Run it locally
 
 **Engine**
