@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Search, Bell, Settings, Command, Check, X, Circle, Settings as SettingsIcon } from 'lucide-react';
+import { Search, Bell, Settings, Command, Check, X, Circle, Settings as SettingsIcon, User, HelpCircle, LogOut } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
@@ -108,6 +108,10 @@ const defaultItems: ActivityItem[] = [
 export function Topbar() {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
+  
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  
   const navigate = useNavigate();
 
   // Watermelon UI States
@@ -115,11 +119,14 @@ export function Topbar() {
   const [activeTab, setActiveTab] = useState<ActivityTab>('all');
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
-  // Close dropdown if clicked outside
+  // Close dropdowns if clicked outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
         setIsNotifOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setIsProfileOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -367,14 +374,73 @@ export function Topbar() {
             <Settings className="w-[18px] h-[18px]" />
           </Link>
           
-          <button className="w-11 h-11 rounded-full overflow-hidden border-2 border-white shadow-sm ring-1 ring-[#E4E7EE]">
-            <img 
-              src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix&backgroundColor=e3f7f2" 
-              alt="Profile" 
-              className="w-full h-full object-cover"
-            />
-          </button>
-        </div>
+          {/* Profile Dropdown Container */}
+          <div className="relative" ref={profileRef}>
+            <button 
+              onClick={() => setIsProfileOpen(!isProfileOpen)}
+              className={cn(
+                "w-11 h-11 rounded-full overflow-hidden border-2 shadow-sm transition-all",
+                isProfileOpen ? "border-[#2D71F7] ring-2 ring-[#2D71F7]/20" : "border-white ring-1 ring-[#E4E7EE]"
+              )}
+            >
+              <img 
+                src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix&backgroundColor=e3f7f2" 
+                alt="Profile" 
+                className="w-full h-full object-cover"
+              />
+            </button>
+
+            {isProfileOpen && (
+              <div className="absolute right-0 top-14 w-[280px] bg-white rounded-2xl border border-[#E4E7EE] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] z-50 overflow-hidden animate-in fade-in slide-in-from-top-2">
+                
+                {/* Header Profile Info */}
+                <div className="p-5 border-b border-[#E4E7EE] bg-[#F9FAFB]/50 flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white shadow-sm">
+                    <img 
+                      src="https://api.dicebear.com/7.x/notionists/svg?seed=Felix&backgroundColor=e3f7f2" 
+                      alt="Profile" 
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="text-[14px] font-bold text-[#132649] leading-tight">Arjun Mehta</h3>
+                    <p className="text-[12px] font-medium text-[#666D80] mt-0.5">Plant Manager</p>
+                    <p className="text-[11px] text-[#666D80]/80">arjun@greenarc.com</p>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="p-2">
+                  <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#132649] hover:bg-blue-50/50 hover:text-[#2D71F7] transition-colors text-[13px] font-bold">
+                    <User className="w-4 h-4" />
+                    My Profile
+                  </button>
+                  <button 
+                    onClick={() => {
+                      setIsProfileOpen(false);
+                      navigate('/settings');
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#132649] hover:bg-blue-50/50 hover:text-[#2D71F7] transition-colors text-[13px] font-bold"
+                  >
+                    <SettingsIcon className="w-4 h-4" />
+                    Account Settings
+                  </button>
+                  <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#132649] hover:bg-blue-50/50 hover:text-[#2D71F7] transition-colors text-[13px] font-bold">
+                    <HelpCircle className="w-4 h-4" />
+                    Help & Support
+                  </button>
+                </div>
+
+                {/* Logout */}
+                <div className="p-2 border-t border-[#E4E7EE] bg-gray-50/50">
+                  <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors text-[13px] font-bold">
+                    <LogOut className="w-4 h-4" />
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
       </div>
     </header>
   );
