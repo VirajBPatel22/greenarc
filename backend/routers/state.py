@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .. import repo, state
 from ..events import broadcaster
 from ._deps import get_db, require_facility
+from engine.domain import factors as engine_factors
 
 router = APIRouter(tags=["state"])
 
@@ -188,3 +189,25 @@ async def get_notify(con: sqlite3.Connection = Depends(get_db)) -> dict:
 async def put_notify(prefs: NotifyPrefs, con: sqlite3.Connection = Depends(get_db)) -> dict:
     state.put_notify(con, prefs.model_dump())
     return state.get_notify(con)
+
+
+@router.get("/workspace/factors")
+async def get_factors() -> dict:
+    """Read-only emission factors from the engine, used for transparency in the Settings tab."""
+    return {
+        "version": engine_factors.FACTOR_SET_VERSION,
+        "items": [
+            {
+                "key": f.key,
+                "label": f.label,
+                "value": f.value,
+                "perUnit": f.per_unit,
+                "emissionUnit": f.emission_unit,
+                "authority": f.authority,
+                "version": f.version,
+                "url": f.url,
+                "note": f.note,
+            }
+            for f in engine_factors._FACTORS
+        ]
+    }

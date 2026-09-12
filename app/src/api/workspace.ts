@@ -11,6 +11,21 @@ import {
   type Employee, type NotifyPrefs, type Profile,
 } from "@/data/workspace";
 
+export interface FactorRegistry {
+  version: string;
+  items: {
+    key: string;
+    label: string;
+    value: number;
+    perUnit: string;
+    emissionUnit: string;
+    authority: string;
+    version: string;
+    url?: string;
+    note?: string;
+  }[];
+}
+
 import { OFFLINE, get, put } from "./client";
 import { createStore, useStore } from "./store";
 
@@ -55,4 +70,9 @@ export function saveEmployees(next: Employee[]): Promise<void> {
 export function saveNotify(next: NotifyPrefs): Promise<void> {
   notifyStore.set(next);
   return persist("/workspace/notify", next);
+}
+
+export async function loadFactors(): Promise<FactorRegistry | null> {
+  if (OFFLINE) return null;
+  return get<FactorRegistry>("/workspace/factors").catch(() => null);
 }

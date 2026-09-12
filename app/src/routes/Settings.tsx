@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import {
-  Bell, DotsThreeVertical, Funnel, HardDrives, IdentificationCard, Plus, User,
+  Bell, DotsThreeVertical, Funnel, HardDrives, IdentificationCard, Plus, User, Leaf,
 } from "@phosphor-icons/react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -10,20 +10,20 @@ import { StatusChip } from "@/components/chrome/StatusChip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  loadEmployees, loadNotify, loadProfile, saveEmployees, saveNotify, saveProfile,
+  loadEmployees, loadNotify, loadProfile, saveEmployees, saveNotify, saveProfile, loadFactors, type FactorRegistry
 } from "@/api/workspace";
 import { deleteNode } from "@/api/nodes";
 import type { Employee, NotifyPrefs, Profile } from "@/data/workspace";
 import { useRoster } from "@/data/roster";
 import type { PlantUnit } from "@/data/plant";
 
-type Tab = "profile" | "employees" | "notify" | "devices";
+type Tab = "profile" | "employees" | "notify" | "devices" | "factors";
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>("profile");
   return (
     <DashboardLayout title="Settings" subtitle="Profile, roster, and which findings reach the bell">
-      <div className="fig-card flex flex-col gap-4 p-4 xl:flex-row">
+      <div className="fig-card flex flex-col gap-4 p-4 xl:flex-row flex-1 min-h-0">
         <aside className="h-fit w-full shrink-0 rounded-xl bg-neutral-50 p-3 xl:w-[200px]">
           <p className="mb-2 px-2 text-[12px] font-medium text-neutral-500">Settings</p>
           {([
@@ -31,6 +31,7 @@ export default function SettingsPage() {
             { id: "employees" as const, label: "Employees", icon: IdentificationCard },
             { id: "devices" as const, label: "Devices", icon: HardDrives },
             { id: "notify" as const, label: "Notification", icon: Bell },
+            { id: "factors" as const, label: "Emission Factors", icon: Leaf },
           ]).map((item) => {
             const Ico = item.icon;
             const on = tab === item.id;
@@ -56,6 +57,7 @@ export default function SettingsPage() {
         {tab === "employees" && <EmployeesPane />}
         {tab === "devices" && <DevicesPane />}
         {tab === "notify" && <NotifyPane />}
+        {tab === "factors" && <FactorsPane />}
       </div>
     </DashboardLayout>
   );
@@ -88,7 +90,7 @@ function ProfilePane() {
   };
 
   return (
-    <section className="min-w-0 flex-1">
+    <section className="min-w-0 flex-1 overflow-y-auto scrollbar-none pr-1 -mr-1 pb-1">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-medium text-black">Profile Settings</h2>
@@ -173,8 +175,8 @@ function EmployeesPane() {
   };
 
   return (
-    <section className="min-w-0 flex-1">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <section className="min-w-0 flex-1 flex flex-col min-h-0">
+      <div className="mb-5 flex shrink-0 flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-medium text-black">Employee List</h2>
           <p className="text-[13px] text-ui-muted">Who can open the assessment on this facility.</p>
@@ -185,7 +187,7 @@ function EmployeesPane() {
               <Funnel size={14} /> Filter
             </Button>
             {filterOpen && (
-              <div className="absolute right-0 top-11 z-10 w-48 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+              <div className="absolute right-0 top-11 z-30 w-48 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
                 {(["All", "Admin", "Operational Control", "Read-Only"] as const).map((f) => (
                   <button key={f} type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setFilter(f); setFilterOpen(false); }}>
                     {f}
@@ -199,10 +201,10 @@ function EmployeesPane() {
           </Button>
         </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-neutral-200">
-        <table className="w-full min-w-[640px] text-left">
-          <thead>
-            <tr className="bg-neutral-50">
+      <div className="flex-1 min-h-0 overflow-auto scrollbar-none rounded-xl border border-neutral-200">
+        <table className="w-full min-w-[640px] text-left relative">
+          <thead className="sticky top-0 bg-neutral-50 z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-200">
+            <tr>
               {["Employee Name", "Employee ID", "Position", "Access", ""].map((h) => (
                 <th key={h} className="px-4 py-3 text-[12px] font-medium text-black">{h}</th>
               ))}
@@ -220,7 +222,7 @@ function EmployeesPane() {
                     <DotsThreeVertical size={16} />
                   </button>
                   {menu === r.id && (
-                    <div className="absolute right-4 top-10 z-10 w-32 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                    <div className="absolute right-4 top-10 z-30 w-32 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
                       <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { persist(rows.map((x) => x.id === r.id ? { ...x, access: x.access === "Read-Only" ? "Operational Control" : "Read-Only" } : x)); setMenu(null); }}>
                         Toggle access
                       </button>
@@ -271,8 +273,8 @@ function DevicesPane() {
   const [menu, setMenu] = useState<string | null>(null);
 
   return (
-    <section className="min-w-0 flex-1">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <section className="min-w-0 flex-1 flex flex-col min-h-0">
+      <div className="mb-5 flex shrink-0 flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-medium text-black">Devices</h2>
           <p className="text-[13px] text-ui-muted">
@@ -283,9 +285,9 @@ function DevicesPane() {
           <Plus size={14} /> Add device
         </Button>
       </div>
-      <div className="overflow-hidden rounded-xl border border-neutral-200">
-        <table className="w-full text-left">
-          <thead className="bg-neutral-50">
+      <div className="flex-1 min-h-0 overflow-auto scrollbar-none rounded-xl border border-neutral-200">
+        <table className="w-full text-left relative">
+          <thead className="sticky top-0 bg-neutral-50 z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-200">
             <tr>
               {["Device", "Kind", "Location", "Demand", "Status", ""].map((h) => (
                 <th key={h} className="px-4 py-3 text-[12px] font-medium text-black">{h}</th>
@@ -308,7 +310,7 @@ function DevicesPane() {
                     <DotsThreeVertical size={16} />
                   </button>
                   {menu === u.id && (
-                    <div className="absolute right-4 top-10 z-10 w-36 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
+                    <div className="absolute right-4 top-10 z-30 w-36 overflow-hidden rounded-xl border border-neutral-300 bg-white py-1 shadow-xl">
                       <button type="button" className="block w-full px-3 py-2 text-left text-[13px] hover:bg-neutral-50" onClick={() => { setForm(u); setMenu(null); }}>
                         Edit
                       </button>
@@ -356,7 +358,7 @@ function NotifyPane() {
   ];
 
   return (
-    <section className="min-w-0 flex-1">
+    <section className="min-w-0 flex-1 overflow-y-auto scrollbar-none pr-1 -mr-1 pb-1">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-[18px] font-medium text-black">Notification</h2>
@@ -471,7 +473,82 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: () => void 
       onClick={onChange}
       className={cn("relative h-6 w-11 rounded-full transition-colors", checked ? "bg-brand-600" : "bg-neutral-300")}
     >
-      <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform", checked ? "translate-x-[22px]" : "translate-x-0.5")} />
+      <span className={cn("absolute left-0 top-0.5 size-5 rounded-full bg-white shadow transition-transform", checked ? "translate-x-[22px]" : "translate-x-0.5")} />
     </button>
+  );
+}
+
+function FactorsPane() {
+  const [registry, setRegistry] = useState<FactorRegistry | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    loadFactors().then((res) => {
+      console.log("Factors API response:", res);
+      if (res) {
+        setRegistry(res);
+        setError(false);
+      } else {
+        setError(true);
+      }
+    }).catch((err) => {
+      console.error("Factors API error:", err);
+      setError(true);
+    });
+  }, []);
+
+  return (
+    <section className="min-w-0 flex-1 flex flex-col min-h-0">
+      <div className="mb-5 shrink-0">
+        <h2 className="text-[18px] font-medium text-black">Emission Factors</h2>
+        <p className="text-[13px] text-ui-muted">
+          Authoritative CO₂ conversion factors used for all carbon accounting. Maintained centrally by GreenArc based on published regulatory standards. {registry ? `Current version: ${registry.version}` : ""}
+        </p>
+      </div>
+      <div className="flex-1 min-h-0 overflow-auto scrollbar-none rounded-xl border border-neutral-200">
+        <table className="w-full min-w-[700px] text-left relative">
+          <thead className="sticky top-0 bg-neutral-50 z-10 after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-neutral-200">
+            <tr>
+              {["Material / Energy Source", "Value", "Unit", "Regulatory Authority"].map((h) => (
+                <th key={h} className="px-4 py-3 text-[12px] font-medium text-black">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {registry?.items.map((r) => (
+              <tr key={r.key} className="border-t border-neutral-200 hover:bg-neutral-50/50">
+                <td className="px-4 py-3">
+                  <p className="text-[13px] font-medium text-black">{r.label}</p>
+                </td>
+                <td className="px-4 py-3 text-[13px] font-mono text-brand-700">
+                  {r.value}
+                </td>
+                <td className="px-4 py-3 text-[13px] text-ui-muted">
+                  {r.emissionUnit} / {r.perUnit}
+                </td>
+                <td className="px-4 py-3">
+                  <p className="text-[12px] font-medium text-neutral-800">{r.authority}</p>
+                  <p className="text-[11px] text-ui-muted">{r.version}</p>
+                </td>
+              </tr>
+            ))}
+            {!registry && !error && (
+              <tr>
+                <td colSpan={4} className="px-4 py-8 text-center text-[13px] text-ui-muted">
+                  Loading factors...
+                </td>
+              </tr>
+            )}
+            {error && (
+              <tr>
+                <td colSpan={4} className="px-4 py-8 text-center text-[13px] text-danger">
+                  Failed to load emission factors from the backend.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
