@@ -1,5 +1,5 @@
 import {
-  CalendarDots, Faders, FileText, Files, FolderOpen, Gauge, Gear, HardDrives,
+  CalendarDots, FileText, Files, FolderOpen, Gauge, Gear, HardDrives,
   Hourglass, Question, Sparkle, SquaresFour, TrendUp, Wrench,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
@@ -34,29 +34,30 @@ export const NAV: NavSection[] = [
     heading: "Overview",
     items: [
       { to: "/", label: "Facility Overview", was: "Dashboard", icon: Gauge, ready: true },
-      { to: "/assets", label: "Asset Register", was: "Real Time Data", icon: SquaresFour },
-      { to: "/trend", label: "Trend & Benchmark", was: "Historical Data", icon: TrendUp },
+      { to: "/assets", label: "Asset Register", was: "Real Time Data", icon: SquaresFour, ready: true },
+      { to: "/trend", label: "Trend & Benchmark", was: "Historical Data", icon: TrendUp, ready: true },
     ],
   },
   {
     heading: "Facility",
     items: [
-      { to: "/plant", label: "Plant Flow", was: "Compressor", icon: Wrench },
-      { to: "/advisor", label: "Circular Advisor", was: "AI Recommendations", icon: Sparkle },
-      { to: "/actions", label: "Action Plan", was: "Maintenance Schedule", icon: CalendarDots },
+      { to: "/plant", label: "Plant Flow", was: "Compressor", icon: Wrench, ready: true },
+      { to: "/advisor", label: "Circular Advisor", was: "AI Recommendations", icon: Sparkle, ready: true },
+      { to: "/actions", label: "Action Plan", was: "Maintenance Schedule", icon: CalendarDots, ready: true },
     ],
   },
   {
     heading: "Reports",
     items: [
-      { to: "/report", label: "Compliance Report", was: "Generate Report", icon: FolderOpen },
+      { to: "/report", label: "Compliance Report", was: "Generate Report", icon: FolderOpen, ready: true },
     ],
   },
   {
     heading: "Others",
     items: [
-      { to: "/settings", label: "Settings", was: "Setting", icon: Faders },
-      { to: "/kit", label: "Component Kit", was: "Help", icon: Question, ready: true },
+      { to: "/settings", label: "Settings", was: "Setting", icon: Gear, ready: true },
+      { to: "/help", label: "Help", was: "Help", icon: Question, ready: true },
+      { to: "/kit", label: "Component Kit", was: "—", icon: Files, ready: true },
       { to: "/compare", label: "Compare to Figma", was: "—", icon: FileText, ready: true },
     ],
   },

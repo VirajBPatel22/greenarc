@@ -31,6 +31,24 @@
   }
 }
 
+@layer components {
+  /* Dashboard surfaces from Figma 20165:34889 — 12px radius, 1px greyscale-100. */
+  .fig-card {
+    @apply bg-white border border-neutral-300;
+    border-radius: 12px;
+  }
+  .fig-tile {
+    @apply grid size-10 shrink-0 place-items-center bg-neutral-100 text-brand-600;
+    border-radius: 8px;
+  }
+  .fig-iconbtn {
+    @apply grid size-12 shrink-0 place-items-center rounded-xl border border-neutral-300 bg-white text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-neutral-1000;
+  }
+  .fig-iconbtn-sm {
+    @apply grid size-10 shrink-0 place-items-center rounded-xl border border-neutral-300 bg-white text-neutral-700 transition-colors hover:bg-neutral-50 hover:text-black;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * Dashboard grids, on container queries rather than viewport breakpoints.
  *
@@ -73,4 +91,20 @@ main {
  * 1000 a 1280 window with the wide rail stacked them for no reason. */
 @container pane (min-width: 940px) {
   .dash-panels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@keyframes fig-flow {
+  to { stroke-dashoffset: -32; }
+}
+
+.fig-chevron {
+  animation: fig-chevron 1.8s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes fig-chevron {
+  from { transform: translateX(-8px); opacity: 0.25; }
+  18% { opacity: 1; }
+  to { transform: translateX(20px); opacity: 0.25; }
 }
