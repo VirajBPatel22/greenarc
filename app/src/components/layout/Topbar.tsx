@@ -237,8 +237,8 @@ export function Topbar() {
                         className={cn(
                           'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors',
                           activeTab === tab.id
-                            ? 'bg-[#132649] text-white shadow-sm'
-                            : 'text-[#666D80] hover:bg-gray-100 hover:text-[#132649]'
+                            ? 'bg-[#2D71F7] text-white shadow-sm'
+                            : 'text-[#666D80] hover:bg-blue-50 hover:text-[#2D71F7]'
                         )}
                       >
                         {tab.label}
