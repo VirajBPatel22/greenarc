@@ -44,23 +44,35 @@ function Cover() {
   const { kpi } = useFigures();
   const facility = a.facility;
   return (
-    <div className="relative hidden h-[min(980px,calc(100vh-2.5rem))] w-[720px] shrink-0 overflow-hidden rounded-[24px] bg-gradient-to-b from-[#F4F7FF] to-neutral-50 lg:block">
-      <div className="absolute left-[165px] top-[281px] h-[488px] w-[412px] rounded-full bg-brand-600/15 blur-[100px]" />
-      <div className="absolute left-5 top-7">
-        <BrandMark />
+    <div className="relative hidden h-[min(980px,calc(100vh-2.5rem))] w-[720px] shrink-0 overflow-hidden rounded-[24px] bg-[#2b8fa6] lg:block">
+      <img
+        src="/auth/cover.jpg"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+        draggable={false}
+      />
+      <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#0b2a33]/90 via-[#0b2a33]/45 to-transparent" />
+
+      <div className="absolute left-8 top-8 flex items-center gap-3 text-white">
+        <img src="/mark-white.svg" alt="" width={38} height={33} />
+        <span className="text-[18px] font-medium tracking-tight">GreenArc</span>
       </div>
-      <div className="absolute inset-x-10 bottom-16 rounded-[20px] border border-white/80 bg-white/80 p-8 shadow-xl backdrop-blur">
-        <p className="text-[13px] font-medium uppercase tracking-[0.08em] text-brand-600">Carbon MRI</p>
-        <h2 className="mt-2 text-[28px] font-medium leading-[1.3] text-black">
+
+      <div className="absolute inset-x-8 bottom-8 text-white">
+        <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-white/70">
+          Carbon MRI · {facility.district}
+        </p>
+        <h2 className="mt-3 max-w-[520px] text-[40px] font-medium leading-[1.1] tracking-[-0.02em]">
           {facility.name}
         </h2>
-        <p className="mt-2 text-[14px] text-ui-muted">
-          {facility.district} · {facility.contractDemandKva} kVA · {facility.productOutput.value} {facility.productOutput.unit}/yr
+        <p className="mt-3 max-w-[460px] text-[15px] leading-[1.55] text-white/75">
+          {facility.contractDemandKva} kVA contract demand · {facility.productOutput.value} {facility.productOutput.unit} a year.
+          Every figure below is computed from the bill and the plant graph, with a provenance tier attached.
         </p>
-        <dl className="mt-6 grid grid-cols-3 gap-3">
+        <dl className="mt-8 grid grid-cols-3 divide-x divide-white/20 border-t border-white/25">
           <Stat k="Baseline" v={fmtT(a.emissions.baselineT)} u="tCO₂e" />
           <Stat k="Closure gap" v={fmtPct(a.closure.rho)} u={`${fmtInt(a.closure.gapKwh)} kWh`} />
-          <Stat k="Identified" v={kpi.freeAbatement.value} u="/ yr" />
+          <Stat k="Identified saving" v={kpi.freeAbatement.value} u="per year" />
         </dl>
       </div>
     </div>
@@ -69,10 +81,10 @@ function Cover() {
 
 function Stat({ k, v, u }: { k: string; v: string; u: string }) {
   return (
-    <div className="rounded-xl bg-white p-3">
-      <dt className="text-[11px] text-ui-muted">{k}</dt>
-      <dd className="mt-1 text-[18px] font-medium text-black">{v}</dd>
-      <dd className="text-[12px] text-ui-muted">{u}</dd>
+    <div className="px-4 pt-4 first:pl-0 last:pr-0">
+      <dt className="text-[11px] uppercase tracking-[0.1em] text-white/60">{k}</dt>
+      <dd className="mt-1.5 text-[26px] font-medium leading-none tabular-nums text-white">{v}</dd>
+      <dd className="mt-1.5 text-[12px] text-white/65">{u}</dd>
     </div>
   );
 }
