@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, ArrowsCounterClockwise, ArrowSquareOut, Certificate,
-  ChartBar, CircleNotch, Factory, GearFine, Graph, Hammer,
-  Paperclip, ShareNetwork, Sparkle,
+  ChartBar, Check, CircleNotch, Factory, GearFine, Graph, Hammer,
+  Paperclip, PlusCircle, ShareNetwork, Sparkle,
 } from "@phosphor-icons/react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -16,9 +16,49 @@ import { unitsFromAssessment, type PlantUnit } from "@/data/plant";
 import { useAssessment } from "@/api/assessment";
 import { current } from "@/data/assessment";
 import { post, ApiError } from "@/api/client";
+import { planStore, putPlan, refreshPlan } from "@/api/plan";
+import { employeesStore } from "@/api/workspace";
+import type { PlanTask } from "@/data/plan";
 
 type AdvisorReply = { body: string; bullets: string[]; askUser?: string | null; source?: string };
 type HistoryItem = { role: "user" | "assistant"; content: string };
+
+/** Cut on a word boundary, never mid-word. */
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 40))}…`;
+}
+
+const ACTION_WORDS = /\b(should|apply|file|replace|install|repair|fix|upgrade|switch|insulate|retrofit|recover|reduce|schedule|commission)\b/i;
+
+/** Turn an advisor reply into a board card: the recommending sentence as title, the rest as body. */
+async function addToPlan(msg: Msg, question: string | null, unitId: string | null): Promise<PlanTask> {
+  const existing = planStore.get() ?? (await refreshPlan().then(() => planStore.get() ?? []));
+  const text = (msg.body || "").trim();
+  const sentences = text.split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+  const action = sentences.find((x) => ACTION_WORDS.test(x))
+    ?? msg.bullets?.find((x) => ACTION_WORDS.test(x))
+    ?? (question && question.length > 12 ? question : null)
+    ?? sentences[0] ?? msg.bullets?.[0] ?? "Advisor recommendation";
+  const title = clip(action.replace(/^(you|we) (should|could|can)\s+/i, (m) => m.slice(m.indexOf(" ") + 1)).replace(/^\w/, (c) => c.toUpperCase()), 90);
+  const rest = [text, ...(msg.bullets ?? []).map((b) => `• ${b}`)].filter(Boolean).join("\n").slice(0, 700);
+  const due = new Date(); due.setDate(due.getDate() + 30);
+  const assignee = employeesStore.get()[0]?.id ?? "";
+  const a = current();
+  const task: PlanTask = {
+    id: `user-${Date.now()}`,
+    title,
+    deviceId: unitId ?? msg.graphic?.id ?? a.facility.id,
+    body: rest || "Added from the Circular Advisor.",
+    column: "progress",
+    due: due.toISOString().slice(0, 10),
+    assigneeId: assignee,
+    source: "user",
+  };
+  putPlan([...existing, task]);
+  return task;
+}
 
 async function askAdvisor(
   query: string,
@@ -228,6 +268,22 @@ function Chat({
   }, [msgs]);
 
   const [useSearch, setUseSearch] = useState(false);
+  const [added, setAdded] = useState<Record<string, string>>({});   // msg id → task id
+  const [toast, setToast] = useState<string | null>(null);
+
+  const handleAddToPlan = async (m: Msg) => {
+    try {
+      const idx = msgs.findIndex((x) => x.id === m.id);
+      const question = idx > 0 ? msgs.slice(0, idx).reverse().find((x) => x.role === "user")?.body ?? null : null;
+      const task = await addToPlan(m, question, m.graphic?.id ?? null);
+      setAdded((x) => ({ ...x, [m.id]: task.id }));
+      setToast(`Added "${task.title}" to the action plan`);
+      setTimeout(() => setToast(null), 3500);
+    } catch {
+      setToast("Could not add to the action plan");
+      setTimeout(() => setToast(null), 3500);
+    }
+  };
 
   const send = async (text: string) => {
     const trimmed = text.trim();
@@ -309,8 +365,17 @@ function Chat({
               setDraft(text);
               setTimeout(() => composerInputRef.current?.focus(), 50);
             }}
+            onAddToPlan={handleAddToPlan}
+            added={Boolean(added[m.id])}
           />
         ))}
+        {toast && (
+          <div className="sticky bottom-2 z-10 flex justify-center">
+            <button type="button" onClick={() => navigate("/action-plan")} className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2 text-[12px] font-medium text-black shadow-lg hover:border-brand-300">
+              <Check size={13} weight="bold" className="text-success-700" /> {toast} · <span className="text-brand-600">Open board</span>
+            </button>
+          </div>
+        )}
         {files.length > 0 && (
           <p className="text-[12px] text-ui-muted">Attached this session: {files.join(", ")}.</p>
         )}
@@ -343,7 +408,7 @@ function seed(topic: Topic | null, _units: PlantUnit[]): Msg[] {
 }
 
 function Bubble({
-  msg, onPick, onOpen, onReport, onSend, onPrefill,
+  msg, onPick, onOpen, onReport, onSend, onPrefill, onAddToPlan, added,
 }: {
   msg: Msg;
   onPick: (u: PlantUnit) => void;
@@ -351,6 +416,8 @@ function Bubble({
   onReport: (u: PlantUnit) => void;
   onSend: (text: string) => void;
   onPrefill: (text: string) => void;
+  onAddToPlan: (m: Msg) => void;
+  added: boolean;
 }) {
   if (msg.role === "user") {
     return (
@@ -432,8 +499,20 @@ function Bubble({
           </div>
         )}
 
-        {msg.source === "nim" && !msg.loading && (
-          <p className="text-[10px] text-neutral-400">Powered by NVIDIA NIM · llama-3.1-nemotron-70b</p>
+        {!msg.loading && !msg.pickUnits && (msg.body || (msg.bullets && msg.bullets.length > 0)) && (
+          <div className="flex items-center justify-between gap-3 border-t border-neutral-100 pt-3">
+            <span className="text-[10px] text-neutral-400">
+              {msg.source === "nim" ? "Powered by NVIDIA NIM · llama-3.1-nemotron-70b" : "Grounded in the latest assessment"}
+            </span>
+            <button
+              type="button"
+              disabled={added}
+              onClick={() => onAddToPlan(msg)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition-colors ${added ? "border-success-200 bg-success-50 text-success-700" : "border-brand-200 bg-ui-tint text-brand-700 hover:border-brand-400 hover:bg-brand-50"}`}
+            >
+              {added ? <><Check size={13} weight="bold" /> On the action plan</> : <><PlusCircle size={13} weight="fill" /> Add to action plan</>}
+            </button>
+          </div>
         )}
       </div>
     </div>

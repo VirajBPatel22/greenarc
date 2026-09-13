@@ -16,7 +16,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from .. import repo
+from .. import esg_rules, repo
 from ._deps import get_db
 
 router = APIRouter(tags=["advisor"])
@@ -559,4 +559,106 @@ async def machine_insight(
         bullets=parsed.get("bullets", []),
         measures=node_measures,
         source="gemini",
+    )
+
+
+# ─── ESG AI analysis ──────────────────────────────────────────────────────────
+
+class EsgAnswers(BaseModel):
+    product: str = ""
+    process: str = ""
+    state: str = ""
+    enterprise: str = "unsure"        # micro | small | medium | large | unsure
+    turnoverCr: float | None = None
+    investmentCr: float | None = None
+    exportsEu: bool = False
+    energyAudit: str = "none"         # bee | walkthrough | none
+    udyam: bool = False
+    listed: bool = False
+    iso: str = "none"                 # none | 14001 | 50001 | both
+    fuelUse: str = "none"
+
+
+class EsgAnalysisRequest(BaseModel):
+    facility_id: str = "fac-001"
+    answers: EsgAnswers
+
+
+class EsgAnalysisResponse(BaseModel):
+    figures: dict
+    scores: dict
+    schemes: list[dict]
+    best: dict | None
+    gaps: list[str]
+    summary: str
+    whyBest: list[str]
+    nextSteps: list[str]
+    source: str
+
+
+_ESG_SYSTEM = f"""{_BASE_RULES}
+
+You are GreenArc's ESG analyst writing the narrative for a scheme recommendation that a rules engine has
+already decided. The <analysis> block carries the scores, the ranked schemes and the chosen best scheme
+with every rupee figure already computed. You do not re-rank, re-score or change a figure.
+Reply ONLY as JSON: {{"summary": "...", "whyBest": [...], "nextSteps": [...]}}
+- summary: 2–3 sentences for the plant owner: what they make, where they stand, which scheme to file first and why.
+- whyBest: 3–5 bullets on why the chosen scheme is the best fit — every bullet quotes a figure or rule from <analysis> or <knowledge>, naming the authority.
+- nextSteps: 3–5 concrete filing steps in order, each naming the document or office (from <knowledge> or <analysis>.apply/requires).
+Do not mention schemes marked not_applicable except to say in one clause why they were ruled out."""
+
+
+def _fallback_prose(res: dict, answers: EsgAnswers) -> tuple[str, list[str], list[str]]:
+    best = res["best"]
+    fig = res["figures"]
+    prod = answers.product or "castings"
+    if best is None:
+        return (f"For a unit making {prod}, no grant is eligible on the answers given; the SEC gap of "
+                f"{fig['secGapPct']}% above benchmark still makes the efficiency bundle worth financing.",
+                [], ["Confirm MSME status and complete a BEE-certified energy audit."])
+    support = (best.get("supportInr") or 0) + (best.get("extraInr") or 0)
+    summary = (f"For a unit making {prod} with SEC {fig['secValue']:.0f} kWh/t ({fig['secGapPct']:+.1f}% vs benchmark) "
+               f"and a bundle saving {fig['energySavingPct']}% of billed kWh, file {best['name']} ({best['authority']}) first"
+               + (f" — about ₹{support:,.0f} of support." if support else "."))
+    steps = [f"Prepare: {r}" for r in best.get("requires", [])[:3]] + [f"Apply: {best.get('apply', '')}"]
+    return summary, list(best.get("why", [])), steps
+
+
+@router.post("/advisor/esg-analysis", response_model=EsgAnalysisResponse)
+async def esg_analysis(body: EsgAnalysisRequest, con: sqlite3.Connection = Depends(get_db)) -> EsgAnalysisResponse:
+    doc = repo.latest_assessment(con, body.facility_id)
+    if doc is None:
+        raise HTTPException(404, f"No assessment for {body.facility_id!r}")
+
+    answers = body.answers.model_dump()
+    res = esg_rules.analyse(doc, answers)
+    context = _build_context(doc)
+    knowledge = _retrieve("subsidy scheme esg brsr cbam", "compliance")
+
+    user_content = (
+        f"<assessment>\n{context}\n</assessment>\n\n"
+        f"<answers>\n{json.dumps(answers)}\n</answers>\n\n"
+        f"<analysis>\n{json.dumps({k: res[k] for k in ('figures', 'scores', 'best', 'gaps')})}\n"
+        f"ranked schemes: {json.dumps([{k: s[k] for k in ('key', 'name', 'authority', 'status', 'supportInr', 'extraInr', 'why', 'apply')} for s in res['schemes']])}\n"
+        f"</analysis>\n\n"
+        f"{('<knowledge>\n' + knowledge + '\n</knowledge>\n\n') if knowledge else ''}"
+        "Write the summary, whyBest and nextSteps for this facility."
+    )
+
+    source = "gemini"
+    try:
+        raw = await _call_gemini(_ESG_SYSTEM, [{"role": "user", "content": user_content}])
+        parsed = _extract_json(raw)
+        summary = str(parsed.get("summary") or "")
+        why = [str(b) for b in parsed.get("whyBest", []) or []]
+        steps = [str(b) for b in parsed.get("nextSteps", []) or []]
+        if not summary:
+            raise ValueError("empty summary")
+    except (HTTPException, ValueError, KeyError):
+        summary, why, steps = _fallback_prose(res, body.answers)
+        source = "rules"
+
+    return EsgAnalysisResponse(
+        figures=res["figures"], scores=res["scores"], schemes=res["schemes"], best=res["best"],
+        gaps=res["gaps"], summary=summary, whyBest=why, nextSteps=steps, source=source,
     )
