@@ -17,6 +17,7 @@ HackOut'26 · Circular Carbon Ecosystem · Gujarat Energy Development Agency
 
 [![engine](https://img.shields.io/badge/engine-202%20tests-2ea44f?style=flat-square)](engine/)
 [![ideation](https://img.shields.io/badge/ideation-39%20pages-132649?style=flat-square)](report/greenarc.pdf)
+[![pitch](https://img.shields.io/badge/pitch%20deck-18%20slides-F59E0B?style=flat-square)](report/pitch.pdf)
 [![architecture](https://img.shields.io/badge/docs-architecture-2D71F7?style=flat-square)](docs/ARCHITECTURE.md)
 [![brand](https://img.shields.io/badge/design-system-666D80?style=flat-square)](docs/DESIGN-SYSTEM.md)
 
@@ -75,44 +76,158 @@ public support schemes require.
 
 ---
 
-## The dashboard
+## The product — nine screens, one deterministic engine
 
 Every figure on screen is engine output. No component on any screen originates a
-number of its own.
+number of its own; the AI features compose sentences and propose structure, never
+a quantity.
 
-**Facility Overview** — the four headline quantities, specific energy against the
-cluster benchmark, and the loss profile ranked by abatement.
+| Screen | What it answers |
+|---|---|
+| **Facility Overview** | How much, how bad, how much is unexplained, what it is worth |
+| **Asset Register** | What the plant runs, what happened to it, what it was billed |
+| **Trend & Benchmark** | Is the gap actually closing, assessment after assessment |
+| **Plant Flow** | The process graph — built by hand, by voice, by chat or from a map |
+| **Circular Advisor** | Cited, retrieval-grounded answers inside the assessment |
+| **Action Plan** | Findings turned into owned, dated work |
+| **Compliance Report** | The auditor's record: performance plus ESG audit and scheme fit |
+| **Settings** | Workspace, versioned emission factors, live provider keys |
+| **Everywhere** | Re-assessment on every edit, streamed to every screen over SSE |
 
-![Facility Overview](docs/media/dashboard.png)
+### Facility Overview
 
-**Ranked findings** — each loss carries its class, its abatement in tCO₂e, the
-money at risk, and a provenance tier. The advisor slot proposes the single
-largest measure with its capex and payback, not a generic suggestion.
+Four headline quantities — annual emissions, specific energy against the
+clustered average, closure gap, identified savings — with the SEC gauge, the
+gap history over 62 assessments, the loss profile per node, energy consumption
+per cycle, and the raw consumption log. Every card carries its provenance tier.
+The **AI insight** button opens a machine-level explanation grounded in the same
+figures.
 
-![Ranked findings and the circular advisor](docs/media/findings.png)
+![Facility Overview](docs/media/screens/overview.jpg)
+![Loss profile, gap history and consumption log](docs/media/screens/overview-lower.jpg)
 
-**Plant Flow** — the process graph. Each unit carries its derived demand and its
-share of the plant total, so the attribution behind the closure gap is inspectable
-rather than asserted.
+### Asset Register — machines, events, billing & streams
 
-![Plant Flow](docs/media/plant-flow.png)
+Add the company's own devices: name, type, location, rated kW, annual hours,
+load factor. Each card shows derived demand, its share of the bill, last edit and
+a *Warning / Unmeasured* status. **Events** is the plant's timeline — sensor
+readings, node edits, bill uploads, threshold breaches — streamed live. **Billing
+& Streams** lists every billing period (kWh, ₹, fuel) and every material stream
+between nodes, each with its tier and source.
 
-**Asset Register** — what the plant runs: rating, location, annual hours, and
-whether the unit is metered, estimated or unmeasured.
+![Asset Register](docs/media/screens/asset-register.jpg)
 
-![Asset Register](docs/media/asset-register.png)
+<table><tr>
+<td width="50%"><img src="docs/media/screens/asset-events.jpg" alt="Events"></td>
+<td width="50%"><img src="docs/media/screens/asset-billing.jpg" alt="Billing and streams"></td>
+</tr><tr>
+<td align="center"><sub>Events — everything that happened to the plant</sub></td>
+<td align="center"><sub>Billing & Streams — periods and material flows with provenance</sub></td>
+</tr></table>
 
-**Trend & Benchmark** — specific energy over time against the benchmark band, and
-one unit compared against another.
+### Trend & Benchmark — is the gap actually closing?
 
-![Trend and benchmark](docs/media/trend.png)
+One point per assessment. SEC history against the cluster line
+(1,695 → 1,480 kWh/t over eleven months, still 28.7% above 1,150), demand
+comparison of one unit against another, and a per-unit performance report with
+demand, share, kWh and ₹ at stake. GreenArc tracks whether interventions close
+the gap, not just whether they were planned.
 
-**Compliance Report** — the period record an auditor or a lender reads, exportable.
+![Trend and benchmark](docs/media/screens/trend.jpg)
 
-![Compliance report](docs/media/reports.png)
+### Plant Flow — build the plant digitally, by hand or by voice
 
-Circular Advisor and Action Plan are the two screens still being built out; they
-resolve against the same MACC output already driving the advisor slot above.
+The core of the product: a digital twin of the process graph. Each unit carries
+its derived demand and its share of the plant total, so the attribution behind
+the closure gap is inspectable rather than asserted. Four ways to build it:
+
+- **Manual** — drag units onto the canvas, draw pipes, edit callouts; grid or list view.
+- **Voice** — press *Start* and describe the plant; Sarvam speech-to-text turns it into a layout proposal.
+- **Chat** — type "two compressors feed a gas furnace…" and generate the layout.
+- **Upload Map** — a PDF or image of the plant layout is read into nodes and connections.
+
+The **AI Architect (Voice / Document)** panel only proposes *structure* — which
+units exist and how they connect. Ratings, hours and every kWh still come from
+the operator or the bill; the engine never accepts a number the model invented.
+Any edit on the canvas fires a re-assessment and every other screen updates.
+
+![Plant Flow with the AI Architect panel](docs/media/screens/plant-flow-ai-architect.jpg)
+![Plant Flow canvas](docs/media/screens/plant-flow.jpg)
+
+### Circular Advisor — retrieval-grounded, not a bare LLM
+
+The advisor is a RAG (retrieval-augmented generation) assistant, not a chatbot
+with a system prompt. On every question it:
+
+1. **retrieves** the relevant sections of a curated knowledge base
+   (`backend/knowledge/` — BEE and GEDA energy-efficiency guidance, India
+   subsidy schemes incl. ADEETIE, SIDBI 4E, Aatmanirbhar Gujarat, CLCSS; ESG /
+   BRSR / CBAM / CCTS compliance; circular casting practice), routed by topic
+   and keyword;
+2. **injects the live assessment** — the current closure gap, SEC, MACC bundle,
+   per-node demand — as a structured block;
+3. **composes** with Gemini Flash (or NVIDIA NIM as a fallback) under a hard rule:
+   every figure in the reply must appear verbatim in the assessment block or the
+   knowledge block, and every claim names its source;
+4. marks anything it cannot ground as **unreferenced** rather than inventing a
+   citation.
+
+Six modules — Machine Analysis, Maintenance Priorities, Operational Optimisation,
+Circular Interventions, Compliance & Subsidies, Add to Action Plan — plus an
+optional web-search toggle. Any recommendation can be pushed straight onto the
+Action Plan.
+
+![Circular Advisor](docs/media/screens/advisor.jpg)
+
+### Action Plan — from finding to work order
+
+MACC measures and ranked findings arrive as cards; the operator moves them, the
+engine never invents work. Columns: *Critical today · Overdue · In progress*.
+Each card carries unit, ₹ saving, capex, payback, assignee and due date. Cards
+also arrive from the Advisor's *Add to action plan*; due-date reminders follow
+the notification rules in Settings.
+
+![Action Plan](docs/media/screens/action-plan.jpg)
+
+### Compliance Report — performance and ESG audit in one place
+
+**Trend & MACC** is the period record an auditor or lender reads: SEC,
+emissions and ₹ at stake per unit, the MACC on any node, CSV and audit-pack
+export. **ESG Audit** is a checklist across Scope 1/2/3, energy intensity, GHG,
+conservation targets and GRI 302 / 305, with every applicable scheme
+(ADEETIE, SIDBI Green, GEDA, CLCSS, PAT, ICM, Ecomark) evaluated.
+
+<table><tr>
+<td width="50%"><img src="docs/media/screens/reports.jpg" alt="Trend and MACC report"></td>
+<td width="50%"><img src="docs/media/screens/reports-esg.jpg" alt="ESG audit checklist"></td>
+</tr></table>
+
+**ESG AI analysis** asks the seven questions the assessment cannot answer on its
+own — product, state, enterprise size, audits done, ISO status, Udyam / SEBI
+listing — then a rules module (`backend/esg_rules.py`) scores four pillars and
+picks the best scheme deterministically. On the demo foundry that is
+**Aatmanirbhar Gujarat: 25% of capex up to ₹20 L plus 75% of the audit cost,
+₹4,21,250**, with ADEETIE correctly reported as a subsidised *loan* rather than a
+grant and CBAM correctly reported as out of scope. Gemini writes only the
+narrative around figures the rules produced.
+
+<table><tr>
+<td width="50%"><img src="docs/media/screens/reports-esg-form.jpg" alt="ESG questionnaire"></td>
+<td width="50%"><img src="docs/media/screens/reports-esg-result.jpg" alt="ESG result with best scheme"></td>
+</tr></table>
+
+### Settings — workspace, emission factors and a live developer key
+
+Profile, employees with Admin / Operational Control / Read-Only access, devices,
+notification rules, the versioned and cited emission-factor set, and a
+**Developer** tab where a Gemini key pasted at runtime is stored masked, pushed
+into the process environment and used by the next Advisor, ESG and Plant Flow
+call without a restart. The raw key is never logged or echoed back.
+
+<table><tr>
+<td width="50%"><img src="docs/media/screens/settings-developer.jpg" alt="Developer settings"></td>
+<td width="50%"><img src="docs/media/screens/settings-factors.jpg" alt="Emission factors"></td>
+</tr></table>
 
 ### Responsiveness
 
@@ -269,7 +384,8 @@ in [`docs/PLAN.md`](docs/PLAN.md); evidence binding and voice intake in
 │   └── src/design/    specs.json, extracted from Figma
 ├── web/               the landing page
 ├── design/            tokens, 41 Figma screens, 71 assets, brand marks
-├── report/            ideation submission — greenarc.tex → 39-page PDF
+├── report/            ideation submission (greenarc.tex → 39-page PDF)
+│                      pitch.tex → 18-slide deck · figs/screenshots/ · PPT-CONTENT.md
 ├── docs/              ARCHITECTURE.md · DESIGN-SYSTEM.md · BACKEND.md
 │                      FRONTEND-WIRING.md · PLAN.md · EVIDENCE.md · PRACTICES.md
 ├── refs/              the full project brief and per-person working notes
@@ -306,17 +422,17 @@ cd engine && ../.venv/bin/python -m pytest -v
 cd web && npm install && npm run dev
 ```
 
-**Ideation report** — rebuild the 39-page PDF:
+**Ideation report and pitch deck** — rebuild the PDFs:
 
 ```bash
-cd report && tectonic greenarc.tex
+cd report && tectonic greenarc.tex && tectonic pitch.tex
 ```
 
 ---
 
 ## What makes this different from a carbon calculator
 
-Most tools stop at the footprint number. Three things GreenArc does that others don't:
+Most tools stop at the footprint number. Six things GreenArc does that others don't:
 
 **1 · Balance closure as a sensor substitute**
 The gap between what the declared assets *should* draw (nameplate × hours × load) and what the
@@ -336,6 +452,34 @@ The headline metric is *₹ at risk per year*, not tonnes. The MACC bundle leads
 after public support and payback in months, because the person making the decision is a factory
 owner, not a climate officer. The compliance paperwork (CBAM declaration, BRSR excerpt, scheme
 eligibility) is generated as a by-product, not the primary output.
+
+**4 · A digital twin you can build by voice, chat or a photo of the plant**
+Enterprise platforms need a sensor network and an integration project before the first
+number appears. GreenArc's Plant Flow accepts a spoken description (Sarvam STT), a typed one,
+or an uploaded layout drawing, and the AI Architect proposes the process graph. It proposes
+structure only — every rating and every kWh still comes from the operator or the bill.
+
+**5 · RAG advisor with a hard grounding rule, not a chatbot**
+The Circular Advisor retrieves from a curated knowledge base of BEE / GEDA guidance, Indian
+subsidy schemes and ESG / CBAM / CCTS rules, injects the live assessment, and is required to
+use only figures present in those two blocks, naming the source each time. Six task modules and
+one-click hand-off to the Action Plan.
+
+**6 · Scheme fit decided by rules, narrated by AI**
+The ESG audit scores the unit against every applicable scheme with explicit eligibility rules
+(the ≥10% billed-kWh test for Aatmanirbhar Gujarat, ADEETIE as a loan, CBAM only for EU-export
+sectors) and names the best one with the rupee amount. The model writes the explanation; it
+never chooses the scheme or the number.
+
+| | Human audit / ESCO | Enterprise ESG SaaS | IoT energy platforms | **GreenArc** |
+|---|---|---|---|---|
+| Cost per unit | ₹50K – 2L | ₹3L+/yr | hardware + subscription | sub-₹50K |
+| Time to first result | weeks, site visit | onboarding project | sensor install | minutes, from bills |
+| Needs meters | no | often | yes | **no** |
+| Closure gap as a finding | sometimes | no | partial | **yes, 17.6% on the demo** |
+| Deterministic, provenance-tiered | consultant judgement | no | no | **T1–T4 on every figure** |
+| Cited AI advice | none | generic | none | **RAG, source named, else "unreferenced"** |
+| Scheme eligibility | manual | manual | none | **automatic, best scheme picked** |
 
 ---
 
