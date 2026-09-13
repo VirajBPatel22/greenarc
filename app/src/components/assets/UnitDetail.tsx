@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, ArrowSquareOut, ArrowUpRight, Check, DownloadSimple,
+  ArrowLeft, ArrowSquareOut, ArrowUpRight, Check, CircleNotch, DownloadSimple,
   FadersHorizontal, Lightning, PencilSimple, Power, Sparkle, Thermometer, Warning,
   Waveform,
 } from "@phosphor-icons/react";
+import { get } from "@/api/client";
 import {
   CartesianGrid, Line, LineChart, PolarAngleAxis, PolarGrid, PolarRadiusAxis,
   Radar, RadarChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -227,25 +228,7 @@ function StatusPane({
             </div>
           </section>
 
-          <section className="fig-card p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-[16px] font-medium">Advisor insight</h3>
-              <button type="button" onClick={onAdvisor} className="fig-iconbtn-sm" aria-label="Open advisor">
-                <ArrowSquareOut size={14} />
-              </button>
-            </div>
-            {insight ? (
-              <div className="rounded-xl bg-neutral-50 p-3">
-                <p className="flex items-center gap-2 text-[14px] font-medium">
-                  <Sparkle size={16} className="text-brand-600" /> {insight.label}
-                  <span className="ml-auto rounded-full bg-warning-50 px-2 py-0.5 text-[11px] text-warning-700">MACC</span>
-                </p>
-                <p className="mt-1 text-[13px] text-ui-muted">{insight.detail ?? (insight as { relation?: string }).relation}</p>
-              </div>
-            ) : (
-              <p className="text-[13px] text-ui-muted">No measure on this node. The facility top measure remains material substitution.</p>
-            )}
-          </section>
+          <MachineAIInsight unit={unit} onAdvisor={onAdvisor} />
         </div>
       </div>
     </>
@@ -378,6 +361,60 @@ function GraphicsPane({ unit }: { unit: PlantUnit }) {
       </section>
       <p className="text-[12px] text-ui-muted">Explained share of the bill is {explainedShare.current}% now, {explainedShare.afterBundle}% after the bundle. {fmtPct(unit.kwh / Math.max(a.closure.attributableKwh, 1))} is this unit of attributable.</p>
     </>
+  );
+}
+
+type MachineInsight = { body: string; bullets: string[]; source?: string };
+
+function MachineAIInsight({ unit, onAdvisor }: { unit: PlantUnit; onAdvisor: () => void }) {
+  const [insight, setInsight] = useState<MachineInsight | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    setError(false);
+    get<MachineInsight>(`/advisor/machine-insight/${encodeURIComponent(unit.id)}?facility_id=fac-001`)
+      .then((r) => { setInsight(r); setLoading(false); })
+      .catch(() => { setError(true); setLoading(false); });
+  }, [unit.id]);
+
+  return (
+    <section className="fig-card p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Sparkle size={14} weight="fill" className="text-brand-600" />
+          <h3 className="text-[14px] font-semibold text-black">AI Insight</h3>
+          <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[9px] font-bold text-brand-600">AI</span>
+        </div>
+        <button type="button" onClick={onAdvisor} className="fig-iconbtn-sm" aria-label="Open full advisor">
+          <ArrowSquareOut size={14} />
+        </button>
+      </div>
+      {loading ? (
+        <div className="flex items-center gap-2 py-3 text-[13px] text-ui-muted">
+          <CircleNotch size={14} className="animate-spin" /> Analysing…
+        </div>
+      ) : error ? (
+        <p className="text-[12px] text-ui-muted">AI insight unavailable — is the backend running?</p>
+      ) : insight ? (
+        <div className="space-y-2">
+          <p className="text-[13px] leading-relaxed text-black">{insight.body}</p>
+          {insight.bullets.length > 0 && (
+            <ul className="space-y-1">
+              {insight.bullets.map((b, i) => (
+                <li key={i} className="flex gap-2 text-[12px] text-black">
+                  <span className="mt-1 size-1.5 shrink-0 rounded-full bg-brand-400" />
+                  {b}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <p className="text-[12px] text-ui-muted">No AI insight available for this machine.</p>
+      )}
+    </section>
   );
 }
 

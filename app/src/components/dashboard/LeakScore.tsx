@@ -15,7 +15,7 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
   const rings = lossProfile.rings;
 
   return (
-    <div className="fig-card flex h-full min-h-0 flex-col p-5">
+    <div className="fig-card flex h-full min-h-[480px] flex-col p-5">
       <div className="mb-4 flex shrink-0 items-start justify-between">
         <div>
           <h3 className="text-[18px] font-medium leading-[1.4] text-black">Loss Profile</h3>
@@ -69,19 +69,20 @@ export function LeakScore({ onAnalyze }: LeakScoreProps) {
         ))}
       </div>
 
-        <div className="mt-auto shrink-0 rounded-xl bg-ui-page px-3 py-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <Sparkle size={14} className="shrink-0 text-brand-600" />
-              <p className="truncate text-[12px] text-ui-muted">
-                <span className="font-medium text-black">{topMeasure.label}</span>
-                {" · "}{topMeasure.saving}/yr · {topMeasure.payback}
-              </p>
-            </div>
-            <Button variant="primary" size="small" className="shrink-0 text-[11px] px-2.5 py-1 h-7" onClick={() => onAnalyze("performance")}>
-              Detail
-            </Button>
+        <div className="mt-auto shrink-0 rounded-xl border border-brand-100 bg-gradient-to-b from-brand-50 to-white px-4 py-4">
+          <div className="mb-2 flex items-center gap-2">
+            <Sparkle size={16} weight="fill" className="shrink-0 text-brand-600" />
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-brand-600">AI Insight</span>
           </div>
+          <p className="mb-1 text-[14px] font-semibold text-black leading-snug">{topMeasure.label}</p>
+          <div className="mb-3 flex items-center gap-3 text-[12px] text-ui-muted">
+            <span>{topMeasure.saving}/yr</span>
+            <span className="text-neutral-300">·</span>
+            <span>{topMeasure.payback} payback</span>
+          </div>
+          <Button variant="primary" size="small" className="w-full justify-center" onClick={() => onAnalyze("performance")}>
+            View Detail
+          </Button>
         </div>
         </div>
       </div>

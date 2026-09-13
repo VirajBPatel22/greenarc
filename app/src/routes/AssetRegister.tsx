@@ -147,17 +147,23 @@ export default function AssetRegister() {
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    {(facility?.billing ?? []).map((b) => (
+                    {(facility?.billing ?? []).map((b) => {
+                      const elecKwh = b.electricity?.value ?? null;
+                      const totalInr = b.amount?.value ?? null;
+                      const tariff = elecKwh && totalInr ? (totalInr / elecKwh).toFixed(2) : null;
+                      return (
                       <div key={b.label} className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3">
                         <div>
                           <p className="text-[13px] font-medium text-black">{b.label}</p>
                           <p className="text-[12px] text-ui-muted">
-                            {b.electricity ? `${b.electricity.value.toLocaleString()} kWh` : "—"}
-                            {b.amount ? ` · ₹${b.amount.value}/kWh` : ""}
+                            {elecKwh ? `${elecKwh.toLocaleString()} kWh` : "—"}
+                            {totalInr ? ` · ₹${(totalInr / 100000).toFixed(2)}L` : ""}
+                            {tariff ? ` · ₹${tariff}/kWh` : ""}
                           </p>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>

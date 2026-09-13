@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowUpRight, Check, CheckCircle, DownloadSimple,
-  FadersHorizontal, Lightning, SlidersHorizontal, Thermometer, Warning, Waveform, XCircle,
+  FadersHorizontal, Lightning, Medal, SlidersHorizontal, Thermometer,
+  Warning, Waveform, XCircle,
 } from "@phosphor-icons/react";
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -361,136 +362,178 @@ function EsgAuditPanel({ a }: { a: ReturnType<typeof useAssessment> }) {
   const facilityName = a.facility.name;
   const sec = a.sec.value;
   const benchmark = a.sec.benchmark;
-
   const cbamExposed = scope2 != null && scope2.t > 0;
   const adeetieEligible = paybackMonths <= 36 && annualSaving > 0;
   const sidbEligible = capex > 0 && paybackMonths <= 60;
   const gedaEligible = sec != null && benchmark != null && sec > benchmark;
+  const benchmarkGap = benchmark && sec ? (((sec - benchmark) / benchmark) * 100).toFixed(1) : null;
 
-  const StatusIcon = ({ ok }: { ok: boolean }) =>
-    ok ? <CheckCircle size={16} className="text-success-700" /> : <XCircle size={16} className="text-red-500" />;
-  const WarnIcon = () => <Warning size={16} className="text-amber-500" />;
-
-  const brsr = [
-    { label: "Scope 1 emissions disclosed (fuel combustion)", ok: scope1Lines.length > 0, value: scope1Lines.length > 0 ? scope1Lines.map((l) => `${l.source}: ${l.t.toFixed(1)} tCO₂e`).join("; ") : "no non-electric lines" },
-    { label: "Scope 2 emissions disclosed (grid electricity)", ok: scope2 != null, value: scope2 ? `${scope2.t.toFixed(1)} tCO₂e` : "no electricity line" },
-    { label: "Energy intensity reported", ok: sec != null, value: sec ? `${sec.toFixed(0)} kWh/t` : "not yet computed" },
-    { label: "GHG intensity per unit of output", ok: intensityKgPerT != null, value: intensityKgPerT ? `${intensityKgPerT} kg CO₂e/t output` : "output tonnage not set" },
-    { label: "Energy conservation target (vs benchmark)", ok: benchmark != null && sec != null, value: benchmark && sec ? `${(((sec - benchmark) / benchmark) * 100).toFixed(1)}% above benchmark` : "benchmark not set" },
-  ];
-
-  const gri305 = [
-    { label: "GRI 305-1 Direct (Scope 1)", ok: scope1Lines.length > 0 },
-    { label: "GRI 305-2 Energy indirect (Scope 2)", ok: scope2 != null },
-    { label: "GRI 305-4 GHG emissions intensity", ok: intensityKgPerT != null },
+  const disclosures = [
+    { code: "S1", label: "Scope 1", sub: "Direct — fuel combustion", ok: scope1Lines.length > 0, detail: scope1Lines.length > 0 ? scope1Lines.map((l) => `${l.source}: ${l.t.toFixed(1)} t`).join(" · ") : "No fuel lines found" },
+    { code: "S2", label: "Scope 2", sub: "Energy indirect — grid electricity", ok: scope2 != null, detail: scope2 ? `${scope2.t.toFixed(1)} tCO₂e` : "No electricity line" },
+    { code: "EI", label: "Energy Intensity", sub: "Specific energy consumption", ok: sec != null, detail: sec ? `${sec.toFixed(0)} kWh / t` : "Not computed" },
+    { code: "GI", label: "GHG Intensity", sub: "Per unit of product output", ok: intensityKgPerT != null, detail: intensityKgPerT ? `${intensityKgPerT} kg CO₂e / t` : "Output tonnage not set" },
+    { code: "EC", label: "Conservation Target", sub: "vs sector benchmark", ok: benchmark != null && sec != null, detail: benchmarkGap ? `${benchmarkGap}% above benchmark` : "Benchmark not set" },
+    { code: "G1", label: "GRI 305-1", sub: "Direct (Scope 1)", ok: scope1Lines.length > 0, detail: scope1Lines.length > 0 ? "Reported" : "Missing" },
+    { code: "G2", label: "GRI 305-2", sub: "Energy indirect (Scope 2)", ok: scope2 != null, detail: scope2 ? "Reported" : "Missing" },
+    { code: "G4", label: "GRI 305-4", sub: "GHG intensity", ok: intensityKgPerT != null, detail: intensityKgPerT ? "Reported" : "Missing" },
   ];
 
   const schemes = [
-    {
-      name: "ADEETIE (BEE/MNRE)",
-      eligible: adeetieEligible,
-      reason: adeetieEligible
-        ? `Payback ${paybackMonths.toFixed(1)} mo ≤ 36 mo; annual saving in bundle`
-        : `Payback ${paybackMonths.toFixed(1)} mo exceeds 36 mo threshold`,
-      desc: "Energy efficiency capital grant for SMEs. Requires PAT-equivalent baseline.",
-    },
-    {
-      name: "SIDBI Green Finance",
-      eligible: sidbEligible,
-      reason: sidbEligible
-        ? `Capex and payback (${paybackMonths.toFixed(1)} mo) within scheme window`
-        : "Payback exceeds 60-month scheme window",
-      desc: "Concessional loans for energy efficiency capex.",
-    },
-    {
-      name: "GEDA (Gujarat Energy Development Agency)",
-      eligible: gedaEligible,
-      reason: gedaEligible
-        ? `Facility SEC ${sec?.toFixed(0)} kWh/t exceeds benchmark — efficiency project qualifies`
-        : "SEC at or below benchmark; verify Gujarat jurisdiction",
-      desc: "State subsidy on solar/efficiency capex for Gujarat facilities.",
-    },
-    {
-      name: "CBAM (EU Carbon Border Adjustment)",
-      eligible: cbamExposed,
-      reason: cbamExposed
-        ? `Scope 2 emissions ${scope2!.t.toFixed(1)} tCO₂e present — declaration required if exporting to EU`
-        : "No Scope 2 line found; verify electricity consumption",
-      desc: "Applies on export of goods to EU. Declaration uses direct + indirect emissions per tonne product.",
-    },
+    { code: "ADE", name: "ADEETIE", authority: "BEE / MNRE", eligible: adeetieEligible, detail: adeetieEligible ? `Payback ${paybackMonths.toFixed(1)} mo — within 36 mo window` : `${paybackMonths.toFixed(1)} mo payback exceeds 36 mo limit`, desc: "Capital grant for energy efficiency in SMEs" },
+    { code: "SID", name: "SIDBI Green", authority: "SIDBI", eligible: sidbEligible, detail: sidbEligible ? `Payback ${paybackMonths.toFixed(1)} mo — within 60 mo window` : "Payback exceeds 60-month scheme window", desc: "Concessional loan for EE capex" },
+    { code: "GDA", name: "GEDA", authority: "Gujarat EDA", eligible: gedaEligible, detail: gedaEligible ? `SEC ${sec?.toFixed(0)} kWh/t > benchmark — qualifies` : "SEC at or below benchmark; verify Gujarat jurisdiction", desc: "State subsidy on solar/efficiency capex" },
+    { code: "CBM", name: "CBAM", authority: "EU Commission", eligible: cbamExposed, detail: cbamExposed ? `Scope 2: ${scope2!.t.toFixed(1)} tCO₂e — declaration required for EU export` : "No Scope 2 line — verify electricity use", desc: "Carbon border adjustment on EU exports" },
   ];
 
+  const passed = disclosures.filter((d) => d.ok).length;
+  const score = Math.round((passed / disclosures.length) * 100);
+  const scoreColor = score >= 80 ? "#16a34a" : score >= 50 ? "#d97706" : "#dc2626";
+  const eligibleCount = schemes.filter((s) => s.eligible).length;
+
   return (
-    <div className="flex flex-col gap-6 pb-10">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="fig-card p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-ui-muted">Total Emissions</p>
-          <p className="mt-1 text-[28px] font-medium text-black">{totalT.toFixed(1)}</p>
-          <p className="text-[12px] text-ui-muted">tCO₂e / yr · baseline</p>
+    <div className="flex flex-col gap-4 pb-10">
+
+      {/* ── Header strip ─────────────────────────────────────────────── */}
+      <div className="fig-card overflow-hidden">
+        <div className="grid gap-0 sm:grid-cols-[auto_1fr_auto]">
+          {/* Score ring */}
+          <div className="flex flex-col items-center justify-center border-b border-neutral-100 px-8 py-6 sm:border-b-0 sm:border-r">
+            <div className="relative size-24">
+              <svg viewBox="0 0 96 96" className="-rotate-90 size-full">
+                <circle cx="48" cy="48" r="40" fill="none" stroke="#F3F4F6" strokeWidth="10" />
+                <circle cx="48" cy="48" r="40" fill="none" stroke={scoreColor} strokeWidth="10"
+                  strokeDasharray={`${251.2 * (score / 100)} 251.2`} strokeLinecap="round" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-[22px] font-bold leading-none" style={{ color: scoreColor }}>{score}%</span>
+                <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-widest text-neutral-400">ready</span>
+              </div>
+            </div>
+            <p className="mt-2 text-center text-[11px] font-medium text-neutral-500">{passed}/{disclosures.length} disclosures</p>
+          </div>
+
+          {/* Facility identity */}
+          <div className="flex flex-col justify-center px-6 py-6">
+            <div className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-neutral-400">ESG Audit</div>
+            <h3 className="text-[22px] font-semibold leading-tight text-black">{facilityName}</h3>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              {[
+                { v: `${totalT.toFixed(0)} t`, l: "Scope 1+2 CO₂e / yr" },
+                { v: intensityKgPerT ? `${intensityKgPerT} kg` : "—", l: "CO₂e / t output" },
+                { v: sec ? `${sec.toFixed(0)} kWh/t` : "—", l: "Energy intensity (SEC)" },
+                { v: benchmarkGap ? `+${benchmarkGap}%` : "—", l: "vs sector benchmark" },
+              ].map(({ v, l }) => (
+                <div key={l}>
+                  <p className="text-[16px] font-semibold text-black">{v}</p>
+                  <p className="text-[10px] text-neutral-400">{l}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Scheme count */}
+          <div className="flex flex-col items-center justify-center border-l border-neutral-100 px-8 py-6">
+            <span className="text-[36px] font-bold text-black leading-none">{eligibleCount}</span>
+            <span className="text-[11px] text-neutral-400">of {schemes.length}</span>
+            <span className="mt-1 text-[11px] font-medium text-neutral-600">schemes eligible</span>
+          </div>
         </div>
-        <div className="fig-card p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-ui-muted">GHG Intensity</p>
-          <p className="mt-1 text-[28px] font-medium text-black">{intensityKgPerT ?? "—"}</p>
-          <p className="text-[12px] text-ui-muted">kg CO₂e / t output</p>
-        </div>
-        <div className="fig-card p-5">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-ui-muted">Energy Intensity</p>
-          <p className="mt-1 text-[28px] font-medium text-black">{sec ? sec.toFixed(0) : "—"}</p>
-          <p className="text-[12px] text-ui-muted">kWh / t · vs {benchmark ? benchmark.toFixed(0) : "?"} kWh/t benchmark</p>
+        {/* Progress bar */}
+        <div className="h-[3px] w-full bg-neutral-100">
+          <div className="h-full transition-all" style={{ width: `${score}%`, backgroundColor: scoreColor }} />
         </div>
       </div>
 
-      <section className="fig-card p-5">
-        <h3 className="mb-4 text-[16px] font-semibold text-black">BRSR Disclosure Checklist</h3>
-        <p className="mb-4 text-[12px] text-ui-muted">SEBI Business Responsibility &amp; Sustainability Report — Section C, Principle 6. Figures from assessment.</p>
-        <div className="flex flex-col gap-3">
-          {brsr.map((item) => (
-            <div key={item.label} className="flex items-start gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3">
-              <StatusIcon ok={item.ok} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-medium text-black">{item.label}</p>
-                <p className="text-[12px] text-ui-muted">{item.value}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ── Disclosure table + Schemes ───────────────────────────────── */}
+      <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
 
-      <section className="fig-card p-5">
-        <h3 className="mb-2 text-[16px] font-semibold text-black">GRI 305 — Emissions</h3>
-        <p className="mb-4 text-[12px] text-ui-muted">Global Reporting Initiative standard for GHG disclosure.</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {gri305.map((item) => (
-            <div key={item.label} className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-[13px] font-medium ${item.ok ? "border-success-200 bg-success-50 text-success-700" : "border-neutral-200 bg-neutral-50 text-neutral-500"}`}>
-              <StatusIcon ok={item.ok} />
-              {item.label}
+        {/* Disclosure table */}
+        <div className="fig-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+            <div>
+              <h4 className="text-[14px] font-semibold text-black">Disclosure Checklist</h4>
+              <p className="text-[11px] text-neutral-400">BRSR Section C Principle 6 · GRI 305</p>
             </div>
-          ))}
+            <div className="flex gap-2 text-[11px]">
+              <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
+                <CheckCircle size={11} weight="fill" /> {passed} met
+              </span>
+              {passed < disclosures.length && (
+                <span className="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-600">
+                  <XCircle size={11} weight="fill" /> {disclosures.length - passed} gap
+                </span>
+              )}
+            </div>
+          </div>
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-neutral-100 bg-neutral-50/60">
+                <th className="px-5 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Standard</th>
+                <th className="px-3 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Status</th>
+                <th className="px-3 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Value</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-50">
+              {disclosures.map((d) => (
+                <tr key={d.code} className={`${d.ok ? "" : "bg-red-50/30"}`}>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-[9px] font-bold ${d.ok ? "bg-emerald-100 text-emerald-800" : "bg-neutral-100 text-neutral-500"}`}>{d.code}</span>
+                      <div>
+                        <p className="text-[12px] font-semibold text-black">{d.label}</p>
+                        <p className="text-[10px] text-neutral-400">{d.sub}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-3 py-3">
+                    {d.ok
+                      ? <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700"><CheckCircle size={13} weight="fill" /> Met</span>
+                      : <span className="inline-flex items-center gap-1 text-[11px] font-medium text-red-500"><XCircle size={13} weight="fill" /> Gap</span>}
+                  </td>
+                  <td className="px-3 py-3 text-[11px] text-neutral-500">{d.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
 
-      <section className="fig-card p-5">
-        <h3 className="mb-2 text-[16px] font-semibold text-black">Scheme &amp; Subsidy Eligibility</h3>
-        <p className="mb-4 text-[12px] text-ui-muted">Derived from assessment figures — confirm jurisdiction and current scheme window before applying.</p>
-        <div className="flex flex-col gap-3">
-          {schemes.map((s) => (
-            <div key={s.name} className="flex items-start gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-4">
-              {s.eligible ? <CheckCircle size={18} className="mt-0.5 shrink-0 text-success-700" /> : <WarnIcon />}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <p className="text-[14px] font-semibold text-black">{s.name}</p>
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${s.eligible ? "bg-success-50 text-success-700" : "bg-amber-50 text-amber-700"}`}>
-                    {s.eligible ? "Likely eligible" : "Review needed"}
-                  </span>
+        {/* Schemes */}
+        <div className="fig-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+            <div>
+              <h4 className="text-[14px] font-semibold text-black">Scheme Eligibility</h4>
+              <p className="text-[11px] text-neutral-400">Derived from assessment — verify jurisdiction</p>
+            </div>
+            <Medal size={18} className="text-amber-500" weight="fill" />
+          </div>
+          <div className="flex flex-col divide-y divide-neutral-50">
+            {schemes.map((s) => (
+              <div key={s.code} className={`flex gap-3 px-5 py-4 ${s.eligible ? "bg-white" : "bg-neutral-50/50"}`}>
+                <div className={`mt-0.5 flex size-8 shrink-0 flex-col items-center justify-center rounded-lg text-[9px] font-bold ${s.eligible ? "bg-emerald-100 text-emerald-800" : "bg-neutral-100 text-neutral-400"}`}>
+                  {s.code}
                 </div>
-                <p className="mt-1 text-[12px] text-ui-muted">{s.desc}</p>
-                <p className="mt-1 text-[12px] font-medium text-black">{s.reason}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-[13px] font-semibold text-black">{s.name}</p>
+                      <p className="text-[10px] text-neutral-400">{s.authority}</p>
+                    </div>
+                    <span className={`mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${s.eligible ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                      {s.eligible ? "Eligible" : "Review"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-neutral-400">{s.desc}</p>
+                  <p className="mt-1.5 text-[11px] font-medium text-black">{s.detail}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="border-t border-neutral-100 px-5 py-3">
+            <p className="text-[10px] leading-relaxed text-neutral-400">Eligibility is computed from assessment figures only. Verify current scheme window and jurisdiction before applying. Facility: {facilityName}.</p>
+          </div>
         </div>
-        <p className="mt-4 text-[11px] text-ui-muted">* Eligibility is computed from assessment data only. Scheme rules, jurisdiction, and current window must be verified independently. Facility: {facilityName}.</p>
-      </section>
+      </div>
     </div>
   );
 }

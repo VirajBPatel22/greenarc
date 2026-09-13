@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  ArrowLeft, ArrowRight, ArrowSquareOut, CircleNotch, Paperclip, ShareNetwork, Sparkle,
+  ArrowLeft, ArrowRight, ArrowsCounterClockwise, ArrowSquareOut, Certificate,
+  ChartBar, CircleNotch, Factory, GearFine, Graph, Hammer,
+  Paperclip, ShareNetwork, Sparkle,
 } from "@phosphor-icons/react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -13,13 +15,33 @@ import {
 import { unitsFromAssessment, type PlantUnit } from "@/data/plant";
 import { useAssessment } from "@/api/assessment";
 import { current } from "@/data/assessment";
-import { post } from "@/api/client";
+import { post, ApiError } from "@/api/client";
 
-async function askAdvisor(query: string, topic: string | null): Promise<{ body: string; bullets: string[] }> {
+type AdvisorReply = { body: string; bullets: string[]; askUser?: string | null; source?: string };
+type HistoryItem = { role: "user" | "assistant"; content: string };
+
+async function askAdvisor(
+  query: string,
+  topic: string | null,
+  history: HistoryItem[] = [],
+  useSearch = false,
+): Promise<AdvisorReply> {
   try {
-    const r = await post("/advisor/chat", { query, topic, facility_id: "fac-001" }) as { body: string; bullets: string[] };
+    const r = await post("/advisor/chat", {
+      query,
+      topic,
+      facility_id: "fac-001",
+      history,
+      use_search: useSearch,
+    }) as AdvisorReply;
     return r;
-  } catch {
+  } catch (err) {
+    if (err instanceof ApiError) {
+      const detail = err.message ?? "";
+      if (err.status === 429 || detail.includes("429") || detail.toLowerCase().includes("quota")) {
+        return { body: "AI quota limit reached — please wait a moment and try again.", bullets: [] };
+      }
+    }
     return { body: "The assessment server is unavailable. Check that the backend is running.", bullets: [] };
   }
 }
@@ -29,9 +51,11 @@ interface Msg {
   role: "assistant" | "user";
   body: string;
   bullets?: string[];
+  askUser?: string | null;
   pickUnits?: boolean;
   graphic?: PlantUnit;
   loading?: boolean;
+  source?: string;
 }
 
 export default function Advisor() {
@@ -60,40 +84,91 @@ export default function Advisor() {
   );
 }
 
+const TOPIC_META: Record<Topic, { icon: typeof Sparkle; color: string; bg: string; border: string; badge?: string }> = {
+  graphic:     { icon: Factory,                color: "text-slate-700",   bg: "bg-slate-50",   border: "border-slate-200" },
+  maintenance: { icon: Hammer,                 color: "text-orange-700",  bg: "bg-orange-50",  border: "border-orange-200" },
+  findings:    { icon: Graph,                  color: "text-violet-700",  bg: "bg-violet-50",  border: "border-violet-200" },
+  optimize:    { icon: GearFine,               color: "text-amber-700",   bg: "bg-amber-50",   border: "border-amber-200" },
+  circular:    { icon: ArrowsCounterClockwise, color: "text-emerald-700", bg: "bg-emerald-50", border: "border-emerald-200", badge: "AI" },
+  compliance:  { icon: Certificate,            color: "text-rose-700",    bg: "bg-rose-50",    border: "border-rose-200",    badge: "AI" },
+};
+
 function Landing({
   onStart, onChat,
 }: { onStart: (t: Topic) => void; onChat: (text?: string) => void }) {
   const [draft, setDraft] = useState("");
+
   return (
-    <div className="fig-card flex min-h-[calc(100vh-8rem)] flex-col items-center px-6 py-12">
-      <Sparkle size={48} weight="fill" className="text-brand-500" />
-      <h2 className="mt-6 text-center text-[32px] font-medium tracking-tight text-black">
-        The assessment can answer this
-      </h2>
-      <p className="mt-2 max-w-xl text-center text-[14px] text-ui-muted">
-        Four entry points into retrieved and computed content. A language model may compose a sentence around them. It may not produce a figure.
-      </p>
-      <div className="mt-10 grid w-full max-w-5xl gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {TOPICS.map((t) => (
-          <article key={t.id} className="flex flex-col overflow-hidden rounded-xl border border-neutral-300 bg-white">
-            <div className="bg-gradient-to-b from-ui-tint to-white px-4 pb-6 pt-8">
-              <h3 className="text-center text-[16px] font-medium text-brand-600">{t.title}</h3>
-            </div>
-            <div className="flex flex-1 flex-col gap-4 border-t border-neutral-200 p-4">
-              <p className="flex-1 text-[12px] leading-[1.55] text-ui-muted">{t.blurb}</p>
-              <Button variant="primary" size="small" className="w-full gap-2" onClick={() => onStart(t.id)}>
-                Generate <ArrowRight size={14} />
-              </Button>
-            </div>
-          </article>
-        ))}
+    <div className="fig-card">
+      {/* Hero */}
+      <div className="flex flex-col items-center border-b border-neutral-100 px-6 py-8">
+        <div className="mb-3 flex size-11 items-center justify-center rounded-2xl bg-gradient-to-b from-brand-600 to-brand-400">
+          <Sparkle size={22} weight="fill" className="text-white" />
+        </div>
+        <h2 className="text-center text-[26px] font-semibold tracking-tight text-black">
+          Circular Advisor
+        </h2>
+        <p className="mt-1.5 max-w-md text-center text-[13px] leading-relaxed text-ui-muted">
+          Every figure is retrieved from the facility assessment — not generated. Knowledge base covers subsidies, ESG, circular economy, and energy tech.
+        </p>
+        <div className="mt-5 w-full max-w-xl">
+          <div className="flex items-center gap-3 rounded-2xl border border-neutral-300 bg-white px-4 py-3 shadow-sm focus-within:border-brand-400">
+            <Sparkle size={16} className="shrink-0 text-brand-500" weight="fill" />
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && draft.trim()) onChat(draft); }}
+              placeholder="Ask about subsidies, circular loops, machines, emissions…"
+              className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-neutral-400"
+            />
+            <button
+              type="button"
+              onClick={() => { if (draft.trim()) onChat(draft); }}
+              disabled={!draft.trim()}
+              className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-30"
+            >
+              <ArrowRight size={14} />
+            </button>
+          </div>
+        </div>
       </div>
-      <Composer
-        value={draft}
-        onChange={setDraft}
-        placeholder="Is there anything I could help?"
-        onSend={() => onChat(draft)}
-      />
+
+      <div className="px-6 py-6">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600">
+            <Sparkle size={9} weight="fill" /> AI · assessment-grounded
+          </span>
+          <div className="h-px flex-1 bg-neutral-100" />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {TOPICS.map((t) => {
+            const meta = TOPIC_META[t.id];
+            const Ico = meta.icon;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onStart(t.id)}
+                className={`group flex flex-col items-start rounded-xl border bg-white p-4 text-left transition-all hover:shadow-sm ${meta.border}`}
+              >
+                <div className="mb-3 flex w-full items-start justify-between">
+                  <span className={`grid size-9 place-items-center rounded-xl ${meta.bg} ${meta.color}`}>
+                    <Ico size={18} weight="duotone" />
+                  </span>
+                  {meta.badge && (
+                    <span className="rounded-full bg-brand-50 px-1.5 py-0.5 text-[9px] font-bold text-brand-600">{meta.badge}</span>
+                  )}
+                </div>
+                <p className="text-[13px] font-semibold text-black">{t.title}</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-ui-muted">{t.blurb}</p>
+                <div className={`mt-3 flex items-center gap-1 text-[11px] font-medium ${meta.color}`}>
+                  Start <ArrowRight size={11} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -105,18 +180,31 @@ function Chat({
   const a = useAssessment();
   const units = useMemo(() => unitsFromAssessment(a), [a]);
   const scroller = useRef<HTMLDivElement>(null);
+  const composerInputRef = useRef<HTMLInputElement>(null);
   const [msgs, setMsgs] = useState<Msg[]>(() => seed(initialTopic, units));
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState<string[]>([]);
   const seeded = useRef(false);
   const topicSeeded = useRef(false);
 
+  // Build conversation history for API (last 8 turns excluding loading states)
+  const getHistory = (currentMsgs: Msg[]): HistoryItem[] =>
+    currentMsgs
+      .filter((m) => !m.loading && m.body)
+      .slice(-8)
+      .map((m) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: m.role === "assistant"
+          ? [m.body, ...(m.bullets ?? []).map((b) => `• ${b}`)].join("\n")
+          : m.body,
+      }));
+
   useEffect(() => {
-    if (topicSeeded.current || (initialTopic !== "circular" && initialTopic !== "compliance")) return;
+    if (topicSeeded.current || !initialTopic || initialTopic === "graphic") return;
     topicSeeded.current = true;
-    const topic = TOPICS.find((t) => t.id === initialTopic);
-    if (!topic) return;
-    askAdvisor(topic.prompt, initialTopic).then((reply) => {
+    const topicDef = TOPICS.find((t) => t.id === initialTopic);
+    if (!topicDef) return;
+    askAdvisor(topicDef.prompt, initialTopic, []).then((reply) => {
       setMsgs((m) => m.map((msg) => msg.id === "a0" ? { ...msg, ...reply, loading: false } : msg));
     });
   }, [initialTopic]);
@@ -130,7 +218,7 @@ function Chat({
       { id: "u-q", role: "user", body: initialPrompt },
       { id: loadId, role: "assistant", body: "", loading: true },
     ]);
-    askAdvisor(initialPrompt, initialTopic).then((reply) => {
+    askAdvisor(initialPrompt, initialTopic, []).then((reply) => {
       setMsgs((m) => m.map((msg) => msg.id === loadId ? { ...msg, ...reply, loading: false } : msg));
     });
   }, [initialPrompt, initialTopic, units]);
@@ -139,28 +227,40 @@ function Chat({
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [msgs]);
 
+  const [useSearch, setUseSearch] = useState(false);
+
   const send = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     setDraft("");
     const uid = `u-${msgs.length}`;
     const loadId = `a-${msgs.length}`;
+    const history = getHistory(msgs);
     setMsgs((m) => [
       ...m,
       { id: uid, role: "user", body: trimmed },
       { id: loadId, role: "assistant", body: "", loading: true },
     ]);
-    const reply = await askAdvisor(trimmed, initialTopic);
+    const reply = await askAdvisor(trimmed, initialTopic, history, useSearch);
     setMsgs((m) => m.map((msg) => msg.id === loadId ? { ...msg, ...reply, loading: false } : msg));
   };
 
-  const pick = (unit: PlantUnit) => {
-    const g = graphicFor(unit);
+  const pick = async (unit: PlantUnit) => {
+    const uid = `u-${msgs.length}`;
+    const loadId = `a-${msgs.length}`;
+    const history = getHistory(msgs);
     setMsgs((m) => [
       ...m,
-      { id: `u-${m.length}`, role: "user", body: unit.label },
-      { id: `a-${m.length}`, role: "assistant", body: g.body, bullets: g.bullets, graphic: unit },
+      { id: uid, role: "user", body: `Tell me about ${unit.label}` },
+      { id: loadId, role: "assistant", body: "", loading: true, graphic: unit },
     ]);
+    const reply = await askAdvisor(
+      `Analyse this specific machine: ${unit.label} (${unit.type}, ${unit.location}). ` +
+      `What is its energy standing, what is the top improvement, and what is the saving?`,
+      "optimize",
+      history,
+    );
+    setMsgs((m) => m.map((msg) => msg.id === loadId ? { ...msg, ...reply, loading: false } : msg));
   };
 
   const share = async () => {
@@ -170,31 +270,60 @@ function Chat({
     } catch { /* ignore */ }
   };
 
+  const topicMeta = initialTopic ? TOPICS.find((t) => t.id === initialTopic) : null;
+
   return (
     <div className="fig-card flex min-h-[calc(100vh-8rem)] flex-col">
       <div className="flex items-center gap-3 border-b border-neutral-200 px-5 py-4">
         <button type="button" onClick={onBack} className="fig-iconbtn-sm" aria-label="Back">
           <ArrowLeft size={16} />
         </button>
-        <h2 className="text-[18px] font-medium text-black">Circular Advisor</h2>
-        <Button variant="primary" size="small" className="ml-auto gap-2" onClick={share}>
-          <ShareNetwork size={14} /> Share
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[15px] font-semibold text-black">
+            {topicMeta ? topicMeta.label : "Circular Advisor"}
+          </h2>
+          <p className="text-[11px] text-ui-muted">Grounded in assessment · never originates a figure</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setUseSearch((v) => !v)}
+          title={useSearch ? "Web search ON — disable" : "Enable web search for live scheme data"}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${useSearch ? "border-brand-400 bg-ui-tint text-brand-700" : "border-neutral-200 text-ui-muted hover:border-neutral-300 hover:text-black"}`}
+        >
+          <ChartBar size={13} /> {useSearch ? "Web search on" : "Web search"}
+        </button>
+        <Button variant="primary" size="small" className="gap-2" onClick={share}>
+          <ShareNetwork size={14} /> Copy
         </Button>
       </div>
       <div ref={scroller} className="flex-1 space-y-6 overflow-y-auto px-5 py-6">
         {msgs.map((m) => (
-          <Bubble key={m.id} msg={m} onPick={pick} onOpen={(u) => navigate(`/plant-flow#${u.id}`)} onReport={(u) => navigate(`/reports?unit=${u.id}`)} />
+          <Bubble
+            key={m.id}
+            msg={m}
+            onPick={pick}
+            onOpen={(u) => navigate(`/plant-flow#${u.id}`)}
+            onReport={(u) => navigate(`/reports?unit=${u.id}`)}
+            onSend={send}
+            onPrefill={(text) => {
+              setDraft(text);
+              setTimeout(() => composerInputRef.current?.focus(), 50);
+            }}
+          />
         ))}
         {files.length > 0 && (
-          <p className="text-[12px] text-ui-muted">Attached this session: {files.join(", ")}. Files are not parsed into the current().</p>
+          <p className="text-[12px] text-ui-muted">Attached this session: {files.join(", ")}.</p>
         )}
       </div>
       <Composer
         value={draft}
         onChange={setDraft}
-        placeholder="Search Everything ..."
+        inputRef={composerInputRef}
+        placeholder="Ask about machines, subsidies, circular loops, compliance…"
         onSend={() => send(draft)}
         onAttach={(name) => setFiles((f) => [...f, name])}
+        useSearch={useSearch}
+        onToggleSearch={() => setUseSearch((v) => !v)}
       />
     </div>
   );
@@ -205,96 +334,106 @@ function seed(topic: Topic | null, _units: PlantUnit[]): Msg[] {
     return [{
       id: "a0",
       role: "assistant",
-      body: `Sure — I can open the machine graphic. ${unitPickerText()}`,
+      body: `Click a machine below to get an AI-powered analysis of its energy standing and top improvement.`,
       pickUnits: true,
     }];
   }
-  if (topic === "maintenance") {
-    const r = maintenanceFor();
-    return [{ id: "a0", role: "assistant", body: r.body, bullets: r.bullets, pickUnits: true }];
-  }
-  if (topic === "findings") {
-    const r = findingsText();
-    return [{ id: "a0", role: "assistant", body: r.body, bullets: r.bullets }];
-  }
-  if (topic === "optimize") {
-    const r = optimizeText();
-    return [{ id: "a0", role: "assistant", body: r.body, bullets: r.bullets }];
-  }
-  if (topic === "circular" || topic === "compliance") {
-    return [{ id: "a0", role: "assistant", body: "", loading: true }];
-  }
-  return [{
-    id: "a0",
-    role: "assistant",
-    body: `I only speak from the ${current().facility.name} assessment. Ask about a unit, a finding, circular interventions, or compliance.`,
-    pickUnits: true,
-  }];
+  // All other topics: show loading state, AI fills it in via useEffect
+  return [{ id: "a0", role: "assistant", body: "", loading: true }];
 }
 
 function Bubble({
-  msg, onPick, onOpen, onReport,
+  msg, onPick, onOpen, onReport, onSend, onPrefill,
 }: {
   msg: Msg;
   onPick: (u: PlantUnit) => void;
   onOpen: (u: PlantUnit) => void;
   onReport: (u: PlantUnit) => void;
+  onSend: (text: string) => void;
+  onPrefill: (text: string) => void;
 }) {
   if (msg.role === "user") {
     return (
       <div className="flex justify-end gap-3">
-        <div className="rounded-xl bg-neutral-100 px-4 py-2 text-[14px] text-black">{msg.body}</div>
-        <span className="grid size-9 place-items-center rounded-full bg-[#C6EDE5] text-[11px] font-semibold text-success-700">AM</span>
+        <div className="max-w-sm rounded-2xl bg-neutral-100 px-4 py-2.5 text-[14px] text-black leading-relaxed">{msg.body}</div>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-600 text-[10px] font-bold text-white">YOU</span>
       </div>
     );
   }
   const units = unitsFromAssessment();
   return (
-    <div className="flex max-w-xl gap-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ui-tint text-brand-600">
-        <Sparkle size={16} weight="fill" />
+    <div className="flex max-w-2xl gap-3">
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ui-tint text-brand-600">
+        <Sparkle size={15} weight="fill" />
       </span>
-      <div className="min-w-0 flex-1 rounded-xl border border-neutral-200 bg-white p-4">
+      <div className="min-w-0 flex-1 space-y-3 rounded-2xl border border-neutral-200 bg-white p-4">
         {msg.loading ? (
           <span className="flex items-center gap-2 text-[13px] text-ui-muted">
             <CircleNotch size={14} className="animate-spin" /> Thinking…
           </span>
-        ) : (
-          <p className="text-[14px] leading-[1.6] text-black">{msg.body}</p>
-        )}
-        {msg.pickUnits && (
-          <ul className="mt-3 space-y-2">
-            {units.map((u) => (
-              <li key={u.id}>
-                <button
-                  type="button"
-                  onClick={() => onPick(u)}
-                  className="flex w-full items-center justify-between rounded-lg bg-ui-tint px-3 py-2 text-left text-[13px] font-medium text-brand-600 hover:bg-brand-50"
-                >
-                  {u.label} · {u.name}
-                  <ArrowSquareOut size={14} />
-                </button>
+        ) : msg.body ? (
+          <p className="text-[14px] leading-[1.65] text-black">{msg.body}</p>
+        ) : null}
+
+        {msg.bullets && msg.bullets.length > 0 && (
+          <ul className="space-y-1.5">
+            {msg.bullets.map((b, i) => (
+              <li key={i} className="flex gap-2.5 text-[13px] text-black leading-snug">
+                <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-brand-400" />
+                <span>{b}</span>
               </li>
             ))}
           </ul>
         )}
-        {msg.bullets && msg.bullets.length > 0 && (
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-[13px] text-black">
-            {msg.bullets.map((b) => <li key={b}>{b}</li>)}
-          </ul>
-        )}
-        {msg.graphic && (
-          <div className="mt-4 rounded-xl bg-neutral-50 p-3">
-            <div className="mb-2 flex items-center justify-between text-[12px] text-ui-muted">
-              <span>Register graphic · {msg.graphic.label}</span>
-              <button type="button" className="inline-flex items-center gap-1 text-brand-600" onClick={() => onReport(msg.graphic!)}>
-                View Full
-              </button>
-            </div>
-            <button type="button" onClick={() => onOpen(msg.graphic!)} className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-6 text-[13px] text-ui-muted hover:border-brand-200">
-              {msg.graphic.name} · {msg.graphic.kwhDisplay} · open on Plant Flow
+
+        {/* Clarifying question from the model */}
+        {msg.askUser && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+            <p className="mb-2 text-[12px] font-semibold text-amber-800">Need more info:</p>
+            <p className="text-[13px] text-amber-900">{msg.askUser}</p>
+            <button
+              type="button"
+              onClick={() => onPrefill(msg.askUser!)}
+              className="mt-2 rounded-lg bg-amber-200 px-3 py-1 text-[12px] font-medium text-amber-900 hover:bg-amber-300"
+            >
+              Answer this
             </button>
           </div>
+        )}
+
+        {msg.pickUnits && (
+          <div className="space-y-1.5 pt-1">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-ui-muted">Select a machine</p>
+            {units.map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => onPick(u)}
+                className="flex w-full items-center justify-between rounded-xl border border-neutral-200 bg-ui-tint px-3 py-2 text-left text-[13px] font-medium text-brand-700 hover:border-brand-300 hover:bg-brand-50"
+              >
+                <span>{u.label} <span className="font-normal text-ui-muted">· {u.name}</span></span>
+                <ArrowSquareOut size={13} className="shrink-0 text-brand-400" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {msg.graphic && (
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-[11px] font-medium text-ui-muted">{msg.graphic.label} · {msg.graphic.type}</span>
+              <button type="button" className="text-[11px] font-medium text-brand-600 hover:underline" onClick={() => onReport(msg.graphic!)}>
+                Full report →
+              </button>
+            </div>
+            <button type="button" onClick={() => onOpen(msg.graphic!)} className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-4 text-[13px] text-ui-muted hover:border-brand-200">
+              {msg.graphic.name} · {msg.graphic.kwhDisplay} · view in Plant Flow
+            </button>
+          </div>
+        )}
+
+        {msg.source === "nim" && !msg.loading && (
+          <p className="text-[10px] text-neutral-400">Powered by NVIDIA NIM · llama-3.1-nemotron-70b</p>
         )}
       </div>
     </div>
@@ -302,32 +441,42 @@ function Bubble({
 }
 
 function Composer({
-  value, onChange, onSend, placeholder, onAttach,
+  value, onChange, onSend, placeholder, onAttach, useSearch, onToggleSearch, inputRef,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSend: () => void;
   placeholder: string;
   onAttach?: (name: string) => void;
+  useSearch?: boolean;
+  onToggleSearch?: () => void;
+  inputRef?: ReturnType<typeof useRef<HTMLInputElement>>;
 }) {
   const file = useRef<HTMLInputElement>(null);
   return (
-    <div className="mt-auto w-full max-w-3xl self-center px-4 pb-6 pt-4">
-      <div className="rounded-xl border border-neutral-300 bg-white p-3">
-        <div className="flex items-center gap-2">
-          <Sparkle size={16} className="text-brand-500" />
+    <div className="mt-auto w-full max-w-3xl self-center px-4 pb-6 pt-3">
+      <div className="rounded-2xl border border-neutral-300 bg-white shadow-sm">
+        <div className="flex items-center gap-2 px-4 py-3">
+          <Sparkle size={15} className="shrink-0 text-brand-500" weight="fill" />
           <input
+            ref={inputRef}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") onSend(); }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(); } }}
             placeholder={placeholder}
-            className="h-10 min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-ui-muted"
+            className="min-w-0 flex-1 bg-transparent text-[14px] leading-relaxed outline-none placeholder:text-neutral-400"
           />
-          <button type="button" onClick={onSend} className="grid size-8 place-items-center rounded-full bg-neutral-100 text-black hover:bg-neutral-200" aria-label="Send">
+          <button
+            type="button"
+            onClick={onSend}
+            disabled={!value.trim()}
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40"
+            aria-label="Send"
+          >
             <ArrowRight size={14} />
           </button>
         </div>
-        <div className="mt-2">
+        <div className="flex items-center gap-2 border-t border-neutral-100 px-4 py-2">
           <input
             ref={file}
             type="file"
@@ -341,10 +490,20 @@ function Composer({
           <button
             type="button"
             onClick={() => file.current?.click()}
-            className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 px-2 py-1 text-[12px] text-neutral-700 hover:bg-neutral-50"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-neutral-500 hover:bg-neutral-50 hover:text-black"
           >
-            <Paperclip size={14} /> Attach Files
+            <Paperclip size={12} /> Attach
           </button>
+          {onToggleSearch && (
+            <button
+              type="button"
+              onClick={onToggleSearch}
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${useSearch ? "bg-brand-50 text-brand-700" : "text-neutral-500 hover:bg-neutral-50 hover:text-black"}`}
+            >
+              <ChartBar size={12} /> {useSearch ? "Web search on" : "Web search"}
+            </button>
+          )}
+          <span className="ml-auto text-[10px] text-neutral-400">AI · assessment-grounded</span>
         </div>
       </div>
     </div>

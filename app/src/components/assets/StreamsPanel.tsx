@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Plus, Trash, X } from "@phosphor-icons/react";
+import {
+  ArrowRight, Flame, Lightning, Package, Plant, Plus, Trash, Wind, X, Drop,
+} from "@phosphor-icons/react";
 import { post, put, del, FACILITY_ID } from "@/api/client";
 import { useFacility, refreshFacility } from "@/api/facility";
 
@@ -19,7 +21,25 @@ interface StreamForm {
   destination: Destination | "";
 }
 
-const EMPTY: StreamForm = { id: "", source: "", target: "", kind: "material", value: "", unit: "t/yr", destination: "" };
+const EMPTY: StreamForm = { id: "", source: "", target: "", kind: "material", value: "", unit: "t", destination: "" };
+
+const KIND_META: Record<StreamKind, { label: string; color: string; bg: string; icon: typeof Lightning }> = {
+  electricity: { label: "Electricity", color: "text-blue-600",   bg: "bg-blue-50 border-blue-200",   icon: Lightning },
+  fuel:        { label: "Fuel",        color: "text-orange-600", bg: "bg-orange-50 border-orange-200", icon: Flame },
+  material:    { label: "Material",    color: "text-amber-600",  bg: "bg-amber-50 border-amber-200",  icon: Package },
+  heat:        { label: "Heat",        color: "text-red-600",    bg: "bg-red-50 border-red-200",      icon: Flame },
+  waste:       { label: "Waste",       color: "text-neutral-600",bg: "bg-neutral-50 border-neutral-200", icon: Drop },
+  product:     { label: "Product",     color: "text-success-700",bg: "bg-success-50 border-success-200", icon: Plant },
+};
+
+const UNIT_OPTIONS: Record<StreamKind, string[]> = {
+  electricity: ["kWh", "MWh"],
+  fuel:        ["L", "kg", "m3", "t"],
+  material:    ["t", "kg"],
+  heat:        ["MWh", "GJ", "kWh"],
+  waste:       ["t", "kg"],
+  product:     ["t", "kg"],
+};
 
 export function StreamsPanel() {
   const facility = useFacility();
@@ -40,7 +60,7 @@ export function StreamsPanel() {
       source: form.source.trim(),
       target: form.target.trim(),
       kind: form.kind,
-      quantity: { value: Number(form.value), unit: form.unit || "t/yr" },
+      quantity: { value: Number(form.value), unit: form.unit || "t" },
       destination: form.destination || null,
     };
     try {
@@ -71,41 +91,85 @@ export function StreamsPanel() {
     }
   }
 
+  // Count by kind for summary
+  const kindCounts = streams.reduce<Record<string, number>>((acc, s) => {
+    const k = String((s as { kind: unknown }).kind ?? "");
+    acc[k] = (acc[k] ?? 0) + 1;
+    return acc;
+  }, {});
+
   return (
     <div className="flex flex-col gap-4">
+      {/* Header with kind summary */}
       <div className="flex items-center justify-between">
-        <p className="text-[13px] text-ui-muted">Material, energy and waste flows between process units.</p>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(kindCounts).map(([k, n]) => {
+            const meta = KIND_META[k as StreamKind] ?? { label: k, color: "text-neutral-600", bg: "bg-neutral-50 border-neutral-200", icon: Package };
+            const Ico = meta.icon;
+            return (
+              <span key={k} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium ${meta.bg} ${meta.color}`}>
+                <Ico size={12} weight="fill" />
+                {n} {meta.label.toLowerCase()}
+              </span>
+            );
+          })}
+          {streams.length === 0 && (
+            <p className="text-[13px] text-ui-muted">Material, energy and waste flows between process units.</p>
+          )}
+        </div>
         <button
           type="button"
           onClick={() => setForm({ ...EMPTY })}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border-[1.5px] border-brand-400 bg-gradient-to-b from-brand-600 to-brand-400 px-3 text-[13px] font-medium text-white"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-brand-400 bg-gradient-to-b from-brand-600 to-brand-400 px-3 text-[13px] font-medium text-white"
         >
           <Plus size={15} /> Add stream
         </button>
       </div>
 
       {streams.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-neutral-300 py-12 text-center text-[13px] text-ui-muted">
-          No streams yet. Add one to start modelling material and energy flows.
+        <div className="rounded-xl border border-dashed border-neutral-300 py-14 text-center">
+          <Lightning size={32} className="mx-auto mb-3 text-neutral-300" />
+          <p className="text-[13px] font-medium text-neutral-500">No streams yet</p>
+          <p className="mt-1 text-[12px] text-ui-muted">Add material, energy and waste flows to model your circular loops.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
           {streams.map((s) => {
             const sid = String((s as { id: unknown }).id ?? "");
-            const kind = String((s as { kind: unknown }).kind ?? "");
+            const kind = String((s as { kind: unknown }).kind ?? "") as StreamKind;
             const src = String((s as { source: unknown }).source ?? "");
             const tgt = String((s as { target: unknown }).target ?? "");
+            const dest = String((s as { destination: unknown }).destination ?? "");
             const qty = (s as { quantity?: { value?: number; unit?: string } }).quantity;
+            const meta = KIND_META[kind] ?? { label: kind, color: "text-neutral-600", bg: "bg-neutral-50 border-neutral-200", icon: Package };
+            const Ico = meta.icon;
             return (
-              <div key={sid} className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-medium text-black">{src} → {tgt}</p>
-                  <p className="text-[12px] text-ui-muted capitalize">{kind} · {qty?.value} {qty?.unit}</p>
+              <div key={sid} className={`flex items-center gap-3 rounded-xl border bg-white px-4 py-3 transition-colors hover:border-neutral-300 ${meta.bg.split(" ")[0].replace("bg-", "border-").replace("-50", "-100")}`}>
+                <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${meta.bg} ${meta.color}`}>
+                  <Ico size={16} weight="fill" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-[13px] font-medium text-black">
+                    <span className="truncate">{src}</span>
+                    <ArrowRight size={12} className="shrink-0 text-neutral-400" />
+                    <span className="truncate">{tgt}</span>
+                  </div>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className={`text-[11px] font-medium capitalize ${meta.color}`}>{meta.label}</span>
+                    <span className="text-[11px] text-ui-muted">·</span>
+                    <span className="text-[11px] text-ui-muted">{qty?.value} {qty?.unit}</span>
+                    {dest && dest !== "null" && (
+                      <>
+                        <span className="text-[11px] text-ui-muted">·</span>
+                        <span className="text-[11px] text-ui-muted capitalize">{dest.replace(/_/g, " ")}</span>
+                      </>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0 ml-3">
+                <div className="flex items-center gap-1 shrink-0 ml-2">
                   <button
                     type="button"
-                    onClick={() => setForm({ id: sid, source: src, target: tgt, kind: kind as StreamKind, value: String(qty?.value ?? ""), unit: qty?.unit ?? "t/yr", destination: "" })}
+                    onClick={() => setForm({ id: sid, source: src, target: tgt, kind, value: String(qty?.value ?? ""), unit: qty?.unit ?? "t", destination: (dest === "null" ? "" : dest) as Destination | "" })}
                     className="rounded-lg px-2 py-1 text-[12px] text-ui-muted hover:bg-neutral-50 hover:text-black"
                   >Edit</button>
                   <button
@@ -121,7 +185,8 @@ export function StreamsPanel() {
         </div>
       )}
 
-      {/* Form modal */}
+      {error && <p className="text-[12px] text-red-500">{error}</p>}
+
       {form && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setForm(null)}>
           <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
@@ -142,8 +207,8 @@ export function StreamsPanel() {
               ))}
               <label className="flex flex-col gap-1 text-[12px] font-medium text-neutral-600">
                 Kind
-                <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as StreamKind })} className="h-10 rounded-xl border border-neutral-300 px-3 text-[13px] outline-none focus:border-brand-400">
-                  {KIND_OPTIONS.map((k) => <option key={k} value={k}>{k}</option>)}
+                <select value={form.kind} onChange={(e) => { const k = e.target.value as StreamKind; setForm({ ...form, kind: k, unit: UNIT_OPTIONS[k][0] }); }} className="h-10 rounded-xl border border-neutral-300 px-3 text-[13px] outline-none focus:border-brand-400">
+                  {KIND_OPTIONS.map((k) => <option key={k} value={k}>{KIND_META[k].label}</option>)}
                 </select>
               </label>
               <div className="flex gap-2">
@@ -153,7 +218,9 @@ export function StreamsPanel() {
                 </label>
                 <label className="flex flex-col gap-1 text-[12px] font-medium text-neutral-600">
                   Unit
-                  <input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} placeholder="t/yr" className="h-10 w-24 rounded-xl border border-neutral-300 px-3 text-[13px] outline-none focus:border-brand-400" />
+                  <select value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="h-10 w-24 rounded-xl border border-neutral-300 px-3 text-[13px] outline-none focus:border-brand-400">
+                    {UNIT_OPTIONS[form.kind].map((u) => <option key={u} value={u}>{u}</option>)}
+                  </select>
                 </label>
               </div>
               <label className="flex flex-col gap-1 text-[12px] font-medium text-neutral-600">

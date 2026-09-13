@@ -22,6 +22,23 @@ from pathlib import Path
 from . import config, db, repo, state
 from .usecases.assess import build
 
+_BILLING_PERIODS = [
+    {"label": "Q1 2025", "electricity": {"value": 210000, "unit": "kWh"}, "amount": {"value": 1512000, "unit": "INR"}},
+    {"label": "Q2 2025", "electricity": {"value": 234000, "unit": "kWh"}, "amount": {"value": 1719900, "unit": "INR"}},
+    {"label": "Q3 2025", "electricity": {"value": 228000, "unit": "kWh"}, "amount": {"value": 1687200, "unit": "INR"}},
+    {"label": "Q4 2025", "electricity": {"value": 216000, "unit": "kWh"}, "amount": {"value": 1620000, "unit": "INR"}},
+]
+
+_STREAMS = [
+    {"id": "s-ingot-melt", "source": "in-ingot", "target": "u-melt", "kind": "material",     "quantity": {"value": 660, "unit": "t"},    "destination": None},
+    {"id": "s-grid-melt",  "source": "in-grid",  "target": "u-melt", "kind": "electricity",  "quantity": {"value": 432000, "unit": "kWh"}, "destination": None},
+    {"id": "s-grid-hold",  "source": "in-grid",  "target": "u-hold", "kind": "electricity",  "quantity": {"value": 108000, "unit": "kWh"}, "destination": None},
+    {"id": "s-grid-comp",  "source": "in-grid",  "target": "u-comp", "kind": "electricity",  "quantity": {"value": 113400, "unit": "kWh"}, "destination": None},
+    {"id": "s-cast-out",   "source": "u-melt",   "target": "out-cast","kind": "product",      "quantity": {"value": 600,  "unit": "t"},    "destination": None},
+    {"id": "s-dross-out",  "source": "u-melt",   "target": "out-dross","kind": "waste",       "quantity": {"value": 60,   "unit": "t"},    "destination": "landfill"},
+    {"id": "s-exhaust",    "source": "u-melt",   "target": "u-hold", "kind": "heat",          "quantity": {"value": 185,  "unit": "MWh"},  "destination": None},
+]
+
 _INIT_PIPES = [
     {
         "id": "loop",
@@ -52,9 +69,36 @@ def seed(con: sqlite3.Connection) -> tuple[str, bool]:
     repo.save_facility(con, f, TARIFF_INR_PER_KWH, MELTED_TOTAL_T)
     if not state.get_pipes(con, f.id):
         state.put_pipes(con, f.id, _INIT_PIPES)
+    _seed_billing_and_streams(con, f.id)
     doc = build(f, TARIFF_INR_PER_KWH, MELTED_TOTAL_T)
     aid = repo.save_assessment(con, f.id, doc, trigger="seed", trigger_ref=None, input_hash=h)
     return aid, True
+
+
+def _seed_billing_and_streams(con: sqlite3.Connection, fid: str) -> None:
+    from engine.domain.schema import BillingPeriod, Destination, Measured, Stream, StreamKind
+    for p in _BILLING_PERIODS:
+        try:
+            bp = BillingPeriod(
+                label=p["label"],
+                electricity=Measured(**p["electricity"]) if p.get("electricity") else None,
+                amount=Measured(**p["amount"]) if p.get("amount") else None,
+                fuel=p.get("fuel", {}),
+            )
+            repo.upsert_period(con, fid, bp)
+        except Exception:
+            pass
+    for s in _STREAMS:
+        try:
+            stream = Stream(
+                id=s["id"], source=s["source"], target=s["target"],
+                kind=StreamKind(s["kind"]),
+                quantity=Measured(**s["quantity"]),
+                destination=Destination(s["destination"]) if s.get("destination") else None,
+            )
+            repo.upsert_stream(con, fid, stream)
+        except Exception:
+            pass
 
 
 def reset(path: Path) -> None:

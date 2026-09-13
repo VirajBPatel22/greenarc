@@ -11,44 +11,51 @@ export type Topic = "graphic" | "maintenance" | "findings" | "optimize" | "circu
 export const TOPICS: {
   id: Topic;
   title: string;
+  label: string;
   blurb: string;
   prompt: string;
 }[] = [
   {
     id: "graphic",
-    title: "Machine Graphic Overview",
-    blurb: "Current demand, share of attributable, and status of a selected unit from the plant register.",
-    prompt: "Show the machine graphic for a unit.",
+    title: "Machine Analysis",
+    label: "Machine Analysis",
+    blurb: "Pick a machine to get an AI-powered analysis of its energy standing, efficiency gap, and top improvement.",
+    prompt: "Walk me through the machines in this facility — which ones have the highest energy impact and what are the top improvement opportunities?",
   },
   {
     id: "maintenance",
-    title: "Maintenance Recommendations",
-    blurb: "MACC measures that pay for themselves, with capex, saving, and the relation the engine used.",
-    prompt: "What maintenance measures does the assessment recommend?",
+    title: "Maintenance Priorities",
+    label: "Maintenance Priorities",
+    blurb: "Identify equipment showing degradation signals in the assessment and prioritise by energy impact.",
+    prompt: "Based on the assessment, which machines show signs of degradation or inefficiency, and what maintenance actions would have the highest energy impact?",
   },
   {
     id: "findings",
     title: "Ranked Findings",
-    blurb: "The engine does not forecast failure. These are the ranked losses from the assessment.",
-    prompt: "Show the ranked findings.",
+    label: "Ranked Findings",
+    blurb: "Walk through ranked loss classes, explain the physics behind each, and map to MACC measures.",
+    prompt: "Walk me through the ranked findings from the assessment. For each loss class, explain what is causing it and which MACC measure addresses it.",
   },
   {
     id: "optimize",
     title: "Operational Optimization",
-    blurb: "Bundle energy saved, abatement, and payback — the figures the action plan is built from.",
-    prompt: "How should we optimize operations from the bundle?",
+    label: "Operational Optimization",
+    blurb: "Bundle energy savings, SEC gap vs benchmark, quick wins vs capex plays — from the assessment.",
+    prompt: "What is the full picture of operational optimisation opportunities? Start with the SEC gap vs benchmark, then walk through the MACC bundle from quickest payback to longest.",
   },
   {
     id: "circular",
     title: "Circular Interventions",
-    blurb: "Alternative materials, recycling routes, and waste loop closures specific to this facility's stream profile.",
-    prompt: "What circular economy interventions apply to this facility — alternative materials, recycling loops, and waste stream closures?",
+    label: "Circular Interventions",
+    blurb: "Secondary material recovery, waste loop closures, and circular economy opportunities specific to this facility.",
+    prompt: "What are the most impactful circular economy interventions for this facility? Focus on secondary aluminium charge, dross recovery, heat recovery from exhaust, and any stream-specific opportunities.",
   },
   {
     id: "compliance",
     title: "Compliance & Subsidies",
-    blurb: "ESG (BRSR, GRI 305), CBAM exposure, and scheme eligibility — ADEETIE, SIDBI, GEDA — derived from the assessment.",
-    prompt: "Show ESG compliance status, CBAM exposure, and subsidy scheme eligibility for this facility based on the assessment data.",
+    label: "Compliance & Subsidies",
+    blurb: "ESG disclosures (BRSR, GRI 305, CBAM), and subsidy scheme eligibility from the assessment figures.",
+    prompt: "Assess our ESG compliance status: map assessment figures to BRSR Core indicators and GRI 305 disclosures, identify CBAM exposure if we export to the EU, and list which specific subsidy schemes (ADEETIE, SIDBI, GEDA) this facility is eligible for with the amounts.",
   },
 ];
 
