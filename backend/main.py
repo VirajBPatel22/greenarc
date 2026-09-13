@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import config, db
+from . import state as ui_state
 from .routers import assess, advisor, events, facilities, health, state, voice, intake
 
 
@@ -25,6 +26,7 @@ from .routers import assess, advisor, events, facilities, health, state, voice, 
 async def lifespan(app: FastAPI):
     con = db.connect(config.DB_PATH)
     db.apply_schema(con)
+    ui_state.apply_developer_env(con)   # stored Gemini key beats .env
     app.state.db = con
     try:
         yield

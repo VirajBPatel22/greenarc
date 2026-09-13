@@ -177,3 +177,9 @@ CREATE TABLE IF NOT EXISTS notify_prefs (
   id           TEXT PRIMARY KEY DEFAULT 'me',
   prefs_json   TEXT NOT NULL         -- NotifyPrefs verbatim; it is one object the UI owns
 );
+-- Developer settings: provider keys the Settings → Developer tab owns.
+-- The GET route masks the key; the PUT route pushes it into the process env.
+CREATE TABLE IF NOT EXISTS developer_prefs (
+  id           TEXT PRIMARY KEY DEFAULT 'me',
+  prefs_json   TEXT NOT NULL
+);

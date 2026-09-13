@@ -6,8 +6,11 @@ wire names (camelCase) on purpose: what the client sends is what is typed.
 """
 from __future__ import annotations
 
+import os
 import sqlite3
 from typing import Literal
+
+import httpx
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -189,6 +192,66 @@ async def get_notify(con: sqlite3.Connection = Depends(get_db)) -> dict:
 async def put_notify(prefs: NotifyPrefs, con: sqlite3.Connection = Depends(get_db)) -> dict:
     state.put_notify(con, prefs.model_dump())
     return state.get_notify(con)
+
+
+class DeveloperPrefs(Wire):
+    geminiApiKey: str = Field("", max_length=256)
+
+
+def _developer_view(con: sqlite3.Connection) -> dict:
+    prefs = state.get_developer(con)
+    stored = (prefs.get("geminiApiKey") or "").strip()
+    effective = stored or os.environ.get("GEMINI_API_KEY", "")
+    return {
+        "geminiApiKey": "",                         # never echoed back
+        "geminiKeyMasked": state.mask_key(effective),
+        "hasKey": bool(effective),
+        "keySource": "settings" if stored else ("env" if effective else "none"),
+    }
+
+
+@router.get("/workspace/developer")
+async def get_developer(con: sqlite3.Connection = Depends(get_db)) -> dict:
+    return _developer_view(con)
+
+
+@router.put("/workspace/developer")
+async def put_developer(prefs: DeveloperPrefs, con: sqlite3.Connection = Depends(get_db)) -> dict:
+    """Empty key clears the stored one (the .env value, if any, takes over)."""
+    key = prefs.geminiApiKey.strip()
+    state.put_developer(con, {"geminiApiKey": key})
+    if not key:
+        # Fall back to whatever the process was started with.
+        from dotenv import dotenv_values
+        env_key = (dotenv_values().get("GEMINI_API_KEY") or "").strip()
+        if env_key:
+            os.environ["GEMINI_API_KEY"] = env_key
+        else:
+            os.environ.pop("GEMINI_API_KEY", None)
+    return _developer_view(con)
+
+
+@router.post("/workspace/developer/test")
+async def test_developer_key(con: sqlite3.Connection = Depends(get_db)) -> dict:
+    """Round-trip the effective key against Gemini. Sentence back, never the key."""
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        raise HTTPException(503, "No Gemini API key configured")
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent"
+    payload = {"contents": [{"role": "user", "parts": [{"text": "Reply with the single word OK."}]}],
+               "generationConfig": {"maxOutputTokens": 8, "temperature": 0}}
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            resp = await client.post(url, params={"key": key}, json=payload)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"Could not reach Gemini: {e.__class__.__name__}") from None
+    if resp.status_code != 200:
+        try:
+            msg = resp.json().get("error", {}).get("message", "")
+        except ValueError:
+            msg = ""
+        raise HTTPException(502, f"Gemini rejected the key ({resp.status_code}){': ' + msg[:160] if msg else ''}")
+    return {"ok": True, "model": "gemini-flash-lite-latest", "keyMasked": state.mask_key(key)}
 
 
 @router.get("/workspace/factors")

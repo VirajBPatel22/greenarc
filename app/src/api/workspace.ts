@@ -26,7 +26,7 @@ export interface FactorRegistry {
   }[];
 }
 
-import { OFFLINE, get, put } from "./client";
+import { OFFLINE, get, post, put } from "./client";
 import { createStore, useStore } from "./store";
 
 export const profileStore = createStore<Profile>(DEFAULT_PROFILE);
@@ -75,4 +75,34 @@ export function saveNotify(next: NotifyPrefs): Promise<void> {
 export async function loadFactors(): Promise<FactorRegistry | null> {
   if (OFFLINE) return null;
   return get<FactorRegistry>("/workspace/factors").catch(() => null);
+}
+
+/** What the server tells us about the Gemini key. The key itself is never sent back. */
+export interface DeveloperView {
+  geminiApiKey: "";
+  geminiKeyMasked: string;
+  hasKey: boolean;
+  keySource: "settings" | "env" | "none";
+}
+
+export const developerStore = createStore<DeveloperView | null>(null);
+export const useDeveloper = () => useStore(developerStore);
+
+export async function refreshDeveloper(): Promise<DeveloperView | null> {
+  if (OFFLINE) return null;
+  const v = await get<DeveloperView>("/workspace/developer").catch(() => null);
+  developerStore.set(v);
+  return v;
+}
+
+/** PUT the new key; the server pushes it into the running process at once. Throws ApiError on failure. */
+export async function saveDeveloperKey(geminiApiKey: string): Promise<DeveloperView> {
+  const v = await put<DeveloperView>("/workspace/developer", { geminiApiKey });
+  developerStore.set(v);
+  return v;
+}
+
+/** Round-trip the effective key against Gemini. Throws ApiError with the server's sentence. */
+export function testDeveloperKey(): Promise<{ ok: boolean; model: string; keyMasked: string }> {
+  return post<{ ok: boolean; model: string; keyMasked: string }>("/workspace/developer/test");
 }

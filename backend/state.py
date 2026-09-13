@@ -15,6 +15,7 @@ server agree on the first screen.
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from datetime import date, timedelta
 
@@ -215,3 +216,47 @@ def put_notify(con: sqlite3.Connection, prefs: dict) -> None:
             "ON CONFLICT(id) DO UPDATE SET prefs_json = excluded.prefs_json",
             (json.dumps(prefs),),
         )
+
+
+# ---------------------------------------------------------------- developer settings
+
+DEFAULT_DEVELOPER = {"geminiApiKey": ""}
+_ENV_BY_PREF = {"geminiApiKey": "GEMINI_API_KEY"}
+
+
+def get_developer(con: sqlite3.Connection) -> dict:
+    """Raw developer prefs (the key included). Routes mask before answering."""
+    r = con.execute("SELECT prefs_json FROM developer_prefs WHERE id = 'me'").fetchone()
+    out = dict(DEFAULT_DEVELOPER)
+    if r:
+        out.update(json.loads(r["prefs_json"]))
+    return out
+
+
+def put_developer(con: sqlite3.Connection, prefs: dict) -> None:
+    with write(con):
+        con.execute(
+            "INSERT INTO developer_prefs (id, prefs_json) VALUES ('me', ?) "
+            "ON CONFLICT(id) DO UPDATE SET prefs_json = excluded.prefs_json",
+            (json.dumps(prefs),),
+        )
+    apply_developer_env(con)
+
+
+def apply_developer_env(con: sqlite3.Connection) -> None:
+    """Push stored provider keys into this process's environment so every
+    router that reads os.environ sees the new value on its next request.
+    One worker by design (main.py), so process-local is the whole server.
+    An empty stored key leaves whatever .env provided."""
+    prefs = get_developer(con)
+    for pref, env in _ENV_BY_PREF.items():
+        val = (prefs.get(pref) or "").strip()
+        if val:
+            os.environ[env] = val
+
+
+def mask_key(key: str) -> str:
+    key = key or ""
+    if len(key) <= 8:
+        return "•" * len(key)
+    return f"{key[:4]}{'•' * 8}{key[-4:]}"

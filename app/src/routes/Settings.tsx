@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import {
-  Bell, DotsThreeVertical, Funnel, HardDrives, IdentificationCard, Plus, User, Leaf,
+  Bell, Code, DotsThreeVertical, Funnel, HardDrives, IdentificationCard, Plus, User, Leaf,
 } from "@phosphor-icons/react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -10,14 +10,16 @@ import { StatusChip } from "@/components/chrome/StatusChip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
-  loadEmployees, loadNotify, loadProfile, saveEmployees, saveNotify, saveProfile, loadFactors, type FactorRegistry
+  loadEmployees, loadNotify, loadProfile, saveEmployees, saveNotify, saveProfile, loadFactors, type FactorRegistry,
+  refreshDeveloper, saveDeveloperKey, testDeveloperKey, type DeveloperView,
 } from "@/api/workspace";
+import { ApiError } from "@/api/client";
 import { deleteNode } from "@/api/nodes";
 import type { Employee, NotifyPrefs, Profile } from "@/data/workspace";
 import { useRoster } from "@/data/roster";
 import type { PlantUnit } from "@/data/plant";
 
-type Tab = "profile" | "employees" | "notify" | "devices" | "factors";
+type Tab = "profile" | "employees" | "notify" | "devices" | "factors" | "developer";
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>("profile");
@@ -32,6 +34,7 @@ export default function SettingsPage() {
             { id: "devices" as const, label: "Devices", icon: HardDrives },
             { id: "notify" as const, label: "Notification", icon: Bell },
             { id: "factors" as const, label: "Emission Factors", icon: Leaf },
+            { id: "developer" as const, label: "Developer", icon: Code },
           ]).map((item) => {
             const Ico = item.icon;
             const on = tab === item.id;
@@ -58,6 +61,7 @@ export default function SettingsPage() {
         {tab === "devices" && <DevicesPane />}
         {tab === "notify" && <NotifyPane />}
         {tab === "factors" && <FactorsPane />}
+        {tab === "developer" && <DeveloperPane />}
       </div>
     </DashboardLayout>
   );
@@ -549,6 +553,77 @@ function FactorsPane() {
           </tbody>
         </table>
       </div>
+    </section>
+  );
+}
+
+function DeveloperPane() {
+  const [view, setView] = useState<DeveloperView | null>(null);
+  const [key, setKey] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState<"save" | "test" | null>(null);
+  const [note, setNote] = useState<{ tone: "ok" | "err" | "info"; text: string } | null>(null);
+
+  useEffect(() => { void refreshDeveloper().then(setView); }, []);
+
+  const save = async () => {
+    setBusy("save"); setNote(null);
+    try {
+      const v = await saveDeveloperKey(key.trim());
+      setView(v); setKey("");
+      setNote({ tone: "ok", text: v.hasKey
+        ? `Saved. The advisor is using ${v.geminiKeyMasked} from now on — no restart needed.`
+        : "Stored key cleared. The server falls back to its .env key, if any." });
+    } catch (e) {
+      setNote({ tone: "err", text: e instanceof ApiError ? e.message : "Could not save the key." });
+    } finally { setBusy(null); }
+  };
+
+  const test = async () => {
+    setBusy("test"); setNote(null);
+    try {
+      const r = await testDeveloperKey();
+      setNote({ tone: "ok", text: `Gemini answered with ${r.model} using ${r.keyMasked}.` });
+    } catch (e) {
+      setNote({ tone: "err", text: e instanceof ApiError ? e.message : "Could not reach the server." });
+    } finally { setBusy(null); }
+  };
+
+  const sourceLabel = view?.keySource === "settings" ? "Saved in Settings" : view?.keySource === "env" ? "From the server's .env" : "Not configured";
+
+  return (
+    <section className="min-w-0 flex-1 overflow-y-auto scrollbar-none pr-1 -mr-1 pb-1">
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[18px] font-medium text-black">Developer</h2>
+          <p className="text-[13px] text-ui-muted">Provider keys the Circular Advisor, voice and intake calls use. Changes apply to the next request.</p>
+        </div>
+      </div>
+
+      <Block title="Gemini API key" hint="Google AI Studio key for gemini-flash-lite-latest. Stored on the server, never echoed back in full.">
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3">
+          <span className={cn("size-2.5 rounded-full", view?.hasKey ? "bg-success-700" : "bg-neutral-300")} />
+          <div className="mr-auto">
+            <p className="text-[13px] font-medium text-black">{view ? (view.hasKey ? "Key active" : "No key") : "Checking…"}</p>
+            <p className="text-[12px] text-ui-muted">{view ? `${sourceLabel}${view.hasKey ? ` · ${view.geminiKeyMasked}` : ""}` : ""}</p>
+          </div>
+          <Button variant="stroke" size="small" disabled={busy !== null || !view?.hasKey} onClick={test}>
+            {busy === "test" ? "Testing…" : "Test key"}
+          </Button>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+          <PwField label="New key" value={key} show={show} onToggle={() => setShow((v) => !v)} onChange={setKey} />
+          <Button variant="primary" size="small" disabled={busy !== null || (!key.trim() && view?.keySource !== "settings")} onClick={save}>
+            {busy === "save" ? "Saving…" : key.trim() ? "Save & apply" : "Clear stored key"}
+          </Button>
+        </div>
+        {note && (
+          <p className={cn("mt-3 text-[13px]", note.tone === "ok" ? "text-success-700" : note.tone === "err" ? "text-danger" : "text-ui-muted")}>{note.text}</p>
+        )}
+        <p className="mt-4 text-[12px] leading-relaxed text-ui-muted">
+          The key is written to the server database and pushed into the running process, so the advisor's very next call uses it. Leave the field empty and save to fall back to the server's own configuration.
+        </p>
+      </Block>
     </section>
   );
 }
