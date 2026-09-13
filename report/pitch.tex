@@ -1,0 +1,831 @@
+\documentclass[aspectratio=169,9pt]{beamer}
+\geometry{paperwidth=190mm,paperheight=106.875mm}
+
+% ── Theme ────────────────────────────────────────────────────────────────
+\usetheme{metropolis}
+\usepackage{appendixnumberbeamer}
+
+% ── Packages ─────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{fontspec}
+% emoji package requires LuaTeX — omitted
+
+% ── Brand colours ────────────────────────────────────────────────────────
+\definecolor{GAbrand}{HTML}{2D71F7}   % GreenArc blue
+\definecolor{GAteal} {HTML}{00C4A4}   % teal accent
+\definecolor{GAamber}{HTML}{F5A234}   % amber warning
+\definecolor{GAred}  {HTML}{FF5C5C}   % red alert
+\definecolor{GAdark} {HTML}{0A1628}   % deep navy
+\definecolor{GAlight}{HTML}{F2F6FB}   % off-white
+\definecolor{GAmuted}{HTML}{4B6B8A}   % muted slate
+
+% Metropolis overrides
+\setbeamercolor{frametitle}{bg=GAdark,fg=white}
+\setbeamercolor{title separator}{fg=GAteal}
+\setbeamercolor{progress bar}{fg=GAteal,bg=GAdark!40}
+\setbeamercolor{alerted text}{fg=GAamber}
+\setbeamercolor{structure}{fg=GAbrand}
+\setbeamercolor{normal text}{fg=GAdark!90,bg=white}
+\setbeamercolor{block title}{bg=GAbrand!12,fg=GAbrand}
+\setbeamercolor{block body}{bg=GAbrand!5}
+\setbeamercolor{block title alerted}{bg=GAamber!15,fg=GAamber!80!black}
+\setbeamercolor{block body alerted}{bg=GAamber!7}
+
+% Font
+\setsansfont{Helvetica Neue}
+\setmonofont[Scale=0.85]{Menlo}
+
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize,series=\normalfont}
+\setbeamerfont{section title}{size=\Large,series=\bfseries}
+
+% Remove nav symbols
+\setbeamertemplate{navigation symbols}{}
+
+% ── tcolorbox styles ─────────────────────────────────────────────────────
+\tcbset{
+  gacard/.style={
+    colback=white, colframe=GAbrand!20,
+    arc=4pt, boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    fonttitle=\small\bfseries\color{GAbrand},
+    attach boxed title to top left={yshift=-2mm,xshift=4mm},
+    boxed title style={colback=white,colframe=GAbrand!20,arc=3pt}
+  },
+  tealcard/.style={
+    colback=GAteal!6, colframe=GAteal!50,
+    arc=4pt, boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt
+  },
+  ambercard/.style={
+    colback=GAamber!8, colframe=GAamber!60,
+    arc=4pt, boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt
+  },
+  redcard/.style={
+    colback=GAred!8, colframe=GAred!50,
+    arc=4pt, boxrule=0.8pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt
+  }
+}
+
+% ── Helpers ──────────────────────────────────────────────────────────────
+\newcommand{\kpi}[3]{%
+  \begin{tcolorbox}[gacard,title=#1]
+    {\Large\bfseries\color{#3}#2}
+  \end{tcolorbox}
+}
+\newcommand{\pill}[2]{%
+  \begin{tcolorbox}[#2,nobeforeafter,tcbox raise base,
+    left=4pt,right=4pt,top=1pt,bottom=1pt,arc=8pt,boxrule=0.6pt]
+    \scriptsize\bfseries #1
+  \end{tcolorbox}
+}
+
+% ── Graphics path ────────────────────────────────────────────────────────
+\graphicspath{{figs/screenshots/}}
+
+% ── Metadata ─────────────────────────────────────────────────────────────
+\title{\textbf{GreenArc}}
+\subtitle{Industrial Emission Leak-Point Detector \& Circular Alternative Recommender}
+\author{Team GreenArc}
+\date{HackOut'26 · Dhirubhai Ambani University · 2026}
+\institute{Circular Carbon Ecosystem Track}
+
+% Pipeline step helper — defined here to avoid frame fragile issues
+\newcommand{\pipestep}[3]{%
+  \begin{tcolorbox}[colback=GAdark,colframe=GAdark,coltext=white,
+    rounded corners,arc=4pt,boxrule=0pt,
+    left=4pt,right=4pt,top=3pt,bottom=3pt,
+    halign=center,valign=center,height=1.6cm]
+    {\large\bfseries\color{GAteal}#1}\\[2pt]
+    \textbf{#2}\\{\tiny #3}
+  \end{tcolorbox}%
+}
+
+% ─────────────────────────────────────────────────────────────────────────
+\begin{document}
+% ─────────────────────────────────────────────────────────────────────────
+
+% ── Title frame ──────────────────────────────────────────────────────────
+{
+\setbeamercolor{background canvas}{bg=GAdark}
+\setbeamercolor{normal text}{fg=white}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=GAteal}
+\setbeamercolor{author}{fg=white!70}
+\setbeamercolor{institute}{fg=GAteal}
+\setbeamercolor{date}{fg=white!60}
+\begin{frame}[plain]
+  \vspace{12pt}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[GAteal,opacity=0.15] (current page.south west) rectangle ++(4,\paperheight);
+    \draw[GAteal,line width=2pt] (4,0) -- (4,\paperheight);
+  \end{tikzpicture}
+
+  \vspace{8pt}
+  {\color{GAteal}\scriptsize\bfseries\MakeUppercase{HackOut'26 · Circular Carbon Ecosystem}}
+  \vspace{8pt}
+
+  {\color{white}\fontsize{40}{44}\selectfont\textbf{GreenArc}}
+
+  \vspace{4pt}
+  {\color{GAteal!80}\large Carbon MRI for the SME Factory Floor}
+  \vspace{12pt}
+
+  {\color{white!80}\small
+    Industrial Emission Leak-Point Detector \&\\[2pt]
+    Circular Alternative Recommender
+  }
+
+  \vspace{16pt}
+  \begin{columns}[T]
+    \column{.32\textwidth}
+    \begin{tcolorbox}[ambercard,left=4pt,right=4pt,top=3pt,bottom=3pt]
+      {\scriptsize\bfseries\color{GAamber} \faExclamationTriangle\enspace CBAM PAYMENT LIVE}\\
+      {\tiny\color{GAamber!80} Jan 2026 — seizures ongoing}
+    \end{tcolorbox}
+    \column{.32\textwidth}
+    \begin{tcolorbox}[tealcard,left=4pt,right=4pt,top=3pt,bottom=3pt]
+      {\scriptsize\bfseries\color{GAteal} \faBolt\enspace ZERO SENSORS NEEDED}\\
+      {\tiny\color{GAteal!80} Bills + process graph only}
+    \end{tcolorbox}
+    \column{.32\textwidth}
+    \begin{tcolorbox}[tealcard,left=4pt,right=4pt,top=3pt,bottom=3pt]
+      {\scriptsize\bfseries\color{GAteal} ₹  MONEY-FIRST FRAMING}\\
+      {\tiny\color{GAteal!80} ₹ at risk, not tonnes}
+    \end{tcolorbox}
+  \end{columns}
+
+  \vfill
+  {\color{white!40}\tiny Demo persona: Rajkot aluminium foundry · 600 t/yr · directly CBAM-exposed}
+\end{frame}
+}
+
+% ── Slide 2 · Problem ────────────────────────────────────────────────────
+\begin{frame}{Indian MSMEs are Flying Blind on Carbon}
+
+\begin{columns}[T]
+\column{.52\textwidth}
+
+{\small\bfseries\color{GAmuted} CEEW survey · 429 enterprises · 11 clusters · 8 states}
+\vspace{6pt}
+
+\begin{tcolorbox}[ambercard]
+  \begin{tabularx}{\linewidth}{lX}
+    {\large\bfseries\color{GAamber} 56\%} & record energy use \emph{at all} \\[4pt]
+    {\large\bfseries\color{GAamber} 35\%} & had an audit in past 3 years \\[4pt]
+    {\large\bfseries\color{GAamber} 45\%} & aware of efficient technologies
+  \end{tabularx}
+\end{tcolorbox}
+
+\vspace{6pt}
+{\small\color{GAmuted}\faQuoteLeft\enspace ``Only 56\% of Indian MSMEs record their energy use at all'' — this independently validates why sensor-dependent designs fail.}
+
+\vspace{8pt}
+\begin{tcolorbox}[gacard,title=Pricing wedge — nobody below ₹50K]
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Segment} & \textbf{Price} & \textbf{Who} \\
+    \midrule
+    Human audit & ₹50K–2L & 127 BEE ESCOs \\
+    Enterprise ESG SaaS & ₹3L+/yr & Updapt, Sprih \\
+    \rowcolor{GAteal!12}
+    \textbf{GreenArc} & \textbf{sub-₹50K} & \textbf{Nobody} \\
+    \bottomrule
+  \end{tabular}
+\end{tcolorbox}
+
+\column{.44\textwidth}
+
+\begin{tcolorbox}[redcard]
+  {\small\bfseries\color{GAred} \faExclamationTriangle\enspace Happening Now — Jan 2026}\\[4pt]
+  {\small EU CBAM entered \textbf{payment phase}. Indian steel MSME exporters reporting \textbf{shipment seizures and cancelled orders} for missing emissions data.\\[4pt]
+  No size exemption. Tier-2/3 SMEs squeezed through their buyers.}
+\end{tcolorbox}
+
+\vspace{8pt}
+\begin{tcolorbox}[ambercard]
+  {\small\bfseries\color{GAamber} \faLink\enspace Scope-3 Cascade}\\[4pt]
+  {\small BRSR-reporting parents pushing carbon audits down to Tier-2/3 SMEs who ``have no vocabulary for'' the request. Customer-driven mandate — not regulatory.}
+\end{tcolorbox}
+
+\vspace{8pt}
+\begin{tcolorbox}[tealcard]
+  {\small\bfseries\color{GAteal} India EE Market}\\
+  {\Large\bfseries\color{GAteal} ₹1,50,000 Cr}\\
+  {\small Only \textasciitilde5\% tapped by ESCOs (BEE / World Bank)}
+\end{tcolorbox}
+
+\end{columns}
+\end{frame}
+
+% ── Slide 3 · Solution ───────────────────────────────────────────────────
+\begin{frame}{Three Things That Make It Not Another Carbon Calculator}
+
+\begin{columns}[T]
+\column{.33\textwidth}
+\begin{tcolorbox}[gacard,title={① Energy-Balance Closure Error}]
+  \vspace{2pt}
+  {\small Computed demand (sum of all nodes at rated kW × hours × load) vs.\ billed kWh.}
+
+  \vspace{6pt}
+  {\small\color{GAmuted} The \textbf{gap} is a leak nothing else can see — and it \textbf{needs zero sensors}.}
+
+  \vspace{6pt}
+  \begin{tcolorbox}[tealcard,left=4pt,right=4pt,top=3pt,bottom=3pt]
+    {\small Demo: \textbf{17.6\% gap} = 1,56,192 kWh unaccounted}
+  \end{tcolorbox}
+\end{tcolorbox}
+
+\column{.33\textwidth}
+\begin{tcolorbox}[gacard,title={② Every Recommendation is Cited}]
+  \vspace{2pt}
+  {\small RAG retrieves the actual regulation clause and scheme behind each suggestion.}
+
+  \vspace{6pt}
+  {\small\color{GAmuted} No hallucinated numbers. Where no source is found, the recommendation is marked \emph{unreferenced} — not approximated.}
+
+  \vspace{6pt}
+  {\small KB covers: BEE/ADEETIE · GEDA/Aatmanirbhar · India CCTS · Circular casting tech}
+\end{tcolorbox}
+
+\column{.33\textwidth}
+\begin{tcolorbox}[gacard,title={(3) Money-First Framing}]
+  \vspace{2pt}
+  {\small Headline metric is \textbf{₹ at risk} and \textbf{₹ of free abatement} — not tonnes.}
+
+  \vspace{6pt}
+  {\small\color{GAmuted} Operators act on cost, not CO\textsubscript{2}. Compliance teams act on disclosures, not gauge readings.}
+
+  \vspace{6pt}
+  \begin{tcolorbox}[tealcard,left=4pt,right=4pt,top=3pt,bottom=3pt]
+    {\small Demo: \textbf{₹24.35 L/yr} identified · 7-month payback}
+  \end{tcolorbox}
+\end{tcolorbox}
+
+\end{columns}
+
+\vspace{8pt}
+\begin{tcolorbox}[tealcard]
+  \centering
+  {\small\bfseries Closest Gujarat competitor: Ecolibrium/SmartSense (Ahmedabad, \textasciitilde\$18M) — requires IoT sub-metering. Excluded from 44\% of the market by design. \textbf{GreenArc needs only a utility bill.}}
+\end{tcolorbox}
+
+\end{frame}
+
+% ── Slide 4 · Pipeline ───────────────────────────────────────────────────
+\begin{frame}{From Utility Bills to Costed MACC — No Meters}
+
+% Pipeline: 5 steps in columns with arrows between
+\begin{columns}[T,totalwidth=\linewidth]
+  \column{.175\textwidth}\pipestep{01}{Model plant}{Process graph:\\ nodes + streams}
+  \column{.025\textwidth}\vspace{0.6cm}\textcolor{GAteal}{\Large$\rightarrow$}
+  \column{.175\textwidth}\pipestep{02}{Upload bills}{12 months kWh\\ T1–T4 confidence}
+  \column{.025\textwidth}\vspace{0.6cm}\textcolor{GAteal}{\Large$\rightarrow$}
+  \column{.175\textwidth}\pipestep{03}{Closure engine}{Balance error =\\ leak score \%}
+  \column{.025\textwidth}\vspace{0.6cm}\textcolor{GAteal}{\Large$\rightarrow$}
+  \column{.175\textwidth}\pipestep{04}{MACC bundle}{Ranked by ₹/tCO₂e\\ RAG citations}
+  \column{.025\textwidth}\vspace{0.6cm}\textcolor{GAteal}{\Large$\rightarrow$}
+  \column{.175\textwidth}%
+    \begin{tcolorbox}[colback=GAteal!20,colframe=GAteal!20,coltext=GAdark,
+      rounded corners,arc=4pt,boxrule=0pt,
+      left=4pt,right=4pt,top=3pt,bottom=3pt,
+      halign=center,valign=center,height=1.6cm]
+      {\large\bfseries\color{GAteal}05}\\[2pt]
+      \textbf{Advisor + Report}\\{\tiny Subsidies, CBAM,\\ CCTS credits}
+    \end{tcolorbox}
+\end{columns}
+
+\vspace{10pt}
+
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{Engine Guarantees (CLAUDE.md)}
+  \begin{itemize}\small
+    \item \texttt{domain/} performs \textbf{no I/O} — pure functions only
+    \item Every quantity in \textbf{SI units}; conversions in \texttt{domain/units.py} once
+    \item Assessment is \textbf{deterministic} — identical input = identical output
+    \item \textbf{No LLM originates a number} — AI composes sentences around computed values
+  \end{itemize}
+\end{block}
+
+\column{.48\textwidth}
+\begin{block}{Tier-propagated Confidence}
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Tier} & \textbf{Source} & \textbf{Example} \\
+    \midrule
+    T1 & Metered/invoiced & Electricity bill \\
+    T2 & Nameplate / spec & Rated kW from tag \\
+    T3 & Estimated & Hours from schedule \\
+    T4 & Default factor & Emission factor \\
+    \bottomrule
+  \end{tabular}\\[4pt]
+  {\small A result inherits the \emph{weakest} tier it depends on.}
+\end{block}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 5 · Product map ────────────────────────────────────────────────
+\begin{frame}{The Product — Nine Screens, One Deterministic Engine}
+
+\begin{columns}[T]
+\column{.32\textwidth}
+\begin{tcolorbox}[gacard,title={\faChartPie\enspace Facility Overview}]
+  \scriptsize Annual emissions · specific energy vs cluster · identified saving · closure gap · gap history · loss profile · AI insight · consumption log
+\end{tcolorbox}
+\vspace{2pt}
+\begin{tcolorbox}[gacard,title={\faCogs\enspace Asset Register}]
+  \scriptsize Machines (add your own devices, demand, tier) · Events log (every assessment, sensor-style) · Billing \& Streams (bills + material/energy streams)
+\end{tcolorbox}
+\vspace{2pt}
+\begin{tcolorbox}[gacard,title={\faChartLine\enspace Trend \& Benchmark}]
+  \scriptsize One point per assessment · SEC / demand / emissions layers · unit-vs-unit comparison · performance report
+\end{tcolorbox}
+
+\column{.32\textwidth}
+\begin{tcolorbox}[tealcard,title={\color{GAteal}\faProjectDiagram\enspace Plant Flow — the core}]
+  \scriptsize Build the plant digitally: drag units, draw pipes. \textbf{AI Architect}: speak it, type it, or upload the plant map — the graph builds itself.
+\end{tcolorbox}
+\vspace{2pt}
+\begin{tcolorbox}[gacard,title={\faComments\enspace Circular Advisor}]
+  \scriptsize RAG chat living inside the assessment · cited answers from the knowledge base only · six topic modules · ``Add to action plan''
+\end{tcolorbox}
+\vspace{2pt}
+\begin{tcolorbox}[gacard,title={\faTasks\enspace Action Plan}]
+  \scriptsize Kanban of MACC measures and findings · critical / overdue / in-progress · assignees, due dates, per-unit filter
+\end{tcolorbox}
+
+\column{.32\textwidth}
+\begin{tcolorbox}[gacard,title={\faClipboardList\enspace Compliance Report}]
+  \scriptsize Trend \& MACC · ESG Audit: BRSR / GRI 305 disclosure checklist, scheme eligibility · \textbf{AI analysis} picks the best subsidy · audit-pack export
+\end{tcolorbox}
+\vspace{2pt}
+\begin{tcolorbox}[gacard,title={\faSlidersH\enspace Settings}]
+  \scriptsize Profile · employees \& access · notification rules · emission-factor set · \textbf{Developer}: live Gemini key
+\end{tcolorbox}
+\vspace{2pt}
+\begin{tcolorbox}[gacard,title={\faBolt\enspace Everywhere}]
+  \scriptsize Live re-assessment on every edit (SSE) · provenance tier T1–T4 on every figure · global search · help centre · mobile-responsive
+\end{tcolorbox}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 6 · Facility Overview ──────────────────────────────────────────
+\begin{frame}{Facility Overview — The Whole Plant on One Screen}
+
+\begin{columns}[T]
+\column{.60\textwidth}
+  \includegraphics[width=\linewidth,height=.44\textheight,keepaspectratio]{dashboard_c.png}
+  \vspace{2pt}
+  \includegraphics[width=\linewidth,height=.38\textheight,keepaspectratio,trim=0 0 0 560,clip]{dashboard_lower_c.png}
+
+\column{.38\textwidth}
+  \vspace{2pt}
+  \begin{itemize}\scriptsize\setlength\itemsep{2pt}
+    \item \textbf{Four headline KPIs} — annual emissions (7,894 tCO\textsubscript{2}e), specific energy vs cluster (+28.7\%), identified saving (₹24.35 L/yr), closure gap (17.6\%). Each carries its tier badge.
+    \item \textbf{Specific Energy gauge} — this plant (1,480 kWh/t) against the clustered average of its area (1,150 kWh/t); \emph{Compare} opens the benchmark drill-down.
+    \item \textbf{Gap History} — weekly heat-map of the closure gap across 62 assessments; spikes show where the balance drifted.
+    \item \textbf{Loss Profile} — ranked findings by abatement (L1 material, L2 SEC, L4 unattributed) with ₹ at risk.
+    \item \textbf{Energy Consumption} — billed vs attributable vs residual, with the cycle-count / run-time bars per unit.
+    \item \textbf{AI Insight} — the single largest measure with capex and payback; \emph{View detail} opens the advisor.
+    \item \textbf{Consumption log table} — every finding: class, tCO\textsubscript{2}e, ₹ at risk, status; expandable and filterable.
+  \end{itemize}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 7 · Asset Register ─────────────────────────────────────────────
+\begin{frame}{Asset Register — Machines, Events, Billing \& Streams}
+
+\begin{columns}[T]
+\column{.36\textwidth}
+  {\scriptsize\bfseries\color{GAmuted} MACHINES}\\[1pt]
+  \includegraphics[width=\linewidth,height=.46\textheight,keepaspectratio,trim=0 620 0 0,clip]{asset_register_c.png}
+  \vspace{3pt}
+  {\scriptsize Add the company's own devices — name, type, location, rated kW, hours, load factor. Each card shows demand, share of the bill, last action and a Warning / Unmeasured status.}
+
+\column{.31\textwidth}
+  {\scriptsize\bfseries\color{GAmuted} EVENTS}\\[1pt]
+  \includegraphics[width=\linewidth,height=.46\textheight,keepaspectratio,trim=0 300 0 0,clip]{asset_events_c.png}
+  \vspace{3pt}
+  {\scriptsize Everything that happened: seeded, nameplate changed, recomputed — with the closure gap and SEC after each run. Filter by unit; open any run.}
+
+\column{.31\textwidth}
+  {\scriptsize\bfseries\color{GAmuted} BILLING \& STREAMS}\\[1pt]
+  \includegraphics[width=\linewidth,height=.46\textheight,keepaspectratio,trim=0 300 0 0,clip]{asset_billing_c.png}
+  \vspace{3pt}
+  {\scriptsize Billing periods (kWh, ₹, T1) and every material \& energy stream — product, waste, heat, electricity, material — between nodes. Adding a bill triggers re-assessment.}
+\end{columns}
+
+\vspace{4pt}
+\begin{tcolorbox}[tealcard,left=4pt,right=4pt,top=2pt,bottom=2pt]
+  \scriptsize\textbf{Nameplate and assessment figures — not live telemetry.} The register is honest about what is metered (T1), derived (T2) or assumed (T3); an unmeasured branch is shown unfilled, never guessed.
+\end{tcolorbox}
+
+\end{frame}
+
+% ── Slide 8 · Trend screenshot ──────────────────────────────────────────
+\begin{frame}{Trend \& Benchmark — Is the Gap Actually Closing?}
+
+\begin{columns}[T]
+\column{.63\textwidth}
+  \includegraphics[width=\linewidth]{trend_c.png}
+
+\column{.34\textwidth}
+  \vspace{4pt}
+  {\small One point per assessment — 62 on record — with SEC, demand and emissions as switchable layers against the benchmark band.}
+
+  \vspace{6pt}
+  \begin{itemize}\small
+    \item \textbf{SEC History} — 1,695 → 1,480 kWh/t over 11 months; still 28.7\% above the 1,150 cluster line
+    \item \textbf{Demand Comparison} — one unit against another (MELT-01 vs HOLD-01)
+    \item \textbf{Performance Report} — per-unit demand, share, SEC, emissions, ₹ at stake
+  \end{itemize}
+
+  \vspace{6pt}
+  \begin{tcolorbox}[tealcard]
+    {\small\bfseries GreenArc tracks whether interventions are closing the gap — not just whether they were planned.}
+  \end{tcolorbox}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 9 · Plant Flow ─────────────────────────────────────────────────
+\begin{frame}{Plant Flow — Build the Plant Digitally, by Hand or by Voice}
+
+\begin{columns}[T]
+\column{.42\textwidth}
+  \includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{plant_flow_intake_left.png}
+
+\column{.56\textwidth}
+  {\small The \textbf{main feature}: a digital twin of the process graph. Every unit carries its derived demand and share of the bill, so the attribution behind the closure gap is inspectable, not asserted.}
+
+  \vspace{5pt}
+  \begin{tcolorbox}[gacard,title={Three ways to build it}]
+    \begin{itemize}\scriptsize\setlength\itemsep{2pt}
+      \item[\faMousePointer] \textbf{Manual} — drop units on the canvas, draw pipes, edit nameplates. Grid or list view; sort by demand / name.
+      \item[\faMicrophone] \textbf{Voice} — press \emph{Start} and describe the plant. Speech-to-text (Sarvam) → transcript → \emph{Generate Layout}.
+      \item[\faKeyboard] \textbf{Chat} — type ``two compressors feed a gas furnace…'' — the AI Architect turns it into nodes and pipes.
+      \item[\faFileUpload] \textbf{Upload Map} — a PDF or photo of the plant layout is read into the same node + pipe graph.
+    \end{itemize}
+  \end{tcolorbox}
+
+  \vspace{4pt}
+  \begin{tcolorbox}[ambercard,left=4pt,right=4pt,top=2pt,bottom=2pt]
+    \scriptsize The AI only proposes \textbf{structure} (which units, how connected). Ratings, hours and every kWh still come from the operator or the bill — the engine never accepts a number the model invented.
+  \end{tcolorbox}
+
+  \vspace{4pt}
+  {\scriptsize Any edit on the canvas fires a re-assessment; the dashboard, trend and report update over Server-Sent Events.}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 10 · Advisor screenshot ────────────────────────────────────────
+\begin{frame}{Circular Advisor — An AI That Lives Inside the Assessment}
+
+\begin{columns}[T]
+\column{.55\textwidth}
+  \includegraphics[width=\linewidth]{advisor_c.png}
+
+\column{.43\textwidth}
+  {\small\textbf{RAG, not a bare LLM.} Every answer is retrieved from the uploaded knowledge base and the latest engine output, then composed — and cited. Where nothing is found it says \emph{unreferenced}.}
+
+  \vspace{5pt}
+  \begin{itemize}\scriptsize\setlength\itemsep{1pt}
+    \item \textbf{Machine Analysis} — per-unit gap, ranked findings
+    \item \textbf{Maintenance Priorities} — degradation signals
+    \item \textbf{Operational Optimisation} — MACC bundle by payback
+    \item \textbf{Circular Interventions} — secondary Al, dross, heat recovery
+    \item \textbf{Compliance \& Subsidies} — BRSR, GRI 305, CBAM, CCTS
+    \item \textbf{Add to action plan} — one click turns a reply into a tracked task
+    \item Optional \textbf{web search} for live scheme data; Gemini or NVIDIA NIM back-end
+  \end{itemize}
+
+  \vspace{5pt}
+  \begin{tcolorbox}[tealcard,left=4pt,right=4pt,top=2pt,bottom=2pt]
+    {\scriptsize\bfseries Knowledge base: BEE / ADEETIE · GEDA Aatmanirbhar · India CCTS (July 2024) · Circular casting technology}
+  \end{tcolorbox}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 11 · Action Plan ───────────────────────────────────────────────
+\begin{frame}{Action Plan — From Finding to Work Order}
+
+\begin{columns}[T]
+\column{.62\textwidth}
+  \includegraphics[width=\linewidth]{action_plan_c.png}
+
+\column{.36\textwidth}
+  \vspace{4pt}
+  {\small MACC measures and ranked findings arrive as cards; the operator moves them, the engine never invents work.}
+
+  \vspace{6pt}
+  \begin{itemize}\small
+    \item Columns: \textbf{Critical today · Overdue · In progress}
+    \item Each card: unit, ₹ saving, capex, payback, assignee, due date
+    \item Filter by unit or date; add operator tasks
+    \item Cards also arrive from the Advisor's \emph{Add to action plan}
+    \item Due-date reminders through the notification rules in Settings
+  \end{itemize}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 12 · Compliance Report ─────────────────────────────────────────
+\begin{frame}{Compliance Report — Performance and ESG Audit in One Place}
+
+\begin{columns}[T]
+\column{.48\textwidth}
+  {\scriptsize\bfseries\color{GAmuted} TREND \& MACC}\\[1pt]
+  \includegraphics[width=\linewidth,height=.5\textheight,keepaspectratio]{reports_c.png}
+  \vspace{2pt}
+  {\scriptsize Demand / share / SEC / emissions / ₹ at stake per unit, 62 assessments, MACC on any node, CSV and audit-pack export.}
+
+\column{.48\textwidth}
+  {\scriptsize\bfseries\color{GAmuted} ESG AUDIT}\\[1pt]
+  \includegraphics[width=\linewidth,height=.5\textheight,keepaspectratio]{reports_esg_c.png}
+  \vspace{2pt}
+  {\scriptsize Disclosure checklist — Scope 1, Scope 2, energy intensity, GHG intensity, conservation target, GRI 305-1/2/4 — and scheme eligibility: ADEETIE, SIDBI Green, GEDA, CBAM, CLCSS, PAT, ICM, discom PF.}
+\end{columns}
+
+\vspace{4pt}
+\begin{tcolorbox}[tealcard,left=4pt,right=4pt,top=2pt,bottom=2pt]
+  \scriptsize\textbf{The period record a lender or auditor reads.} Every line traces to an assessment id; the export carries the same figures, citations and the MACC bundle.
+\end{tcolorbox}
+
+\end{frame}
+
+% ── Slide 13 · ESG AI analysis ───────────────────────────────────────────
+\begin{frame}{ESG AI Analysis — Which Scheme Is Right for This Unit?}
+
+\begin{columns}[T]
+\column{.40\textwidth}
+  \includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{reports_esg_result_c.png}
+
+\column{.58\textwidth}
+  {\small Seven questions the assessment cannot answer on its own — what you make, main processes, state, enterprise size, audits done, ISO status, Udyam / EU export / SEBI listing.}
+
+  \vspace{5pt}
+  \begin{tcolorbox}[gacard,title={Deterministic rules score it; Gemini only writes the prose}]
+    \begin{itemize}\scriptsize\setlength\itemsep{1pt}
+      \item \textbf{Four pillars} — disclosure readiness, energy performance, governance \& systems, scheme readiness → overall score
+      \item \textbf{Every scheme ranked} — eligible / conditional / not eligible, with the reason and the rupee value
+      \item \textbf{Best scheme} — grants before loans; demo unit: \textbf{Aatmanirbhar Gujarat ₹4,21,250} (25\% capex + 75\% audit)
+      \item \textbf{Gaps to close} and \textbf{next steps} — e.g. ADEETIE is a 75\% loan with 5\% interest subvention, not a grant; PAT does not apply below 7,500 toe
+    \end{itemize}
+  \end{tcolorbox}
+
+  \vspace{4pt}
+  \begin{tcolorbox}[ambercard,left=4pt,right=4pt,top=2pt,bottom=2pt]
+    \scriptsize Badge on every result: \textbf{Gemini narrative · rules figures}. If the model is unreachable the rules still answer — only the sentences change.
+  \end{tcolorbox}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 14 · Settings & Developer ──────────────────────────────────────
+\begin{frame}{Settings — Workspace, Emission Factors and a Live Developer Key}
+
+\begin{columns}[T]
+\column{.55\textwidth}
+  \includegraphics[width=\linewidth]{settings_developer_c.png}
+
+\column{.43\textwidth}
+  \begin{itemize}\small\setlength\itemsep{3pt}
+    \item \textbf{Profile \& account} — operator identity, password
+    \item \textbf{Employees} — roster with Admin / Operational Control / Read-Only access
+    \item \textbf{Devices} — the same register, from the admin side
+    \item \textbf{Notification} — which findings are urgent, work-hour schedule, due-date alerts
+    \item \textbf{Emission Factors} — the versioned, cited factor set behind every tCO\textsubscript{2}e
+    \item \textbf{Developer} — paste a Gemini key, \emph{Save \& apply}, \emph{Test key}: takes effect on the very next Advisor call, stored masked, never echoed back
+  \end{itemize}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 15 · GEDA connection ────────────────────────────────────────────
+\begin{frame}{We Are Digitising GEDA's Own Audit}
+
+\vspace{-4pt}
+\begin{columns}[T]
+\column{.49\textwidth}
+  {\small\bfseries\color{GAamber} GEDA Walk-Through Energy Audit — today}
+  \vspace{4pt}
+
+  \begin{tabular}{>{\bfseries\small}p{2.2cm} p{5cm}}
+    Volume  & \alert{200 audits/year} — hard cap, 1 EAC per unit \\[3pt]
+    Cost    & ₹7,500/unit paid by GEDA to empanelled consultant \\[3pt]
+    Method  & ``Visual walkthrough + \textbf{table-top survey of 12 months of energy bills} $\rightarrow$ derive SEC per product $\rightarrow$ recommend measures'' \newline (GEDA FY2024-25 scheme doc) \\[3pt]
+    Eligible & MSMEs 75 kW–199 kVA: foundry, ceramic, pharma, forging \\
+  \end{tabular}
+
+\column{.49\textwidth}
+  {\small\bfseries\color{GAteal} GreenArc — same pipeline, automated}
+  \vspace{4pt}
+
+  \begin{tcolorbox}[tealcard]
+    {\small Same method — \textbf{line for line}: 12 months of bills $\rightarrow$ SEC $\rightarrow$ closure gap $\rightarrow$ MACC + subsidy eligibility.}
+
+    \vspace{6pt}
+    {\small\bfseries Result:}
+    \begin{itemize}\small
+      \item \textbf{10× volume}: 200 $\rightarrow$ 2,000+ units/year per EAC
+      \item MSME self-screens $\rightarrow$ ₹7,500 spent only on units that need it
+      \item Gujarat has \textasciitilde2 lakh MSMEs — 200/year is a cap that can break
+    \end{itemize}
+  \end{tcolorbox}
+
+  \vspace{6pt}
+  \begin{tcolorbox}[ambercard]
+    {\small\bfseries Aatmanirbhar Gujarat Subsidy}\\[2pt]
+    {\small 25\% of equipment capex up to \textbf{₹20 lakh} — conditional on the MACC bundle delivering \textbf{≥10\% reduction in billed kWh}. GreenArc auto-verifies the threshold.}
+  \end{tcolorbox}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 16 · Three live triggers ───────────────────────────────────────
+\begin{frame}{Three Live Triggers — Not Future Plans}
+
+\begin{columns}[T]
+\column{.33\textwidth}
+  \begin{tcolorbox}[redcard,title={\color{GAred}\faExclamationTriangle\enspace CBAM · Live Jan 2026}]
+    {\small EU Carbon Border Adjustment entered \textbf{payment phase 1 January 2026}.}
+
+    \vspace{4pt}
+    {\small Covers: iron \& steel, \textbf{aluminium}, cement, fertilisers, electricity, hydrogen.}
+
+    \vspace{4pt}
+    {\small Indian SME exporters: \textbf{shipment seizures and cancelled orders} for missing carbon data. No size exemption.}
+
+    \vspace{6pt}
+    {\small\color{GAred}\bfseries GreenArc generates the embedded-emissions data CBAM requires.}
+  \end{tcolorbox}
+
+\column{.33\textwidth}
+  \begin{tcolorbox}[ambercard,title={\color{GAamber}\faSeedling\enspace India CCTS · FY2025-26}]
+    {\small India's Carbon Credit Trading Scheme entered \textbf{compliance this financial year} for \textasciitilde490 entities across 9 PAT sectors including aluminium, steel, cement.}
+
+    \vspace{4pt}
+    {\small\bfseries First credit trading: \textasciitilde October 2026} — weeks after this hackathon.
+
+    \vspace{4pt}
+    {\small Bundle abatement $\rightarrow$ Carbon Credit Certificates (CCCs) on Indian Carbon Market at \textbf{₹350–800/tCO\textsubscript{2}e} additional revenue.}
+  \end{tcolorbox}
+
+\column{.33\textwidth}
+  \begin{tcolorbox}[tealcard,title={\color{GAteal}₹  Aatmanirbhar · Oct 2022–2027}]
+    {\small Industries \& Mines Dept scheme, \textbf{active now}:}
+
+    \vspace{4pt}
+    \begin{itemize}\small
+      \item 75\% of audit cost, up to ₹50,000
+      \item \textbf{25\% of equipment cost up to ₹20 lakh} — conditional on ≥10\% kWh reduction
+    \end{itemize}
+
+    \vspace{4pt}
+    {\small GreenArc auto-checks the ≥10\% threshold from the assessment and \textbf{pre-fills the DIC application}.}
+  \end{tcolorbox}
+\end{columns}
+
+\end{frame}
+
+% ── Slide 17 · Tech stack ────────────────────────────────────────────────
+\begin{frame}{Architecture — Deterministic Engine, Cited AI}
+
+\begin{columns}[T]
+\column{.48\textwidth}
+
+\begin{block}{Physics Engine (pure Python, no I/O)}
+  \small
+  \begin{itemize}
+    \item Energy-balance closure + SEC vs benchmark
+    \item MACC curve builder (₹/tCO\textsubscript{2}e ranking)
+    \item Pydantic schemas · SI units throughout
+    \item \textbf{Deterministic} — identical input = identical output
+    \item Fixture tests from ideation report §4 (public figures)
+  \end{itemize}
+\end{block}
+
+\vspace{4pt}
+\begin{block}{Backend}
+  \small FastAPI + uvicorn · SQLite (WAL) · Server-Sent Events\\
+  \textbf{Gemini Flash} (or NVIDIA NIM) · RAG knowledge base · Sarvam speech-to-text\\
+  Knowledge base: BEE · GEDA Aatmanirbhar · India CCTS (BEE July 2024) · Circular casting
+\end{block}
+
+\vspace{4pt}
+\begin{block}{Frontend}
+  \small React 19 + Vite · TypeScript · Tailwind CSS · Recharts\\
+  React Router v7 · 9 screens · Live updates over SSE · Mobile-responsive
+\end{block}
+
+\column{.48\textwidth}
+
+\begin{alertblock}{Non-negotiables (CLAUDE.md)}
+  \small
+  \begin{enumerate}
+    \item \texttt{domain/} performs \textbf{no I/O} — pure functions behind typed ports
+    \item Every quantity in \textbf{SI units}; conversion in \texttt{domain/units.py} only
+    \item Assessment is \textbf{deterministic} — no wall-clock, no randomness
+    \item \textbf{No LLM originates a number} — unreferenced $\rightarrow$ marked unreferenced
+    \item Every quantity carries a \textbf{provenance tier} (T1–T4)
+    \item \textbf{Test the physics}, not the plumbing
+  \end{enumerate}
+\end{alertblock}
+
+\vspace{8pt}
+\begin{tcolorbox}[tealcard]
+  \small\textbf{Why this matters for judges:} a hackathon that demos well but hallucinated a figure is a liability. GreenArc's engine is a provably correct physics calculator wrapped in a cited AI interface.
+\end{tcolorbox}
+
+\end{columns}
+
+\end{frame}
+
+% ── Slide 18 · Impact & Ask ──────────────────────────────────────────────
+{
+\setbeamercolor{background canvas}{bg=GAdark}
+\setbeamercolor{normal text}{fg=white}
+\begin{frame}[plain]{Impact \& Ask}
+
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[GAteal,opacity=0.12] (current page.south west) rectangle ++(4,\paperheight);
+  \draw[GAteal,line width=1.5pt] (4,0) -- (4,\paperheight);
+\end{tikzpicture}
+
+\vspace{4pt}
+{\color{white}\large\bfseries What we built in 72 hours}
+\vspace{6pt}
+
+\begin{columns}[T]
+\column{.52\textwidth}
+
+\begin{tcolorbox}[colback=white!8,colframe=white!20,arc=4pt]
+  \color{white}\small
+  \begin{itemize}
+    \item[\color{GAteal}\faCheck] Deterministic physics engine with fixture tests
+    \item[\color{GAteal}\faCheck] 9-screen React frontend with voice / chat / document plant intake
+    \item[\color{GAteal}\faCheck] Cited RAG advisor + rules-scored ESG audit with best-scheme pick
+    \item[\color{GAteal}\faCheck] Live Rajkot demo: 7,894 tCO\textsubscript{2}e · ₹24.35 L identified
+    \item[\color{GAteal}\faCheck] CBAM, India CCTS, Aatmanirbhar subsidy fully integrated
+    \item[\color{GAteal}\faCheck] 12-month SEC history showing \textbf{12.7\% improvement}
+  \end{itemize}
+\end{tcolorbox}
+
+\vspace{8pt}
+\begin{tcolorbox}[colback=GAteal!15,colframe=GAteal!60,arc=4pt]
+  \color{white}\small\bfseries Post-hackathon funding path\\[4pt]
+  \normalfont GEDA administers the \textbf{Climate Change Fund of Gujarat (CCFG) — ₹25 crore seed} with open calls for green tech proposals from private entities (FY2025-26, FY2026-27). GreenArc is a direct fit.
+\end{tcolorbox}
+
+\column{.44\textwidth}
+\vspace{4pt}
+\begin{tcolorbox}[colback=white!8,colframe=white!20,arc=4pt]
+  \color{white}
+  \begin{tabular}{rl}
+    {\large\bfseries\color{GAteal} 10×} & more MSMEs per EAC \\[6pt]
+    {\large\bfseries\color{GAteal} ₹20 L} & max Aatmanirbhar subsidy\\
+                                           & per unit unlocked \\[6pt]
+    {\large\bfseries\color{GAamber} Oct'26} & first India CCTS credit\\
+                                            & trading (₹350–800/tCO\textsubscript{2}e) \\[6pt]
+    {\large\bfseries\color{GAteal} 2,000+} & GEDA audits/year\\
+                                            & vs 200 today \\[6pt]
+    {\large\bfseries\color{white} 95\%} & of ₹1.5L Cr EE market\\
+                                        & still untapped
+  \end{tabular}
+\end{tcolorbox}
+
+\vspace{8pt}
+\begin{tcolorbox}[colback=GAbrand!30,colframe=GAbrand!60,arc=4pt,left=6pt,right=6pt]
+  \color{white}\scriptsize\ttfamily github.com/Krushna-007/greenarc
+\end{tcolorbox}
+
+\end{columns}
+
+\end{frame}
+}
+
+\end{document}
