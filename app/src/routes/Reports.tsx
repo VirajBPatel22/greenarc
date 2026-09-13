@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowUpRight, Check, CheckCircle, DownloadSimple,
   FadersHorizontal, Lightning, Medal, SlidersHorizontal, Thermometer,
-  Warning, Waveform, XCircle,
+  Sparkle, Warning, Waveform, XCircle,
 } from "@phosphor-icons/react";
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -13,6 +13,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { FigSelect } from "@/components/chrome/FigSelect";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
+import { EsgAnalysisModal } from "@/components/reports/EsgAnalysisModal";
 import { cn } from "@/lib/utils";
 import { useAssessment } from "@/api/assessment";
 import { useHistory, type Snapshot } from "@/api/history";
@@ -351,6 +352,7 @@ export default function Reports() {
 }
 
 function EsgAuditPanel({ a }: { a: ReturnType<typeof useAssessment> }) {
+  const [aiOpen, setAiOpen] = useState(false);
   const scope2 = a.emissions.lines.find((l) => l.source.toLowerCase().includes("electric")) ?? null;
   const scope1Lines = a.emissions.lines.filter((l) => !l.source.toLowerCase().includes("electric"));
   const totalT = a.emissions.baselineT;
@@ -393,6 +395,7 @@ function EsgAuditPanel({ a }: { a: ReturnType<typeof useAssessment> }) {
 
   return (
     <div className="flex flex-col gap-4 pb-10">
+      <EsgAnalysisModal open={aiOpen} onClose={() => setAiOpen(false)} />
 
       {/* ── Header strip ─────────────────────────────────────────────── */}
       <div className="fig-card overflow-hidden">
@@ -432,11 +435,16 @@ function EsgAuditPanel({ a }: { a: ReturnType<typeof useAssessment> }) {
             </div>
           </div>
 
-          {/* Scheme count */}
-          <div className="flex flex-col items-center justify-center border-l border-neutral-100 px-8 py-6">
-            <span className="text-[36px] font-bold text-black leading-none">{eligibleCount}</span>
-            <span className="text-[11px] text-neutral-400">of {schemes.length}</span>
-            <span className="mt-1 text-[11px] font-medium text-neutral-600">schemes eligible</span>
+          {/* Scheme count + AI analysis */}
+          <div className="flex flex-col items-center justify-center gap-3 border-l border-neutral-100 px-8 py-6">
+            <div className="flex flex-col items-center">
+              <span className="text-[36px] font-bold text-black leading-none">{eligibleCount}</span>
+              <span className="text-[11px] text-neutral-400">of {schemes.length}</span>
+              <span className="mt-1 text-[11px] font-medium text-neutral-600">schemes eligible</span>
+            </div>
+            <Button variant="primary" size="small" onClick={() => setAiOpen(true)}>
+              <Sparkle size={14} weight="fill" /> AI analysis
+            </Button>
           </div>
         </div>
         {/* Progress bar */}
