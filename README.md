@@ -11,7 +11,7 @@
 
 HackOut'26 · Circular Carbon Ecosystem · Gujarat Energy Development Agency
 
-### [hackout26.maverickspectrum.com →](https://hackout26.maverickspectrum.com)
+### [greenarc-r2qd.vercel.app →](https://greenarc-r2qd.vercel.app) · [Dashboard →](https://greenarc-81xr.vercel.app) · [API →](https://greenarc.onrender.com/api/v1/health)
 
 <sub>Team Foxbat — Virajkumar Patel · Krushna Parmar · Neel Prajapati</sub>
 

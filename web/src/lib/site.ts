@@ -55,7 +55,7 @@ export const footerLinkGroups: FooterLinkGroup[] = [
       { label: 'Virajkumar Patel', href: '#' },
       { label: 'Krushna Parmar', href: '#' },
       { label: 'Neel Prajapati', href: '#' },
-      { label: 'GitHub Repo', href: 'https://github.com/Krushna-007/greenarc' },
+      { label: 'GitHub Repo', href: 'https://github.com/VirajBPatel22/greenarc' },
     ],
   },
 ];
